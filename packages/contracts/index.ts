@@ -68,7 +68,34 @@ export const receipt = z.object({
   createdAt: z.iso.datetime(),
 });
 export const uploadTicket = z.object({ id: z.uuid(), url: z.url() });
-export const readTicket = z.object({ url: z.url() });
+/** version names the exact file, so marks never land on a different one. */
+export const readTicket = z.object({ url: z.url(), version: z.string() });
+
+const share = z.number().min(0).max(1);
+/** A rectangle as fractions of the image, so it fits any display size. */
+export const area = z
+  .strictObject({ x: share, y: share, width: share, height: share })
+  .refine(
+    (a) => a.x + a.width < 1.000001 && a.y + a.height < 1.000001,
+    "Keep the area inside the image.",
+  );
+export type Area = z.infer<typeof area>;
+export const maxCovers = 60;
+/** Permanent changes to a receipt. Covers are placed before cropping. */
+export const receiptEdit = z
+  .strictObject({
+    version: z.string().min(1).max(100),
+    covers: z.array(area).max(maxCovers),
+    crop: area.nullable(),
+  })
+  .refine((e) => e.crop || e.covers.length, "Mark something first.");
+export type ReceiptEdit = z.infer<typeof receiptEdit>;
+export const editedReceipt = z.object({
+  width: z.number().int(),
+  height: z.number().int(),
+  /** False while storage still has to confirm deleting the old file. */
+  originalDeleted: z.boolean(),
+});
 
 export const publishInput = z.strictObject({ revision });
 export const pin = z.string().regex(/^[0-9]{4,8}$/);

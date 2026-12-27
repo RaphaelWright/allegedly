@@ -1,0 +1,168 @@
+.marker {
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  overflow: hidden;
+  background: var(--color-lilac);
+  color: var(--color-ink);
+  text-align: left;
+}
+.marker[open] {
+  display: grid;
+  grid-template: auto minmax(0, 1fr) auto / minmax(0, 1fr);
+}
+.marker header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: calc(6px + env(safe-area-inset-top)) 16px 6px;
+  border-bottom: 2px solid;
+  background: var(--color-paper);
+}
+.marker h2 {
+  font-size: 28px;
+  font-style: italic;
+}
+.marker header button {
+  min-width: 44px;
+  min-height: 44px;
+  font-weight: 700;
+  text-decoration: underline;
+}
+/* Room around the image, so corners at its edge can still be grabbed. */
+.marker-space {
+  container-type: size;
+  display: grid;
+  place-items: center;
+  margin: 26px;
+}
+.marker-board {
+  position: relative;
+  width: min(100cqw, 100cqh * var(--ratio));
+  aspect-ratio: var(--ratio);
+  background: var(--color-paper);
+  outline: 2px solid;
+  box-shadow: 5px 6px 0 var(--color-ink);
+  cursor: crosshair;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.marker-board[data-mode="crop"] {
+  cursor: default;
+}
+.marker-board img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  -webkit-touch-callout: none;
+}
+.marker-cover,
+.marker-crop {
+  position: absolute;
+}
+.marker-cover {
+  background: var(--color-ink);
+}
+/* See-through while selected, to check what is underneath. */
+.marker-cover[data-active] {
+  background: #191719bf;
+}
+.marker-crop:before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  outline: 2px solid var(--color-white);
+  background: transparent;
+  pointer-events: none;
+}
+/* One big shadow darkens everything outside the crop. */
+.marker-shade {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+.marker-shade i {
+  position: absolute;
+  box-shadow: 0 0 0 200vmax #191719a6;
+}
+.marker-board [data-box] > button:first-child {
+  position: absolute;
+  inset: 0;
+  cursor: move;
+}
+.marker-board [data-active]:not(.marker-crop) {
+  outline: 2px dashed #1753c4;
+  box-shadow: 0 0 0 3px #fff;
+}
+.marker-board [data-corner] {
+  position: absolute;
+  z-index: 1;
+  width: 44px;
+  height: 44px;
+  margin: -22px 0 0 -22px;
+  display: grid;
+  place-items: center;
+  cursor: nwse-resize;
+}
+.marker-board :is([data-corner="1"], [data-corner="2"]) {
+  cursor: nesw-resize;
+}
+.marker-board [data-corner]:before {
+  content: "";
+  width: 18px;
+  height: 18px;
+  border: 2px solid #1753c4;
+  background: var(--color-yellow);
+}
+.marker-board button:focus-visible {
+  outline: 3px solid #1753c4;
+  outline-offset: -2px;
+}
+.marker footer {
+  display: grid;
+  gap: 8px;
+  padding: 10px 16px calc(14px + env(safe-area-inset-bottom));
+  border-top: 2px solid;
+  background: var(--color-butter);
+}
+.marker footer p {
+  max-width: 60ch;
+}
+.marker-tools,
+.marker-sure {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.marker-sure p {
+  flex: 1 0 100%;
+  font-weight: 700;
+}
+.marker footer button {
+  min-height: 44px;
+  padding: 4px 12px;
+  border: 2px solid var(--color-ink);
+  background-color: var(--color-white);
+  font-weight: 700;
+}
+.marker footer button[aria-pressed="true"] {
+  background: var(--color-ink);
+  color: var(--color-white);
+}
+.marker footer .button {
+  background-color: var(--color-pink);
+}
+.marker footer button:disabled {
+  opacity: 0.4;
+}
+.marker-tools .button {
+  margin-left: auto;
+}

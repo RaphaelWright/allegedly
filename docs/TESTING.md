@@ -55,4 +55,10 @@ All 38 API tests passed on disposable PostgreSQL with six migrations. The six ne
 
 Headless Chrome passed 103 checks on the same setup, 38 of them for the editor. They cover touch drag, pinch, handles, mouse, keyboard, undo, slides, polls, vault images, reload, empty text, going offline and closing the tab, two tabs in conflict, the Quick Spill warning, and publishing straight after an edit. The editor fits at 320, 360, 390, 768, 1024 and 1440px. Axe found no WCAG A/AA violations in the editor or the five panels scanned.
 
-Touch was simulated. Physical phones, Safari and the on-screen keyboard were not tested, and neither was uploading an image from inside the editor.
+Touch was simulated. Physical phones, Safari and the on-screen keyboard were not tested.
+
+### Permanent crop and cover
+
+All 43 API tests passed on disposable PostgreSQL with seven migrations. The five new ones decode the stored file to check that no covered or cropped pixels remain, and cover ownership, simultaneous edits, refused deletions and invalid marks.
+
+Headless Chrome passed 126 checks, 23 of them new, using real R2 images. A friend's published story lost the covered pixels at once, and the original's signed address returned 404. The checks also cover touch, keyboard, two tabs, uploading inside the editor and opening from Quick Spill and Receipts. The screen fits at 320, 360, 390, 768 and 1024px and in phone landscape. Axe found no WCAG A/AA violations. Very tall screenshots appear small, because the screen has no zoom. Physical phones were not tested.

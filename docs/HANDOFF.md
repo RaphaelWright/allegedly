@@ -9,6 +9,7 @@
 - Publishing and links: apps/api/src/sharing.ts. Guest access: guests.ts. Token and PIN hashing: secrets.ts. Web: Share.tsx, share-actions.ts, src/app/g and src/features/guest.
 - Votes, reactions and comments: apps/api/src/social.ts. Web: GuestStory.tsx, Stickers.tsx, Comments.tsx and /desk/gists/:id/responses.
 - Slide editor: src/features/editor at /desk/gists/:id/edit. Pure edit functions: packages/contracts/edit.ts. Saving: saver.ts, with unsaved edits kept in IndexedDB by recovery.ts.
+- Permanent crop and cover: edit() in apps/api/src/receipts.ts and src/components/workspace/MarkReceipt.tsx, opened from the editor, Receipts and Quick Spill.
 - Shared renderer and player: src/features/story. Guided flow: src/components/workspace/Spill.tsx. Routes: /desk/gists/:id and /desk/gists/:id/spill.
 
 ## Before running locally
@@ -17,12 +18,12 @@ Run `npm run build -w @allegedly/contracts`, `npm run generate -w @allegedly/api
 
 ## Blocked on the owner
 
-Neon project lucky-smoke-97599233 is linked and both connections were checked from this machine. Local work uses the non-expiring development branch, which has all six migrations. Production has no tables. Do not migrate it without the owner’s approval.
+Neon project lucky-smoke-97599233 is linked and both connections were checked from this machine. Local work uses the non-expiring development branch, which has all seven migrations. Production has no tables. Do not migrate it without the owner’s approval.
 
 WorkOS is configured and the custom account pages in src/app/(auth) work against staging. Account emails go through Resend. The owner still needs to set RESEND_API_KEY, turn off the default WorkOS emails and verify a sending domain. See AUTHENTICATION.md. R2 is configured and upload, processing, signed reads and deletion were checked against the real bucket. Its CORS rule allows uploads from http://localhost:3000, and browser uploads were checked. Add the production origin before launch. See ENVIRONMENT.md.
 
 ## Next, in order
 
-1. Rest of the Phase 07 editor: permanent redaction and cropping first, then image annotation, drawing and voice notes. Gestures still need a physical phone.
+1. Rest of the Phase 07 editor: voice notes, drawing and image annotation. Gestures still need a physical phone.
 2. Rest of the social phase: notifications in the Inbox, live updates, replies, predictions, reporting, and per-link switches for reactions and comments. New answers appear when a guest reloads or answers something.
 3. Phase 08 leftovers: creator approval, removing one guest, saved viewing progress and Shared With Me.

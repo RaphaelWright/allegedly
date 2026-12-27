@@ -49,4 +49,5 @@ Both agents share ownership. The previous design and backend assignments describ
 - [x] Quick Spill asks before replacing slides edited by hand.
 - [x] Stamp and burst lettering scales with the sticker in every view.
 - [x] Migration 202612270006_editor. Tested on disposable PostgreSQL and applied to the Neon development branch.
-- [ ] Cropping, image annotation, permanent redaction, drawing, voice notes, animation and transition settings, and starting from scratch. Person card and poll lettering has a fixed size.
+- [x] Permanent crop and cover for receipts. It replaces the image in every gist and published story and deletes the original file. Migration 202612270007_receipt_edits, tested on disposable PostgreSQL and applied to the Neon development branch.
+- [ ] Image annotation, drawing, voice notes, animation and transition settings, and starting from scratch. Person card and poll lettering has a fixed size.

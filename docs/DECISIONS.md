@@ -57,3 +57,11 @@ A save names the revision it was based on. When another tab or device saved firs
 Unsaved edits are stored in IndexedDB without encryption and removed once the API has them. Anyone using that browser profile could read them.
 
 Gist.edited records that slides were changed by hand, so Quick Spill can ask before replacing them. The API does not enforce this.
+
+## 2026-12-27 · Permanent crop and cover
+
+Covering or cropping replaces the image behind the receipt instead of making a copy. Every gist and published story changes at once, because a copy would leave the uncovered image on links friends already have. This is the one exception to published versions staying fixed.
+
+There is no undo and no kept original. Cropping works the same way, so cropped-out details are gone too.
+
+If storage refuses to delete the original, Asset.staleKey keeps its key. No route serves that file. Deletion is retried when the owner loads receipts, and the creator is told.

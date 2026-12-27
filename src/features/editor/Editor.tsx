@@ -78,7 +78,7 @@ export function Editor({
 }) {
   const [store] = useState(() => createEditor(story));
   const [saver] = useState(() => createSaver(id, revision, store));
-  const [load] = useState(receiptLoader);
+  const [load, setLoad] = useState(receiptLoader);
   const [files, setFiles] = useState(receipts);
   const [panel, setPanel] = useState<Panel | null>(null);
   const [notice, setNotice] = useState("");
@@ -107,6 +107,8 @@ export function Editor({
       if (saver.dirty()) e.preventDefault();
     };
     const keys = (e: KeyboardEvent) => {
+      // The crop and cover screen has nothing to undo.
+      if (document.querySelector("dialog[open]")) return;
       if (!(e.metaKey || e.ctrlKey) || e.key.toLowerCase() !== "z") return;
       e.preventDefault();
       store.getState()[e.shiftKey ? "redo" : "undo"]();
@@ -203,7 +205,15 @@ export function Editor({
       <Stage store={store} load={load} />
       <Filmstrip store={store} load={load} />
       {selected ? (
-        <ElementPanel key={selected} store={store} />
+        <ElementPanel
+          key={selected}
+          store={store}
+          onMarked={(message) => {
+            // Forget links to the deleted file, so every slide loads the new one.
+            setLoad(receiptLoader);
+            setNotice(message);
+          }}
+        />
       ) : (
         panel && (
           <section className="panel" aria-label={panels[panel]}>

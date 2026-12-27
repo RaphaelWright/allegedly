@@ -1,7 +1,9 @@
 "use client";
+import { useState } from "react";
 import { useStore } from "zustand";
 import {
   addElement,
+  canvas,
   editElement,
   removeElement,
   shiftLayer,
@@ -11,6 +13,7 @@ import {
   type StoryColor,
   type StoryElement,
 } from "@allegedly/contracts";
+import { MarkReceipt, type Marked } from "@/components/workspace/MarkReceipt";
 import { newId, type EditorStore } from "./store";
 
 const fonts = { display: "Loud", hand: "Notes", body: "Plain", mono: "Typed" };
@@ -77,8 +80,38 @@ function Choices<T extends string>({
   );
 }
 
+/** Match the frame to a cropped image, keeping its centre and white border. */
+function reframe<E extends StoryElement>(e: E, { width, height }: Marked): E {
+  const border = { x: 52, y: 91 };
+  const wide = Math.min(
+    e.width - border.x,
+    ((canvas.height * 0.8 - border.y) * width) / height,
+  );
+  const next = {
+    width: wide + border.x,
+    height: (wide * height) / width + border.y,
+  };
+  return transform(
+    {
+      ...e,
+      ...next,
+      x: e.x + (e.width - next.width) / 2,
+      y: e.y + (e.height - next.height) / 2,
+    },
+    {},
+  );
+}
+
 /** Settings for the selected element. */
-export function ElementPanel({ store }: { store: EditorStore }) {
+export function ElementPanel({
+  store,
+  onMarked,
+}: {
+  store: EditorStore;
+  /** The image behind a receipt was replaced. */
+  onMarked: (message: string) => void;
+}) {
+  const [marking, setMarking] = useState(false);
   const slideId = useStore(store, (s) => s.slideId);
   const element = useStore(store, (s) =>
     s.story.slides
@@ -169,14 +202,39 @@ export function ElementPanel({ store }: { store: EditorStore }) {
         </>
       )}
       {e.type === "image" && (
-        <label>
-          Describe it, for friends who can’t see it
-          <input
-            maxLength={200}
-            value={e.alt}
-            onChange={(event) => set({ alt: event.target.value }, "alt")}
-          />
-        </label>
+        <>
+          <button type="button" onClick={() => setMarking(true)}>
+            Crop or cover ↗
+          </button>
+          <small>
+            Stickers only sit on top. This deletes what’s underneath.
+          </small>
+          {marking && (
+            <MarkReceipt
+              id={e.assetId}
+              label={e.alt}
+              onClose={() => setMarking(false)}
+              onDone={(result, message) => {
+                setMarking(false);
+                if (result.cropped)
+                  change((story) =>
+                    editElement(story, slideId, e.id, (item) =>
+                      reframe(item, result),
+                    ),
+                  );
+                onMarked(message);
+              }}
+            />
+          )}
+          <label>
+            Describe it, for friends who can’t see it
+            <input
+              maxLength={200}
+              value={e.alt}
+              onChange={(event) => set({ alt: event.target.value }, "alt")}
+            />
+          </label>
+        </>
       )}
       {e.type === "sticker" && (e.name === "stamp" || e.name === "burst") && (
         <label>

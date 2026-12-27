@@ -3,6 +3,7 @@ import { useState } from "react";
 import type { z } from "zod";
 import type { receipt } from "@allegedly/contracts";
 import { removeReceipt, viewReceipt } from "@/app/desk/receipt-actions";
+import { MarkReceipt } from "./MarkReceipt";
 import { uploadReceipt } from "./upload";
 
 export function Receipts({ items }: { items: z.infer<typeof receipt>[] }) {
@@ -12,6 +13,7 @@ export function Receipts({ items }: { items: z.infer<typeof receipt>[] }) {
   const [selected, setSelected] = useState<{ id: string; url: string } | null>(
     null,
   );
+  const [marking, setMarking] = useState<string | null>(null);
   async function upload(form: FormData) {
     const file = form.get("file");
     if (!(file instanceof File)) return;
@@ -68,7 +70,20 @@ export function Receipts({ items }: { items: z.infer<typeof receipt>[] }) {
             }}
           >
             View image
-          </button>
+          </button>{" "}
+          <button onClick={() => setMarking(item.id)}>Crop or cover</button>
+          {marking === item.id && (
+            <MarkReceipt
+              id={item.id}
+              label={item.label}
+              onClose={() => setMarking(null)}
+              onDone={(_, done) => {
+                setMarking(null);
+                setSelected(null);
+                setMessage(done);
+              }}
+            />
+          )}
           {selected?.id === item.id && (
             <picture>
               <img

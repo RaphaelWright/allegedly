@@ -52,7 +52,7 @@ export function ReceiptPanel({
   }
   return (
     <>
-      <p>Cover names and numbers before you upload.</p>
+      <p>Cover names and numbers once it’s added.</p>
       <label>
         Add a new image
         <input
