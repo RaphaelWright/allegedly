@@ -23,6 +23,10 @@ Neon project lucky-smoke-97599233 is linked and both connections were checked fr
 
 WorkOS is configured and the custom account pages in src/app/(auth) work against staging. Account emails go through Resend. The owner still needs to set RESEND_API_KEY, turn off the default WorkOS emails and verify a sending domain. See AUTHENTICATION.md. R2 is configured and upload, processing, signed reads and deletion were checked against the real bucket. Its CORS rule allows uploads from http://localhost:3000, and browser uploads were checked. Add the production origin before launch. See ENVIRONMENT.md.
 
+## Test deployment
+
+Prepared but not deployed. See DEPLOYMENT.md. The owner must sign in to Vercel and Railway first.
+
 ## Next, in order
 
 1. Rest of the Phase 07 editor: drawing and image annotation. Gestures and microphone recording still need physical phones, iPhones above all.

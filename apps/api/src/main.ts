@@ -49,12 +49,19 @@ async function main() {
   app.useBodyParser("json", { limit: "1mb" });
   app.setGlobalPrefix("v1");
   app.enableShutdownHooks();
-  const spec = new DocumentBuilder()
-    .setTitle("Allegedly")
-    .setVersion("1")
-    .addBearerAuth()
-    .build();
-  SwaggerModule.setup("v1/docs", app, SwaggerModule.createDocument(app, spec));
+  // A map of every route is for development only.
+  if (process.env.NODE_ENV !== "production") {
+    const spec = new DocumentBuilder()
+      .setTitle("Allegedly")
+      .setVersion("1")
+      .addBearerAuth()
+      .build();
+    SwaggerModule.setup(
+      "v1/docs",
+      app,
+      SwaggerModule.createDocument(app, spec),
+    );
+  }
   await app.listen(Number(process.env.PORT || 3001));
 }
 void main();
