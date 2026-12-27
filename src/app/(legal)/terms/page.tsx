@@ -74,8 +74,10 @@ export default function Page() {
 
       <h2 id="report">Report a story</h2>
       <p>
-        If a story breaks these rules or shares something private about you,
-        email <Mail />. You don’t need an account. Please include:
+        If a story breaks these rules or shares something private about you, use{" "}
+        <b>Report this story</b> at the bottom of its private link. You don’t
+        need an account, or its PIN. If the link no longer works or you don’t
+        have it, email <Mail /> and include:
       </p>
       <ul>
         <li>the private link, if you have it, or who sent it and when</li>
@@ -90,11 +92,12 @@ export default function Page() {
 
       <h2>What we can do</h2>
       <p>
-        We can remove a story, turn off a link, or suspend or close an account
-        that breaks these rules or puts people at risk. When we reasonably can,
-        we’ll tell you why, and you can reply if you think we got it wrong. We
-        may pass information to the authorities when the law requires it or
-        someone is in danger.
+        We can take a story down, which stops its links, or suspend or close an
+        account that breaks these rules or puts people at risk. A suspended
+        account can’t be used, and links to its stories stop working. You can
+        still delete it. When we reasonably can, we’ll tell you why, and you can
+        reply if you think we got it wrong. We may pass information to the
+        authorities when the law requires it or someone is in danger.
       </p>
 
       <h2>Leaving</h2>

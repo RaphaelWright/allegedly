@@ -171,3 +171,17 @@ Both agents share ownership. The previous design and backend assignments describ
 
 - [x] A section with a made-up case. Each tap ties a string, and the last one solves it. Component: src/features/CaseDemo.tsx.
 - [x] Linked from the mobile contents page and the footer. The questions explain it and say that joining a case needs an account.
+
+## 2026-12-27 · Reporting and the admin panel
+
+- [x] Report this story opens a form on every private link and kept story. It needs no account or PIN, and an email tells the owner.
+- [x] The allegedly-admin panel: site numbers, reports, stories, accounts and a log.
+- [x] Stories open only with a recorded reason. They can be taken down and put back.
+- [x] Accounts can be suspended and let back in. A suspended person sees why and can still delete the account.
+- [x] The creator sees that a story was taken down and why, never that it was reported.
+- [x] /privacy and /terms describe all of this.
+- [x] Migration 202612270015_moderation. Tested on disposable PostgreSQL and applied to Neon development.
+- [ ] Neon production still needs that migration.
+- [ ] Not tried with real WorkOS sign-in, R2 or Resend, and not deployed.
+- [ ] Nobody is emailed when their story is taken down or their account is suspended.
+- [ ] Detective cases cannot be reported. Guests cannot be blocked across stories.

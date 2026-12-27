@@ -14,6 +14,8 @@ import {
   responses,
   sharedGist,
   sharing,
+  standing,
+  suspendedRefusal,
 } from "@allegedly/contracts";
 import { z } from "zod";
 
@@ -39,6 +41,10 @@ export async function workspace(path: string, method = "GET", body?: unknown) {
       body: body === undefined ? undefined : JSON.stringify(body),
     },
   );
+  if (response.status === 403) {
+    const refusal = await response.json().catch(() => null);
+    if (suspendedRefusal.safeParse(refusal).success) redirect("/suspended");
+  }
   if (!response.ok) throw new WorkspaceError(response.status);
   return response;
 }
@@ -69,6 +75,10 @@ export const getProfile = cache(async () => {
     throw error;
   }
 });
+/** One of the few things a suspended person can still load. */
+export async function getStanding() {
+  return standing.parse(await (await workspace("me/standing")).json());
+}
 export async function getDrafts() {
   return z.array(draft).parse(await (await workspace("drafts")).json());
 }

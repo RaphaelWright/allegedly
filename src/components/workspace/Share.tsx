@@ -1,4 +1,5 @@
 "use client";
+import { legal } from "@/app/(legal)/legal";
 import { Icon } from "@/components/Icon";
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
@@ -17,6 +18,29 @@ import { FreshLink } from "./FreshLink";
 import { Guests, LinkSettings, Switches, switches } from "./Guests";
 
 const failed = "That didn’t go through. Check your connection and try again.";
+/** Why the story is gone. Never says who reported it, or that anyone did. */
+function TakenDown({ message }: { message: string }) {
+  return (
+    <section className="paper-sheet" aria-labelledby="down-heading">
+      <span className="approved">Taken down</span>
+      <h2 id="down-heading">We pulled this one.</h2>
+      <p>
+        Someone at Allegedly took this story down because it breaks the{" "}
+        <a href="/terms" target="_blank">
+          house rules
+        </a>
+        . Every link to it has stopped working, and it can’t be published again.
+        Your draft is still here.
+      </p>
+      <blockquote>{message}</blockquote>
+      <p>
+        Think we got it wrong? Email{" "}
+        <a href={"mailto:" + legal.contact}>{legal.contact}</a>.
+      </p>
+    </section>
+  );
+}
+
 export function Share({
   id,
   sharing: state,
@@ -29,7 +53,7 @@ export function Share({
   const [busy, start] = useTransition();
   const [error, setError] = useState("");
   const [fresh, setFresh] = useState<{ label: string; url: string }>();
-  const live = Boolean(state.publishedAt);
+  const live = Boolean(state.publishedAt) && !state.takenDown;
   const [done, setDone] = useState("");
   const run = (work: () => Promise<{ error?: string }>, message = "") =>
     start(async () => {
@@ -67,59 +91,65 @@ export function Share({
   }
   return (
     <div className="share">
-      <h1>Summon the girls.</h1>
+      <h1>{state.takenDown ? "Off the record." : "Summon the girls."}</h1>
       <p className="share-title">{state.title}</p>
       <a className="text-link" href={"/desk/gists/" + id + "/responses"}>
         What the girls said
         <Icon name="out" />
       </a>
-      <section className="paper-sheet" aria-labelledby="publish-heading">
-        {live && <span className="approved">Published</span>}
-        <h2 id="publish-heading">
-          {live
-            ? state.changed
-              ? "Unfortunately, there’s more."
-              : "It’s out there."
-            : "Ready to go to print?"}
-        </h2>
-        <p>
-          {live
-            ? state.changed
-              ? "Your draft has changed. Friends still see the published version until you publish again. Votes and reactions start over on slides you changed."
-              : "Friends with a working link see this version. Changes to your draft stay private until you publish again."
-            : "Publishing saves a fixed copy of your slides. Nobody can open it until you send them a private link."}
-        </p>
-        {live && device && <small>Published {date(state.publishedAt!)}</small>}
-        {(!live || state.changed) && (
-          <button
-            className="button"
-            disabled={busy}
-            onClick={() => run(() => publishGist(id, state.revision))}
-          >
-            {live ? "Publish the changes" : "Publish it"}
-            <Icon name="out" />
-          </button>
-        )}
-        {live && (
-          <details>
-            <summary>Unpublish</summary>
-            <p>
-              Every link stops working straight away. Links you haven’t turned
-              off work again if you republish.
-            </p>
+      {state.takenDown ? (
+        <TakenDown message={state.takenDown.message} />
+      ) : (
+        <section className="paper-sheet" aria-labelledby="publish-heading">
+          {live && <span className="approved">Published</span>}
+          <h2 id="publish-heading">
+            {live
+              ? state.changed
+                ? "Unfortunately, there’s more."
+                : "It’s out there."
+              : "Ready to go to print?"}
+          </h2>
+          <p>
+            {live
+              ? state.changed
+                ? "Your draft has changed. Friends still see the published version until you publish again. Votes and reactions start over on slides you changed."
+                : "Friends with a working link see this version. Changes to your draft stay private until you publish again."
+              : "Publishing saves a fixed copy of your slides. Nobody can open it until you send them a private link."}
+          </p>
+          {live && device && (
+            <small>Published {date(state.publishedAt!)}</small>
+          )}
+          {(!live || state.changed) && (
             <button
-              className="text-link"
+              className="button"
               disabled={busy}
-              onClick={() => {
-                setFresh(undefined);
-                run(() => unpublishGist(id));
-              }}
+              onClick={() => run(() => publishGist(id, state.revision))}
             >
-              Yes, unpublish it
+              {live ? "Publish the changes" : "Publish it"}
+              <Icon name="out" />
             </button>
-          </details>
-        )}
-      </section>
+          )}
+          {live && (
+            <details>
+              <summary>Unpublish</summary>
+              <p>
+                Every link stops working straight away. Links you haven’t turned
+                off work again if you republish.
+              </p>
+              <button
+                className="text-link"
+                disabled={busy}
+                onClick={() => {
+                  setFresh(undefined);
+                  run(() => unpublishGist(id));
+                }}
+              >
+                Yes, unpublish it
+              </button>
+            </details>
+          )}
+        </section>
+      )}
       <p className="share-error" role="alert">
         {error}
       </p>

@@ -12,6 +12,8 @@ import { workspace, WorkspaceError } from "@/lib/workspace";
 
 type Result = { error?: string };
 const gist = (id: string) => "drafts/" + z.uuid().parse(id);
+const takenDown =
+  "We took this story down, so it can’t be published or shared.";
 const failed = "That didn’t go through. Check your connection and try again.";
 
 /** Run one sharing change, then refresh every page that shows its result. */
@@ -38,7 +40,10 @@ export async function publishGist(
       await workspace(gist(id) + "/publish", "POST", { revision });
       return {};
     },
-    { 409: "This draft changed in another tab. Check it, then try again." },
+    {
+      403: takenDown,
+      409: "This draft changed in another tab. Check it, then try again.",
+    },
   );
 }
 export async function unpublishGist(id: string): Promise<Result> {
@@ -65,6 +70,7 @@ export async function createLink(
     },
     {
       400: "Publish this gist first.",
+      403: takenDown,
       409: "That’s 20 working links. Turn one off before adding another.",
     },
   );

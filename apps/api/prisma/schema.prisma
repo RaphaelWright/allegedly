@@ -15,6 +15,9 @@ model User {
   aesthetic String?
   // When they said they are 18 or over and accepted the terms.
   agreedAt DateTime?
+  // Set by an admin. Closes every signed-in route and every link they made.
+  suspendedAt DateTime?
+  suspendedReason String?
   drafts Gist[]
   assets Asset[]
   kept GuestSession[]
@@ -56,6 +59,10 @@ model Gist {
   votes PollVote[]
   reactions Reaction[]
   comments Comment[]
+  reports Report[]
+  // Set by an admin. Links stop and publishing is refused until it is cleared.
+  removedAt DateTime?
+  removedReason String?
   // Answers after this moment are new in the Inbox.
   seenAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -287,5 +294,51 @@ model CaseMessage {
   createdAt DateTime @default(now())
   @@index([caseId, createdAt])
   @@index([authorId])
+  @@schema("allegedly")
+}
+
+// Someone with a private link says its story breaks the rules. Who they are is
+// not recorded, beyond an email address if they ask for a reply.
+model Report {
+  id String @id @default(uuid()) @db.Uuid
+  // Null once the story is deleted.
+  gistId String? @db.Uuid
+  gist Gist? @relation(fields: [gistId], references: [id], onDelete: SetNull)
+  // The published version they were looking at.
+  version Int
+  reason String
+  details String
+  aboutMe Boolean
+  // Read before the others, however old they are.
+  urgent Boolean @default(false)
+  // Erased when the report is closed.
+  email String?
+  outcome String?
+  closedAt DateTime?
+  createdAt DateTime @default(now())
+  @@index([closedAt, urgent, createdAt])
+  @@index([gistId])
+  @@schema("allegedly")
+}
+
+// What admins did. Rows are only ever added. The IDs are not foreign keys, so
+// the record outlives the story or account.
+model AdminAction {
+  id String @id @default(uuid()) @db.Uuid
+  // WorkOS user ID of the admin.
+  admin String
+  kind String
+  gistId String? @db.Uuid
+  userId String? @db.Uuid
+  reportId String? @db.Uuid
+  // The version that was opened, which decides what files may be loaded.
+  versionId String? @db.Uuid
+  why String?
+  note String
+  createdAt DateTime @default(now())
+  @@index([createdAt])
+  @@index([gistId, createdAt])
+  @@index([userId, createdAt])
+  @@index([reportId])
   @@schema("allegedly")
 }

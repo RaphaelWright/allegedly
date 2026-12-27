@@ -16,7 +16,7 @@ import {
 } from "@nestjs/common";
 import { randomUUID } from "node:crypto";
 import { ApiBearerAuth } from "@nestjs/swagger";
-import { Prisma, PrismaClient } from "@prisma/client";
+import { Prisma } from "@prisma/client";
 import {
   blankStory,
   draftInput,
@@ -26,14 +26,11 @@ import {
   retitleStory,
 } from "@allegedly/contracts";
 import { Subject, WorkOSGuard } from "./auth.js";
+import { Database } from "./database.js";
 import { hashToken } from "./secrets.js";
 
-@Injectable()
-export class Database extends PrismaClient {
-  async onModuleDestroy() {
-    await this.$disconnect();
-  }
-}
+export { Database };
+
 const fields = { displayName: true, username: true, aesthetic: true };
 const known = { id: true, ...fields };
 
@@ -64,11 +61,13 @@ const draftFields = {
   slideCount: true,
   updatedAt: true,
   publishedId: true,
+  removedAt: true,
 };
 type DraftRow = Prisma.GistGetPayload<{ select: typeof draftFields }>;
-const listed = ({ publishedId, ...draft }: DraftRow) => ({
+const listed = ({ publishedId, removedAt, ...draft }: DraftRow) => ({
   ...draft,
   published: publishedId !== null,
+  takenDown: removedAt !== null,
 });
 
 /** Hold an owned draft for the rest of the transaction. */

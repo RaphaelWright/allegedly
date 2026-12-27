@@ -849,3 +849,15 @@
 .agree a {
   text-decoration: underline;
 }
+/* What an admin says about a story or account that was closed. */
+.paper-sheet blockquote {
+  margin: 0;
+  padding: 4px 0 4px 16px;
+  border-left: 5px solid var(--color-cherry);
+  font-size: 18px;
+  overflow-wrap: anywhere;
+}
+.paper-sheet p > a {
+  text-decoration: underline;
+  overflow-wrap: anywhere;
+}

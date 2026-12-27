@@ -7,6 +7,7 @@ export * from "./spill.js";
 export * from "./edit.js";
 export * from "./draw.js";
 export * from "./cases.js";
+export * from "./moderation.js";
 
 export const profileInput = z.strictObject({
   displayName: z.string().trim().min(1).max(60),
@@ -43,6 +44,8 @@ export const draft = z.object({
   published: z.boolean(),
   /** Guests waiting to be let in, across its working links. */
   waiting: z.number().int().default(0),
+  /** Removed by Allegedly. Its links are dead and it cannot be published. */
+  takenDown: z.boolean().default(false),
 });
 // Writes name the revision they were based on, so a stale tab cannot overwrite
 // newer work.
@@ -170,6 +173,8 @@ export const sharing = z.object({
   publishedAt: z.iso.datetime().nullable(),
   // The draft's slides differ from the published ones.
   changed: z.boolean(),
+  /** What the creator is told when Allegedly takes the story down. */
+  takenDown: z.object({ message: z.string() }).nullable().default(null),
   links: z.array(shareLink),
 });
 // Link and guest tokens are 32 random bytes in base64url.

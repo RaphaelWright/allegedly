@@ -13,3 +13,5 @@ Migration 202612270012_close_account adds ClosedAccount, a hash of each deleted 
 Migration 202612270013_agreement adds User.agreedAt, when the person said they are 18 or over and accepted the terms.
 
 Migration 202612270014_cases adds CaseFile, CaseMember, Clue, ClueString and CaseMessage. The owner is also a member. Clues and messages go with their author's account, a clue goes with its file, and strings go with either clue.
+
+Migration 202612270015_moderation adds Report, AdminAction, User.suspendedAt and suspendedReason, and Gist.removedAt and removedReason. It only adds, so the previous API keeps working after it runs. Deleting a story keeps its reports without the tie. AdminAction holds plain IDs and is only ever added to.

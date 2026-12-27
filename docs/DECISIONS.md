@@ -155,3 +155,17 @@ Squad members need accounts, unlike story guests, so everything on a board has a
 Clues, strings and messages are rows, not one document, so people can work at the same time without revision conflicts. Two people moving one clue is settled by the last move.
 
 Only the lead makes the gist. Friends' files are copied into the lead's vault, because a gist may use only its creator's files. Covering or deleting an original later does not change a copy, and the join and privacy pages say copies are made. Deleting a file from Receipts takes its clue off boards.
+
+## 2026-12-27 · Moderation and the admin panel
+
+The owner lifted the hold on reporting and asked for an admin panel. It lives in its own repository, allegedly-admin, and holds no rules: every check is in the API under /v1/admin.
+
+Admins are the WorkOS user IDs in ADMIN_SUBJECTS on the API. Nobody can be made an admin from inside an app, so a stolen admin session cannot create more. Admins cannot be suspended until they are off the list.
+
+Lists show numbers and dates, never titles or content. Opening a story needs one of the three reasons in /privacy and a note, saved before anything is sent. Only versions that were published can be opened, never drafts. The API sends a plain list of what each slide says instead of the slides, so the panel needs no copy of the renderer and hidden text cannot be missed.
+
+Taking down and suspending are marks on the row, checked by openLink and WorkOSGuard. Nothing is deleted and both can be undone. The creator reads the admin's message and is never told about a report. Suspended people can still delete their account.
+
+AdminAction has no foreign keys, so the record outlives what it is about. The reporter's email address is erased when a report is closed.
+
+Blocking a guest from all of a creator's stories was not part of this and is still open.

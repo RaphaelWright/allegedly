@@ -8,15 +8,15 @@ const count = (n: number, one: string, many: string) =>
 
 export function DeleteAccount({
   username,
-  gists,
-  published,
+  gists = [],
+  published = 0,
   receipts,
 }: {
   username: string;
   /** IDs, so this browser can forget their unsaved edits. */
-  gists: string[];
-  published: number;
-  receipts: number;
+  gists?: string[];
+  published?: number;
+  receipts?: number;
 }) {
   const [error, close, busy] = useActionState(closeAccount, "");
   const [typed, setTyped] = useState("");
@@ -29,13 +29,18 @@ export function DeleteAccount({
       <ul>
         <li>Your profile, sign-in and username</li>
         <li>
-          {count(gists.length, "gist", "gists")}
+          {/* The counts are missing when the account is suspended. */}
+          {receipts === undefined
+            ? "Every gist"
+            : count(gists.length, "gist", "gists")}
           {published > 0 && ", " + published + " of them published"}, with every
           private link, vote and comment
         </li>
         <li>
-          {count(receipts, "receipt", "receipts")}, pictures and voice notes
-          included
+          {receipts === undefined
+            ? "Every receipt"
+            : count(receipts, "receipt", "receipts")}
+          , pictures and voice notes included
         </li>
         <li>
           Cases you opened, for everyone on them, and your clues and messages on
@@ -59,7 +64,7 @@ export function DeleteAccount({
             autoComplete="off"
             autoCapitalize="none"
             spellCheck={false}
-            required
+            required={Boolean(username)}
           />
         </label>
         <button className="button" disabled={!matches || busy}>

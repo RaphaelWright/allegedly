@@ -47,7 +47,7 @@ export default async function Page({
         <a href="/terms" target="_blank">
           Terms
         </a>
-        <a href="/terms#report" target="_blank">
+        <a href={"/g/" + token + "/report"} target="_blank">
           Report this story
         </a>
       </footer>

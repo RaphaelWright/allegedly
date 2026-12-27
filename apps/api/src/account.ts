@@ -3,6 +3,7 @@ import {
   type BeforeApplicationShutdown,
   Body,
   Controller,
+  Get,
   GoneException,
   HttpCode,
   Injectable,
@@ -13,7 +14,7 @@ import {
 } from "@nestjs/common";
 import { ApiBearerAuth } from "@nestjs/swagger";
 import { closeAccountInput } from "@allegedly/contracts";
-import { Subject, WorkOSGuard } from "./auth.js";
+import { AllowSuspended, Subject, WorkOSGuard } from "./auth.js";
 import { LiveHub, room } from "./live.js";
 import { ReceiptService } from "./receipts.js";
 import { hashToken } from "./secrets.js";
@@ -117,6 +118,19 @@ export class AccountService
     void this.tidy();
   }
 
+  async standing(subject: string) {
+    const user = await this.db.user.findUnique({
+      where: { subject },
+      select: { suspendedAt: true, suspendedReason: true, username: true },
+    });
+    const suspended = Boolean(user?.suspendedAt);
+    return {
+      suspended,
+      message: suspended ? user!.suspendedReason : null,
+      username: user?.username ?? null,
+    };
+  }
+
   /** Delete files of closed accounts. Returns how many still wait. */
   async tidy() {
     clearTimeout(this.timer);
@@ -153,7 +167,11 @@ export class AccountService
 @Controller("me")
 export class AccountController {
   constructor(private readonly accounts: AccountService) {}
-  @Post("close") @HttpCode(204) close(
+  /** Suspended people can still see why, and still delete their account. */
+  @AllowSuspended() @Get("standing") standing(@Subject() subject: string) {
+    return this.accounts.standing(subject);
+  }
+  @AllowSuspended() @Post("close") @HttpCode(204) close(
     @Subject() subject: string,
     @Body() body: unknown,
   ) {

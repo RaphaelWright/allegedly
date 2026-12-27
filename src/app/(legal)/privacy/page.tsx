@@ -94,6 +94,15 @@ export default function Page() {
         Other people on the same link can see your name and comments.
       </p>
 
+      <h2>If you report a story</h2>
+      <p>
+        We keep the reason you pick, what you write and whether it’s about you.
+        If you want a reply, we keep your email address until we close the
+        report, then erase it from there. We don’t record who you are otherwise,
+        and we never tell the person who made the story who reported it, or that
+        anyone did.
+      </p>
+
       <h2>Who else can see things</h2>
       <p>
         Anyone with a working link, and its PIN if it has one, can open the
@@ -106,7 +115,9 @@ export default function Page() {
         Stories are encrypted on their way to and from us, but they are not
         end-to-end encrypted. That means we could technically open them. We’ll
         only do that to fix a problem you’ve asked us about, to look into a
-        report, or when the law requires it.
+        report, or when the law requires it. Each time, we record who opened it
+        and why. We can see account details and numbers, such as how many links
+        a story has, without opening it.
       </p>
 
       <h2>Companies that help us run it</h2>
@@ -173,6 +184,11 @@ export default function Page() {
           already used in someone else’s story stay with that story.
         </li>
         <li>
+          Reports, and our own record of stories we opened or took down and
+          accounts we suspended, stay after the story or account is deleted. The
+          record holds internal codes and our notes, not the story.
+        </li>
+        <li>
           Comments and votes you left on other people’s stories stay there,
           without a connection to your account.
         </li>
@@ -195,7 +211,8 @@ export default function Page() {
       <h2 id="about-you">If a story is about you</h2>
       <p>
         You don’t need an account to ask us about it. Email <Mail /> and{" "}
-        <Link href="/terms#report">tell us what we need to find it</Link>.
+        <Link href="/terms#report">tell us what we need to find it</Link>. If
+        you have the private link, you can also report it from there.
       </p>
 
       <h2>Age</h2>

@@ -5,6 +5,7 @@ import {
   ConflictException,
   Controller,
   Delete,
+  ForbiddenException,
   Get,
   Injectable,
   NotFoundException,
@@ -32,6 +33,7 @@ import { Database, lockGist } from "./workspace.js";
 const day = 24 * 60 * 60 * 1000;
 const maxLinks = 20;
 const shownGuests = 100;
+const takenDown = () => new ForbiddenException("This story was taken down.");
 
 /** What a creator does to publish a gist and hand out links to it. */
 @Injectable()
@@ -74,6 +76,7 @@ export class SharingService {
           readStory(gist.document),
           readStory(gist.published.document),
         ),
+      takenDown: gist.removedAt && { message: gist.removedReason ?? "" },
       links: gist.invitations.map((link) => ({
         id: link.id,
         label: link.label,
@@ -109,6 +112,7 @@ export class SharingService {
       throw new BadRequestException("A draft revision is required.");
     await this.db.$transaction(async (tx) => {
       const gist = await lockGist(tx, subject, id);
+      if (gist.removedAt) throw takenDown();
       if (gist.revision !== parsed.data.revision)
         throw new ConflictException("This draft changed somewhere else.");
       if (gist.document === null)
@@ -157,6 +161,7 @@ export class SharingService {
     const token = newToken();
     const link = await this.db.$transaction(async (tx) => {
       const gist = await lockGist(tx, subject, id);
+      if (gist.removedAt) throw takenDown();
       if (!gist.publishedId)
         throw new BadRequestException("Publish this gist first.");
       const now = new Date();

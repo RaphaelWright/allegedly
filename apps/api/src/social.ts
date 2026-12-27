@@ -427,7 +427,10 @@ export class SocialService {
               createdAt,
               link: link.label,
               guest: from.sessionId,
-              canReply: gist.published !== null && takesReplies(link, asOf),
+              canReply:
+                gist.published !== null &&
+                gist.removedAt === null &&
+                takesReplies(link, asOf),
               replies: from.replies.reverse().map((reply) => ({
                 id: reply.id,
                 name: reply.name,
@@ -452,7 +455,11 @@ export class SocialService {
       });
       const invitation = parent?.session?.invitation;
       if (!invitation) throw new GoneException("That comment was deleted.");
-      if (!gist.publishedId || !takesReplies(invitation, new Date()))
+      if (
+        !gist.publishedId ||
+        gist.removedAt ||
+        !takesReplies(invitation, new Date())
+      )
         throw new ConflictException("Nobody could read a reply there.");
       const mine = { gistId: id, sessionId: null };
       const recent = await tx.comment.count({

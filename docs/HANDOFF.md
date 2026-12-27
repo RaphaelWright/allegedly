@@ -21,6 +21,7 @@
 - Permanent crop and cover: edit() in apps/api/src/receipts.ts and src/components/workspace/MarkReceipt.tsx, opened from the editor, Receipts and the gistboard.
 - Voice notes: recording and conversion in src/components/workspace/VoiceRecorder.tsx and voice.ts, encoding in apps/api/src/voice.ts, playback in src/features/story/VoiceNote.tsx.
 - Detective Mode: packages/contracts/cases.ts, apps/api/src/cases.ts, copy() and thumbnail() in receipts.ts, src/features/cases, src/app/desk/case-actions.ts, /desk/cases, /desk/cases/:id and /desk/join/:token. An invite is held through sign-in by src/lib/case-invite.ts.
+- Reports and moderation: packages/contracts/moderation.ts, report in guests.ts, apps/api/src/admin.ts and evidence.ts, /g/:token/report, /suspended, and the allegedly-admin repository.
 - Shared renderer and player: src/features/story. Gistboard: src/features/gistboard, saved in Gist.brief. Routes: /desk/gists/:id and /desk/gists/:id/spill.
 
 ## Before running locally
@@ -29,7 +30,7 @@ Run `npm run build -w @allegedly/contracts`, `npm run generate -w @allegedly/api
 
 ## Blocked on the owner
 
-Neon project lucky-smoke-97599233 is linked and both connections were checked from this machine. Local work uses the non-expiring development branch, which has all fourteen migrations. Production has the same fourteen and holds real accounts. Apply new migrations there before pushing code that needs them, and never migrate it without the owner’s approval.
+Neon project lucky-smoke-97599233 is linked and both connections were checked from this machine. Local work uses the non-expiring development branch, which has all fifteen migrations. Production has the first fourteen and holds real accounts. Apply new migrations there before pushing code that needs them, and never migrate it without the owner’s approval.
 
 WorkOS is configured and the custom account pages in src/app/(auth) work against staging. Account emails go through Resend. The owner still needs to set RESEND_API_KEY, turn off the default WorkOS emails and verify a sending domain. See AUTHENTICATION.md. R2 is configured and upload, processing, signed reads and deletion were checked against the real bucket. Its CORS rule allows uploads from http://localhost:3000, and browser uploads were checked. Add the production origin before launch. See ENVIRONMENT.md.
 
@@ -40,27 +41,19 @@ The API is live on Railway and the web app on Cloudflare. Production has its own
 ## Next, in order
 
 1. Launch readiness: error monitoring, speed and accessibility. Gestures, drawing and microphone recording still need physical phones, iPhones above all.
-2. Reporting and blocking, see Pending below. The owner dropped predictions, see DECISIONS.md.
+2. The admin panel, see below. The owner dropped predictions, see DECISIONS.md.
 
-## Pending: reporting and blocking
+## Before the admin panel works anywhere but locally
 
-The owner put this on hold on 2026-12-27. Do not start it until they ask. Until then, Report this story leads to /terms#report and the contact address in src/app/(legal)/legal.ts, and there is no tool for taking a story down.
+The code is on the branch moderation-admin-panel, not pushed or deployed. In this order:
 
-Proposed scope, not yet approved:
+1. Apply migration 202612270015_moderation to Neon production, with the owner's approval, before merging to main. Development already has it. A push to main deploys at once.
+2. Set ADMIN_SUBJECTS on both Railway environments. The panel shows people their ID when it turns them away.
+3. In WorkOS, add the panel's /callback address and check that hosted sign-in works. The panel uses the hosted page, not ours.
+4. Deploy allegedly-admin, see its README, and set ADMIN_URL on the web app.
+5. Verify a domain in Resend, or report emails only reach the Resend account's own address.
 
-- A report form on every private story: a reason, details and an optional email address for a reply. No account needed.
-- An email to the owner for each report, with the reason and none of the story.
-- A reports page for the owner only: view the reported story, dismiss the report, take the story down or suspend the account. Record each action.
-- Tell the creator when a story is taken down, never who reported it.
-- Blocking a guest from all of a creator's stories, by browser or account. Another browser gets around it, so say so.
-
-Needed first:
-
-- Which account may open the reports page.
-- EMAIL_FROM on a domain verified in Resend, or the report emails will not arrive.
-- A database migration, with the owner's approval for production.
-
-When it ships, update /privacy and /terms, which describe reporting by email.
+Still open: blocking a guest from all of a creator's stories, and reporting a detective case.
 
 ## Waiting on the owner
 

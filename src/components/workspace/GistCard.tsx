@@ -9,16 +9,20 @@ export function GistCard({ gist }: { gist: z.infer<typeof draft> }) {
       <a href={"/desk/gists/" + gist.id + (gist.slideCount ? "" : "/spill")}>
         <strong>{gist.title}</strong>
         <small>
-          {gist.published ? "PUBLISHED" : "DRAFT"} ·{" "}
-          {gist.slideCount ? gist.slideCount + " SLIDES" : "NOT BUILT YET"}
+          {gist.takenDown
+            ? "TAKEN DOWN"
+            : gist.published
+              ? "PUBLISHED"
+              : "DRAFT"}{" "}
+          · {gist.slideCount ? gist.slideCount + " SLIDES" : "NOT BUILT YET"}
         </small>
         <span aria-hidden="true">
           <Icon name="right" alone />
         </span>
       </a>
-      {gist.published && (
+      {(gist.published || gist.takenDown) && (
         <a className="button" href={"/desk/gists/" + gist.id + "/share"}>
-          Links and sharing
+          {gist.takenDown ? "See why" : "Links and sharing"}
           <Icon name="out" />
         </a>
       )}

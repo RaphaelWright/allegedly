@@ -127,6 +127,17 @@ export const changedEmail = (url: string): Email => ({
   note: "The button lets you set a new password straight away.",
 });
 
+/** For whoever runs the site. Says why, and nothing the story contains. */
+export const reportEmail = (reason: string, url?: string): Email => ({
+  subject: "A story was reported on Allegedly",
+  preview: "Someone wants you to take a look.",
+  label: "NEW REPORT",
+  title: "Something needs a look.",
+  intro: "The reason they gave: " + reason + ".",
+  ...(url && { button: { text: "Open the report", url } }),
+  note: "The story and what they wrote are only in the admin panel. Don’t forward this email.",
+});
+
 let artwork: Promise<string | null> | undefined;
 /** Embedded in each email, so it also works from a local server. */
 function header(origin: string) {

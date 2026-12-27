@@ -57,3 +57,11 @@ Every case route checks membership in the API and answers 404 to anyone else. On
 Invite tokens are 32 random bytes, stored as SHA-256, and travel to Nest in the request body. /desk/join sends noindex and no-referrer, and is left out of development request logs. Signed-out visitors learn nothing about the case. An httpOnly cookie keeps the token for up to 30 minutes while they sign in. Removing someone deletes their place, cancels the invite and hangs up their connection.
 
 Copying a file for a gist fails if the original was covered or deleted meanwhile, so an uncovered copy cannot be left behind.
+
+## Admins
+
+AdminGuard runs after WorkOSGuard on every /v1/admin route, and a test calls each one as a stranger. An empty ADMIN_SUBJECTS means nobody. The panel itself decides nothing. Opening a story or its files is refused without a logged reason, but the log cannot stop someone with database access.
+
+WorkOSGuard looks up the account on every signed-in request, so a suspension works at once and not when the session ends. Someone suspended can still open other people's links as a guest without an account, or sign up again with another email address.
+
+A report holds no guest session or IP address. Report emails go to the address in legal.ts with the reason only.

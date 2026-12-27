@@ -18,3 +18,7 @@ Set R2_ACCOUNT_ID, R2_ACCESS_KEY_ID, R2_SECRET_ACCESS_KEY and R2_BUCKET on Nest 
 ## API tests
 
 Set DATABASE_URL and DATABASE_URL_UNPOOLED to a disposable, migrated PostgreSQL database, run `npm run api:build`, then `npm test -w @allegedly/api`. The tests create and remove their own users. Do not point them at shared data.
+
+## Admin panel
+
+The panel is the allegedly-admin repository. Set ADMIN_SUBJECTS on Nest to the WorkOS user IDs that may use it, separated by commas. Set ADMIN_URL on the web app so report emails link to it. Each WorkOS environment has its own user IDs.

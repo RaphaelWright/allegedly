@@ -26,8 +26,10 @@ import {
   guestEntry,
   guestRefusal,
   readStory,
+  reportInput,
   secretToken,
   storyAssets,
+  urgentReasons,
 } from "@allegedly/contracts";
 import { z } from "zod";
 import { LiveHub, room } from "./live.js";
@@ -41,14 +43,24 @@ import { Database, enrol } from "./workspace.js";
 // browser keeps a cookie. Other links remember it until they expire.
 const sessionLife = 400 * 24 * 60 * 60 * 1000;
 const maxSessions = 500;
+const day = 24 * 60 * 60 * 1000;
+/** Per story. By then an admin has plenty to read. */
+const reportsPerDay = 20;
 /** Tells a known guest why they are kept out. */
 const refuse = (reason: z.infer<typeof guestRefusal>["reason"]) =>
   new ForbiddenException({ statusCode: HttpStatus.FORBIDDEN, reason });
-/** Links that open right now: on, unexpired and leading to a story. */
+/**
+ * Links that open right now: on, unexpired and leading to a story that is
+ * published and not taken down, by someone who is not suspended.
+ */
 export const openLink = () => ({
   revokedAt: null,
   OR: [{ expiresAt: null }, { expiresAt: { gt: new Date() } }],
-  gist: { publishedId: { not: null } },
+  gist: {
+    publishedId: { not: null },
+    removedAt: null,
+    owner: { suspendedAt: null },
+  },
 });
 const creator = { gist: { select: { ownerId: true } } } as const;
 /** A story on someone's Desk, named by its session and their account. */
@@ -307,6 +319,41 @@ export class GuestService {
     return this.receipts.open(assetId);
   }
 
+  /**
+   * Whoever holds the link can report, including a guest who was removed or
+   * has no PIN. The creator is never told.
+   */
+  async report(token: unknown, body: unknown) {
+    const parsed = reportInput.safeParse(body);
+    if (!parsed.success) throw new BadRequestException("Check the report.");
+    const { gistId } =
+      token instanceof Kept
+        ? (await this.keptBy(token)).invitation
+        : await this.invitation(token);
+    return this.db.$transaction(async (tx) => {
+      // Reports on one story take turns, so the limit cannot be outrun.
+      await tx.$queryRaw`SELECT id FROM "allegedly"."Gist" WHERE id = ${gistId}::uuid FOR UPDATE`;
+      const version = await tx.storyVersion.findFirst({
+        where: { publishedFor: { id: gistId } },
+        select: { number: true },
+      });
+      if (!version) throw new NotFoundException();
+      const recent = await tx.report.count({
+        where: { gistId, createdAt: { gt: new Date(Date.now() - day) } },
+      });
+      if (recent >= reportsPerDay) throw busy();
+      return tx.report.create({
+        data: {
+          ...parsed.data,
+          urgent: urgentReasons.includes(parsed.data.reason),
+          gistId,
+          version: version.number,
+        },
+        select: { id: true },
+      });
+    });
+  }
+
   async vote(token: unknown, session: unknown, body: unknown) {
     return this.social.vote(await this.enter(token, session), body);
   }
@@ -408,6 +455,11 @@ export class GuestController {
     @Headers(guest) session?: string,
   ) {
     return this.guests.keep(token, session, subject);
+  }
+  @Post("report")
+  @Header("Cache-Control", "no-store")
+  report(@Body() body: unknown, @Link() token: unknown) {
+    return this.guests.report(token, body);
   }
   @Put("vote")
   vote(

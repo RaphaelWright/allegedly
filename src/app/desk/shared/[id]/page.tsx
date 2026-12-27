@@ -41,7 +41,14 @@ export default async function Page({
           </Link>
         </>
       ) : (
-        <GuestStory token={id} spill="/desk/spill" {...result} />
+        <>
+          <GuestStory token={id} spill="/desk/spill" {...result} />
+          <footer className="guest-print">
+            <a href={"/g/" + id + "/report"} target="_blank">
+              Report this story
+            </a>
+          </footer>
+        </>
       )}
     </main>
   );

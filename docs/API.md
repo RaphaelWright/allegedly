@@ -86,3 +86,28 @@ Brief and generate requests carry the draft revision and return the new one. A s
 ## Live connection
 
 WebSocket at /v1/live. Send the ticket as the first and only message. The server answers `ready`, then sends `changed` whenever something the holder may see has changed. It never says what. Fetch it through the routes above. Tickets last 30 seconds and work once.
+
+## Reports and moderation
+
+| Method and path | Result |
+| --- | --- |
+| POST /v1/guest/report | Report the story behind a working link. No session or PIN needed. 429 after 20 in a day on one story |
+| GET /v1/me/standing | Whether the account is suspended, and why. Works while suspended, as does POST /v1/me/close |
+
+Every other signed-in route answers a suspended account with 403 and the reason suspended. Publishing a story that was taken down, or making a link to it, returns 403.
+
+Admin routes need a user ID listed in ADMIN_SUBJECTS. Everyone else gets 403 with the reason not-admin. Lists take page and hold 30 rows. Changes return 204, or 409 when there is nothing to change.
+
+| Method and path | Result |
+| --- | --- |
+| GET /v1/admin/me, /overview | Name and open reports. Site-wide counts |
+| GET /v1/admin/accounts, /accounts/:id | Search with q and status=suspended. One account with its stories and history |
+| POST /v1/admin/accounts/:id/suspend, /reinstate | Suspend with a message for the person, or undo it with a note |
+| POST /v1/admin/stories/find | A story ID from a private link token or an ID, in the body |
+| GET /v1/admin/stories/:id | Numbers, reports and history. No title |
+| POST /v1/admin/stories/:id/open | What a published version says, and its comments. Needs why and note, and is logged |
+| GET /v1/admin/stories/:id/media/:assetId | A file from a version this admin opened in the last hour |
+| POST /v1/admin/stories/:id/take-down, /put-back | Take down with a message for the creator, or undo it with a note |
+| GET /v1/admin/reports, /reports/:id | Open reports, urgent first, or status=closed |
+| POST /v1/admin/reports/:id/close | Close with an outcome and a note. Erases the reporter's email address |
+| GET /v1/admin/log | Everything admins did, newest first |

@@ -130,3 +130,9 @@ Not tested: physical phones, Safari, real WorkOS sign-in and server-side copies 
 ### Detective Mode on the front page
 
 Headless Chrome checked a production build at 320, 360, 390, 768 and 1440px: tying every string, starting again, the sign-up link, the mobile contents link and page width. Axe found no new WCAG A/AA violations. It reports the masthead link, whose label, Allegedly cover, does not include the words shown, ISSUE 001. Reduced motion was on. Not tested: physical phones and Safari.
+
+### Reporting and the admin panel
+
+The API tests ran on disposable PostgreSQL with fifteen migrations. The admin ones cover every admin route refused to strangers, suspension over HTTP, the report limit, logged openings, drafts staying closed, takedowns surviving a republish, and erased reporter addresses.
+
+Headless Chrome drove production builds of both apps against the real API, with locally signed sessions and stand-ins for WorkOS keys, R2 and Resend. A friend reported a story, an admin opened it, took it down, closed the report, and suspended and reinstated its creator. Axe found no WCAG A/AA violations on the pages visited, and nothing overflowed at 320, 390 or 1280px.

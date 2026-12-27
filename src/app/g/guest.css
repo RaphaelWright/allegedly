@@ -328,3 +328,80 @@
   align-content: center;
   text-decoration: underline;
 }
+.tip-off {
+  display: grid;
+  gap: 18px;
+  width: min(100%, 560px);
+  margin: 28px 0;
+  padding: clamp(20px, 5vw, 40px);
+  border: 2px solid var(--color-ink);
+  background: var(--color-paper);
+  box-shadow: 5px 6px 0 var(--color-ink);
+}
+.tip-off > .seal-stamp {
+  justify-self: start;
+  margin: 0;
+  background: var(--color-butter);
+}
+.guest .tip-off h1 {
+  font-size: clamp(38px, 10vw, 60px);
+  text-align: left;
+}
+.tip-off p {
+  max-width: none;
+}
+.tip-off fieldset {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.tip-off legend {
+  margin-bottom: 6px;
+  font-weight: 700;
+}
+.tip-off :is(fieldset label, .tip-off-check) {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 44px;
+}
+.tip-off input:is([type="radio"], [type="checkbox"]) {
+  flex: none;
+  width: 22px;
+  height: 22px;
+  accent-color: var(--color-ink);
+}
+.tip-off-field {
+  display: grid;
+  gap: 6px;
+  font-weight: 700;
+}
+.tip-off-field small {
+  font:
+    400 14px/1.4 "DM Sans",
+    sans-serif;
+  letter-spacing: 0;
+}
+.tip-off :is(textarea, input[type="email"]) {
+  width: 100%;
+  min-height: 48px;
+  padding: 10px;
+  border: 2px solid var(--color-ink);
+  border-radius: 0;
+  background: var(--color-white);
+  font:
+    400 16px/1.4 "DM Sans",
+    sans-serif;
+}
+.tip-off [role="alert"] {
+  font-weight: 700;
+  color: #9b143a;
+}
+.tip-off [role="alert"]:empty {
+  display: none;
+}
+.tip-off a {
+  text-decoration: underline;
+  overflow-wrap: anywhere;
+}

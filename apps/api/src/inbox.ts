@@ -56,6 +56,7 @@ export class InboxService {
         FROM "allegedly"."GuestSession" s
         JOIN "allegedly"."Invitation" i ON i.id = s."invitationId"
         WHERE i."gistId" = g.id AND s.waiting AND g."publishedId" IS NOT NULL
+          AND g."removedAt" IS NULL
           AND i."revokedAt" IS NULL
           AND (i."expiresAt" IS NULL OR i."expiresAt" > ${utc(asOf)})
       ) w
