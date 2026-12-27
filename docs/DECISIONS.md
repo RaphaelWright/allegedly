@@ -123,3 +123,13 @@ Replies go one level deep, so a thread stays readable on a phone. They are rows 
 Deleting a comment, or removing the guest who wrote it, deletes the replies under it. An answer to something nobody can read makes no sense.
 
 Creators reply but do not start comments, because the story is their say. Replies are signed The storyteller, since a friend may not have been told whose account it is.
+
+## 2026-12-27 · No predictions
+
+The owner removed predictions from the roadmap. This overrides the mentions in PRODUCT_SPEC.md. Do not build them unless the owner asks.
+
+## 2026-12-27 · Drawings are strokes, not pictures
+
+Drawings are stored as strokes in the story document, so they stay sharp, save and undo like other items, and need no upload. They never change the receipt underneath and hide nothing. Only Crop or cover does that, and the draw panel says so.
+
+Everything drawn before Done is one item, which keeps a busy slide within its 40 items.

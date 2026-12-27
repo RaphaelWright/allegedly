@@ -51,7 +51,7 @@ Both agents share ownership. The previous design and backend assignments describ
 - [x] Migration 202612270006_editor. Tested on disposable PostgreSQL and applied to the Neon development branch.
 - [x] Permanent crop and cover for receipts. It replaces the image in every gist and published story and deletes the original file. Migration 202612270007_receipt_edits, tested on disposable PostgreSQL and applied to the Neon development branch.
 - [x] Voice notes up to two minutes. Record or choose a file, listen back, place it on a slide, and add a title and written version. They also live in the Receipts vault. No migration.
-- [ ] Image annotation, drawing, animation and transition settings, and starting from scratch. Person card and poll lettering has a fixed size.
+- [ ] Animation and transition settings, and starting from scratch. Person card and poll lettering has a fixed size.
 
 ## 2026-12-27 · Test hosting
 
@@ -114,3 +114,12 @@ Both agents share ownership. The previous design and backend assignments describ
 - [x] The header and bottom tabs stay in place between them. Old /desk?folder= addresses redirect.
 - [x] Checked in Chrome at 320, 390 and 1280px with made-up data. No migration.
 - [ ] Not yet tried with a signed-in account or on a phone.
+
+## 2026-12-27 · Drawing and screenshot markup
+
+- [x] Draw in the slide editor with a pen, highlighter, circle or arrow, in six colours and three widths. Open it from the toolbar or from a receipt's Draw on it.
+- [x] Undo goes stroke by stroke. A finished drawing moves, turns, scales, recolours and deletes like other items, and can be described for screen readers.
+- [x] Keyboard users can add a circle or arrow in the middle and arrange it with the buttons.
+- [x] No migration and no new endpoint. Drawings are part of the story document.
+- [ ] A drawing does not follow a receipt that is moved or cropped afterwards.
+- [ ] Not tried with a real finger or stylus.

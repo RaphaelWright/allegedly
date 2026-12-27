@@ -4,6 +4,7 @@ import { useStore } from "zustand";
 import {
   canvas,
   editElement,
+  onInk,
   removeElement,
   resize,
   snap,
@@ -11,6 +12,7 @@ import {
   type StoryElement,
 } from "@allegedly/contracts";
 import { noAnswers, StoryCanvas, type LoadAsset } from "../story/StoryCanvas";
+import { DrawLayer, type Pen } from "./Draw";
 import type { EditorStore } from "./store";
 
 type Point = { x: number; y: number };
@@ -38,6 +40,8 @@ export function describe(e: StoryElement) {
       return "Sticker: " + (e.text ?? e.name);
     case "shape":
       return "Paper";
+    case "drawing":
+      return "Drawing" + (e.label && ": " + e.label);
     case "character":
       return "Person: " + e.name;
     case "reveal":
@@ -52,9 +56,14 @@ export function describe(e: StoryElement) {
 export function Stage({
   store,
   load,
+  pen,
+  onFull,
 }: {
   store: EditorStore;
   load: LoadAsset;
+  /** Set while drawing. */
+  pen: Pen | null;
+  onFull: () => void;
 }) {
   const story = useStore(store, (s) => s.story);
   const slideId = useStore(store, (s) => s.slideId);
@@ -79,6 +88,25 @@ export function Stage({
     const scale = canvas.width / r.width;
     return { x: (e.clientX - r.left) * scale, y: (e.clientY - r.top) * scale };
   }
+  /**
+   * The element under a press. A drawing is mostly gaps, so away from its ink
+   * the press goes to whatever is below.
+   */
+  function pressed(e: React.PointerEvent) {
+    const under = document
+      .elementsFromPoint(e.clientX, e.clientY)
+      .flatMap((node) => {
+        const id = (node as HTMLElement).dataset?.id;
+        return slide.elements.filter((item) => item.id === id);
+      });
+    const at = point(e);
+    return (
+      under.find(
+        (item) =>
+          item.type !== "drawing" || item.id === selected || onInk(item, at),
+      ) ?? under[0]
+    );
+  }
   /** Start again from the current element, after a finger lands or lifts. */
   function rebase(g: Gesture) {
     const current = store
@@ -89,7 +117,7 @@ export function Stage({
     g.start = new Map(g.now);
   }
   function down(e: React.PointerEvent) {
-    if (e.button) return;
+    if (e.button || pen) return;
     const target = e.target as HTMLElement;
     const held = gesture.current;
     if (held) {
@@ -102,10 +130,7 @@ export function Stage({
     } else {
       const mode = target.closest<HTMLElement>("[data-handle]")?.dataset
         .handle as Mode | undefined;
-      const id = mode
-        ? selected
-        : target.closest<HTMLElement>("[data-id]")?.dataset.id;
-      const element = slide.elements.find((item) => item.id === id);
+      const element = mode ? active : pressed(e);
       if (!element) return store.getState().select(null);
       if (!selected) store.setState({ pressing: true });
       if (element.id !== selected) store.getState().select(element.id);
@@ -226,7 +251,12 @@ export function Stage({
             onAnswers={() => {}}
           />
         </div>
-        <div className="stage-hits" role="group" aria-label="Slide elements">
+        <div
+          className="stage-hits"
+          role="group"
+          aria-label="Slide elements"
+          inert={Boolean(pen)}
+        >
           {[...slide.elements]
             .sort((a, b) => a.layer - b.layer)
             .map((e) => (
@@ -262,6 +292,15 @@ export function Stage({
             />
           )}
         </div>
+        {pen && (
+          <DrawLayer
+            key={slideId}
+            store={store}
+            slideId={slideId}
+            pen={pen}
+            onFull={onFull}
+          />
+        )}
         {active && (
           // Buttons in the panel do the same jobs for keyboards.
           <div
@@ -276,8 +315,13 @@ export function Stage({
             }}
           >
             <span data-handle="turn" />
-            <span data-handle="width" />
-            <span data-handle="height" />
+            {/* Stretching ink one way would squash its lines. */}
+            {active.type !== "drawing" && (
+              <>
+                <span data-handle="width" />
+                <span data-handle="height" />
+              </>
+            )}
             <span data-handle="corner" />
           </div>
         )}

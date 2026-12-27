@@ -1,5 +1,7 @@
 import {
   canvas,
+  inkUsed,
+  maxInk,
   type StoryDocument,
   type StoryElement,
   type StorySlide,
@@ -227,6 +229,8 @@ export function duplicateSlide(
   const at = story.slides.findIndex((s) => s.id === slideId);
   if (at < 0 || story.slides.length >= maxSlides) return story;
   const slide = story.slides[at];
+  const ink = inkUsed({ slides: [slide] });
+  if (ink && inkUsed(story) + ink > maxInk) return story;
   const copy = {
     ...slide,
     id: newId(),

@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import { useStore } from "zustand";
 import { maxElements, type StoryDocument } from "@allegedly/contracts";
 import { viewReceipt } from "@/app/desk/receipt-actions";
+import { DrawPanel, firstPen } from "./Draw";
 import { ElementPanel } from "./ElementPanel";
 import { Filmstrip } from "./Filmstrip";
 import { createSaver } from "./saver";
@@ -29,6 +30,7 @@ const panels = {
   receipts: "Receipts",
   stickers: "Stickers",
   voice: "Voice",
+  draw: "Draw",
   slide: "Slide",
 } as const;
 type Panel = keyof typeof panels;
@@ -83,6 +85,7 @@ export function Editor({
   const [load, setLoad] = useState(receiptLoader);
   const [files, setFiles] = useState(receipts);
   const [panel, setPanel] = useState<Panel | null>(null);
+  const [pen, setPen] = useState(firstPen);
   const [notice, setNotice] = useState("");
   const [leaving, setLeaving] = useState(false);
   const status = useStore(store, (s) => s.status);
@@ -142,10 +145,12 @@ export function Editor({
     setPanel(null);
     place(store, element);
   };
+  const noRoom = () =>
+    setNotice("There’s no room for more drawing here. Try another slide.");
   const preview = "/desk/gists/" + id;
   const publish = preview + "/share";
   return (
-    <main className="editor" data-panel={panel || selected ? "" : undefined}>
+    <main className="editor" data-panel={selected ? "" : (panel ?? undefined)}>
       <h1 className="sr-only">Edit {title}</h1>
       <header className="editor-top">
         <a href="/desk" aria-label="Close the editor" onClick={leave("/desk")}>
@@ -204,7 +209,12 @@ export function Editor({
           </div>
         )
       )}
-      <Stage store={store} load={load} />
+      <Stage
+        store={store}
+        load={load}
+        pen={panel === "draw" && !selected ? pen : null}
+        onFull={noRoom}
+      />
       <Filmstrip store={store} load={load} />
       {selected ? (
         <ElementPanel
@@ -216,6 +226,10 @@ export function Editor({
             setLoad(receiptLoader);
             setNotice(message);
           }}
+          onDraw={() => {
+            store.getState().select(null);
+            setPanel("draw");
+          }}
         />
       ) : (
         panel && (
@@ -226,7 +240,7 @@ export function Editor({
                 Done
               </button>
             </header>
-            {full && panel !== "slide" ? (
+            {full && panel !== "slide" && panel !== "draw" ? (
               <p>This slide is full. Delete something or add a slide.</p>
             ) : panel === "receipts" ? (
               <ReceiptPanel
@@ -240,6 +254,14 @@ export function Editor({
                 store={store}
                 files={files}
                 onFiles={setFiles}
+                done={() => setPanel(null)}
+              />
+            ) : panel === "draw" ? (
+              <DrawPanel
+                store={store}
+                pen={pen}
+                onPen={setPen}
+                onFull={noRoom}
                 done={() => setPanel(null)}
               />
             ) : panel === "stickers" ? (
@@ -287,6 +309,12 @@ export function Editor({
           onClick={() => toggle("voice")}
         >
           Voice
+        </button>
+        <button
+          aria-pressed={panel === "draw" && !selected}
+          onClick={() => toggle("draw")}
+        >
+          Draw
         </button>
         <button
           disabled={full}

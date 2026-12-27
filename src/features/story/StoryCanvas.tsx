@@ -8,6 +8,7 @@ import {
 } from "@allegedly/contracts";
 import { Kiss } from "@/components/Brand";
 import { Scratch } from "../Scratch";
+import { Drawing } from "./Drawing";
 import { VoiceNote } from "./VoiceNote";
 import "./story.css";
 
@@ -121,6 +122,8 @@ function Element({
       );
     case "shape":
       return null;
+    case "drawing":
+      return <Drawing strokes={e.strokes} view={e.view} label={e.label} />;
     case "character":
       return (
         <>

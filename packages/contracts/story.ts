@@ -40,8 +40,29 @@ const base = {
 };
 const line = (max: number) => z.string().trim().min(1).max(max);
 
-// Editor elements such as drawings and frames join this union with the
-// editor that creates them.
+/** Limits that keep a saved story under the API's request size. */
+export const maxStrokes = 100;
+export const maxInk = 60000;
+const stroke = z.strictObject({
+  color: storyColor,
+  /** Line width, in the drawing's own units. */
+  size: z.number().min(2).max(120),
+  highlight: z.boolean(),
+  /** x, y, x, y… measured from the drawing's top-left corner. */
+  points: z
+    .array(
+      z
+        .number()
+        .int()
+        .min(0)
+        .max(canvas.height * 2),
+    )
+    .min(2)
+    .max(1000)
+    .refine((points) => points.length % 2 === 0),
+});
+
+// Decorative frames join this union with the editor that creates them.
 export const storyElement = z.discriminatedUnion("type", [
   z.strictObject({
     ...base,
@@ -101,6 +122,24 @@ export const storyElement = z.discriminatedUnion("type", [
     transcript: z.string().trim().max(1500),
     fill: storyColor,
   }),
+  z.strictObject({
+    ...base,
+    type: z.literal("drawing"),
+    // For friends who cannot see it. Empty until the creator writes it.
+    label: z.string().trim().max(200),
+    /** The size it was drawn at. Strokes stretch from this to the box. */
+    view: z.strictObject({
+      width: z
+        .number()
+        .positive()
+        .max(canvas.width * 2),
+      height: z
+        .number()
+        .positive()
+        .max(canvas.height * 2),
+    }),
+    strokes: z.array(stroke).min(1).max(maxStrokes),
+  }),
 ]);
 export const storySlide = z.strictObject({
   id,
@@ -119,6 +158,12 @@ export const storySlide = z.strictObject({
   duration: z.number().int().min(1000).max(60000),
   advance: z.enum(["tap", "auto"]),
 });
+/** How many stored numbers a story's drawings take. */
+export const inkUsed = (story: { slides: z.infer<typeof storySlide>[] }) =>
+  story.slides
+    .flatMap((slide) => slide.elements)
+    .flatMap((e) => (e.type === "drawing" ? e.strokes : []))
+    .reduce((sum, s) => sum + s.points.length, 0);
 export const storyDocument = z
   .strictObject({
     id: z.uuid(),
@@ -138,6 +183,8 @@ export const storyDocument = z
       ctx.addIssue({ code: "custom", message: "Element IDs must be unique." });
     if (!slides.includes(story.cover.slideId))
       ctx.addIssue({ code: "custom", message: "The cover must be a slide." });
+    if (inkUsed(story) > maxInk)
+      ctx.addIssue({ code: "custom", message: "Too much drawing." });
   });
 export type StoryDocument = z.infer<typeof storyDocument>;
 export type StorySlide = z.infer<typeof storySlide>;

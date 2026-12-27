@@ -28,6 +28,7 @@ const names = {
   reveal: "Hidden text",
   poll: "Poll",
   audio: "Voice note",
+  drawing: "Drawing",
 };
 
 export function Swatches({
@@ -135,11 +136,13 @@ export function ElementPanel({
   store,
   load,
   onMarked,
+  onDraw,
 }: {
   store: EditorStore;
   load: LoadAsset;
   /** The image behind a receipt was replaced. */
   onMarked: (message: string) => void;
+  onDraw: () => void;
 }) {
   const [marking, setMarking] = useState(false);
   const slideId = useStore(store, (s) => s.slideId);
@@ -238,8 +241,12 @@ export function ElementPanel({
             <Icon name="out" />
           </button>
           <small>
-            Stickers only sit on top. This deletes what’s underneath.
+            Stickers and drawings only sit on top. This deletes what’s
+            underneath.
           </small>
+          <button type="button" onClick={onDraw}>
+            Draw on it
+          </button>
           {marking && (
             <MarkReceipt
               id={e.assetId}
@@ -355,6 +362,25 @@ export function ElementPanel({
           />
           {size}
           <small>For drama, not secrecy. It’s sent with the story.</small>
+        </>
+      )}
+      {e.type === "drawing" && (
+        <>
+          <Swatches
+            label="Colour"
+            value={e.strokes[0].color}
+            onPick={(color) =>
+              set({ strokes: e.strokes.map((s) => ({ ...s, color })) })
+            }
+          />
+          <label>
+            Describe it, for friends who can’t see it
+            <input
+              maxLength={200}
+              value={e.label}
+              onChange={(event) => set({ label: event.target.value }, "label")}
+            />
+          </label>
         </>
       )}
       {e.type === "poll" && (

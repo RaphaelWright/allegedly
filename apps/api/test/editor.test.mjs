@@ -5,11 +5,17 @@ import { after, test } from "node:test";
 import {
   addElement,
   addSlide,
+  arrow,
   canvas,
+  circle,
+  drawStroke,
   duplicateSlide,
   editElement,
+  freehand,
   generateStory,
+  maxInk,
   moveSlide,
+  onInk,
   readStory,
   removeElement,
   removeSlide,
@@ -203,4 +209,121 @@ test("edited slides are saved for their owner, against a revision", async () => 
   assert.equal(listed.slideCount, changed.slides.length);
   await stories.generate(owner, id, { revision });
   assert.equal((await stories.detail(owner, id)).edited, false);
+});
+
+const mark = (points, more = {}) => ({
+  color: "cherry",
+  size: 16,
+  highlight: false,
+  points,
+  ...more,
+});
+const drawn = (from, slide = from.slides[0]) =>
+  from.slides
+    .find((s) => s.id === slide.id)
+    .elements.find((e) => e.id === "ink");
+
+test("strokes join one drawing and stay where they were drawn", () => {
+  const slide = story.slides[0].id;
+  const one = drawStroke(story, slide, "ink", mark([300, 400, 500, 600]));
+  const two = drawStroke(one, slide, "ink", mark([100, 200, 700, 300]));
+  readStory(two);
+  const e = drawn(two);
+  assert.equal(e.strokes.length, 2);
+  assert.equal(
+    two.slides[0].elements.length,
+    story.slides[0].elements.length + 1,
+  );
+  const at = e.strokes[0].points.map((n, i) => n + (i % 2 ? e.y : e.x));
+  assert.deepEqual(at, [300, 400, 500, 600]);
+  assert.ok(e.x <= 92 && e.x + e.width >= 708);
+  // Undo keeps earlier documents, so they must not change.
+  assert.equal(drawn(one).strokes.length, 1);
+  // A moved drawing takes no more strokes.
+  const moved = editElement(two, slide, "ink", (x) =>
+    transform(x, { scale: 2 }),
+  );
+  assert.equal(drawStroke(moved, slide, "ink", mark([1, 1])), moved);
+});
+
+test("dots, long lines, circles and arrows are valid and stay on the slide", () => {
+  const slide = story.slides[0].id;
+  const scribble = Array.from({ length: 9000 }, (_, i) => ({
+    x: 540 + 700 * Math.sin(i),
+    y: 960 + 1200 * Math.cos(i * 1.7),
+  }));
+  for (const points of [
+    [0, 0],
+    freehand([{ x: 5, y: 5 }]),
+    freehand(scribble),
+    circle({ x: 1080, y: 1920 }, { x: 900, y: 1500 }),
+    arrow({ x: 0, y: 0 }, { x: 1080, y: 0 }),
+  ]) {
+    const e = drawn(readStory(drawStroke(story, slide, "ink", mark(points))));
+    assert.ok(e.width >= 40 && e.height >= 40);
+  }
+  const straight = Array.from({ length: 500 }, (_, i) => ({ x: i, y: i }));
+  assert.deepEqual(freehand(straight), [0, 0, 499, 499]);
+});
+
+test("a press inside a circle misses its ink, even once it is turned", () => {
+  const slide = story.slides[0].id;
+  const ring = circle({ x: 200, y: 400 }, { x: 800, y: 1000 });
+  let e = drawn(drawStroke(story, slide, "ink", mark(ring)));
+  assert.equal(onInk(e, { x: 500, y: 700 }), false);
+  assert.equal(onInk(e, { x: 790, y: 700 }), true);
+  const line = drawStroke(story, slide, "ink", mark([200, 700, 800, 700]));
+  e = transform(drawn(line), { turn: 90, scale: 1.5 });
+  assert.equal(onInk(e, { x: 500, y: 1120 }), true);
+  assert.equal(onInk(e, { x: 780, y: 700 }), false);
+});
+
+test("drawing stops before a story is too big to save", () => {
+  const slide = story.slides[0].id;
+  const long = mark(Array.from({ length: 1000 }, (_, i) => i));
+  let now = story;
+  for (let i = 0; ; i++) {
+    const next = drawStroke(now, slide, "ink" + Math.floor(i / 100), long);
+    if (next === now) break;
+    now = next;
+    assert.ok(i < 100);
+  }
+  assert.ok(readStory(now) && JSON.stringify(now).length < 600000);
+  assert.equal(maxInk, 60000);
+  assert.equal(duplicateSlide(now, slide, randomUUID), now);
+});
+
+test("drawings are saved, and malformed ones refused", async () => {
+  const { id } = await users.save(owner, { title: "Marked up" });
+  const saved = await stories.saveBrief(owner, id, { revision: 1, brief });
+  await stories.generate(owner, id, saved);
+  const { document, revision } = await stories.detail(owner, id);
+  const slide = document.slides[1].id;
+  const marked = drawStroke(document, slide, "ink", mark([300, 400, 500, 600]));
+  const after = await stories.saveDocument(owner, id, {
+    revision,
+    document: marked,
+  });
+  assert.ok(sameStory((await stories.detail(owner, id)).document, marked));
+  for (const part of [
+    { points: [1, 2, 3] },
+    { points: [] },
+    { points: [1.5, 2] },
+    { points: [-1, 2] },
+    { color: "url(https://example.com)" },
+    { size: 5000 },
+    { onclick: "alert(1)" },
+  ]) {
+    const bad = editElement(marked, slide, "ink", (e) => ({
+      ...e,
+      strokes: [{ ...e.strokes[0], ...part }],
+    }));
+    await assert.rejects(
+      stories.saveDocument(owner, id, {
+        revision: after.revision,
+        document: bad,
+      }),
+      (error) => error.getStatus() === 400,
+    );
+  }
 });

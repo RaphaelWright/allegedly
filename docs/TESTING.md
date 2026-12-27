@@ -96,3 +96,7 @@ All 70 API tests passed. The four new ones use a real socket server and cover ti
 ### Replies
 
 All 74 API tests passed on disposable PostgreSQL with eleven migrations. The four new ones are in social.test.mjs. Headless Chrome passed 13 reply checks: focus, live arrival, markup shown as text, words kept while offline, the storyteller badge, deleting, 320px and the Inbox. axe found no problems on the story or the results page. The earlier browser suites have not been rerun with replies. Not tested: real phones, Safari and in-app browsers.
+
+### Drawing and screenshot markup
+
+All 79 API tests passed on disposable PostgreSQL. The five new ones, in editor.test.mjs, cover where strokes land, long scribbles, presses between lines, the size limit, saving and malformed strokes. Headless Chrome passed 25 checks with simulated touch and mouse, from drawing to a friend's view, at 320, 360, 390 and 1280px. axe found no problems. The receipt picture was a stand-in, not a file from R2. The earlier browser suites have not been rerun. Not tested: real phones, styluses, Safari and in-app browsers.

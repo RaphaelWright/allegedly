@@ -14,6 +14,7 @@
 - Saved place and Shared With Me: progress in social.ts, keep and Kept in guests.ts, apps/api/src/shared.ts, src/components/workspace/Shared.tsx and src/app/desk/shared.
 - Live updates: apps/api/src/live.ts, src/features/live.ts, src/lib/live.ts and src/components/workspace/Live.tsx.
 - Slide editor: src/features/editor at /desk/gists/:id/edit. Pure edit functions: packages/contracts/edit.ts. Saving: saver.ts, with unsaved edits kept in IndexedDB by recovery.ts.
+- Drawing: src/features/editor/Draw.tsx, packages/contracts/draw.ts and src/features/story/Drawing.tsx.
 - Permanent crop and cover: edit() in apps/api/src/receipts.ts and src/components/workspace/MarkReceipt.tsx, opened from the editor, Receipts and the gistboard.
 - Voice notes: recording and conversion in src/components/workspace/VoiceRecorder.tsx and voice.ts, encoding in apps/api/src/voice.ts, playback in src/features/story/VoiceNote.tsx.
 - Shared renderer and player: src/features/story. Gistboard: src/features/gistboard, saved in Gist.brief. Routes: /desk/gists/:id and /desk/gists/:id/spill.
@@ -34,5 +35,5 @@ The API is live on Railway and the web app on Cloudflare. Production has its own
 
 ## Next, in order
 
-1. Rest of the Phase 07 editor: drawing and image annotation. Gestures and microphone recording still need physical phones, iPhones above all.
-2. Rest of the social phase: predictions, reporting and blocking.
+1. Rest of the Phase 07 editor: starting from scratch, then animation and transition settings. Gestures, drawing and microphone recording still need physical phones, iPhones above all.
+2. Rest of the social phase: reporting and blocking. The owner dropped predictions, see DECISIONS.md.

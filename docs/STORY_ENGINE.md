@@ -9,3 +9,5 @@ Reveals are visual effects. Their hidden text is present in the document sent to
 The editor draws the slide with StoryCanvas, makes it inert and places labelled buttons over each element for selecting and dragging. Changes go through packages/contracts/edit.ts, which keeps elements within schema limits. Slides contain buttons, so never place StoryCanvas inside one.
 
 Audio elements hold an asset, a title and an optional transcript. Lettering is sized from the card, so it scales with it. Leaving a slide stops its sound.
+
+Drawing elements hold strokes: a colour, a width and points measured from the drawing's own corner. packages/contracts/draw.ts simplifies them, makes circles and arrows, and caps the ink in a story so it stays under the API's 1 MB request limit. Drawing.tsx renders them as SVG and never takes taps, so a circled poll still works. In the editor, a press between the lines goes to the item below.
