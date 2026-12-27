@@ -32,3 +32,11 @@ The browser session was signed with a local test key. Hosted WorkOS sign-in, Neo
 ### Account pages
 
 Checked in headless Chrome against WorkOS staging and the Neon development branch with throwaway accounts that were deleted afterwards: weak password, sign-up, wrong, resent and correct codes, onboarding, sign-out with revocation, wrong password, duplicate email, reset request, bad and valid reset tokens, and sign-in with the new password. Axe found no WCAG A/AA violations at 390px. Google was checked up to its own sign-in page. The code, reset and password changed emails were captured from a production build and used to finish each flow. A failed send shows a message. Real Resend delivery and rendering in Gmail, Apple Mail and Outlook were not checked.
+
+### Publishing and private links
+
+All 23 API tests passed on disposable PostgreSQL with four migrations. The ten sharing tests cover ownership, fixed versions, republish, unpublish, expired and turned-off links, one guest trying another story, unpublished images, parallel PIN guesses, lock lengths, hashed storage, receipts in use and deletion.
+
+Headless Chrome passed 46 checks against a production build, a separate API, disposable PostgreSQL and real R2 images. They cover publish to unpublish, copy, native share (stubbed), wrong and locked PINs, the envelope, all slides, the ending, republish reaching a guest, images stopping when a link is turned off, previews for two links, noindex and another creator's access. The sharing page, My Gists, envelope and dead-link page had no page overflow at 320, 360, 390, 768, 1024 and 1440px. Axe found no WCAG A/AA violations on those pages, the first guest slide or the ending. Server logs held no tokens, PINs or story text.
+
+Owner sessions were signed with a local test key, with WorkOS and Resend blocked. Not tested: physical phones, WhatsApp, Instagram and Snapchat browsers, real link previews, and browser uploads, which still fail because the R2 bucket has no CORS rule for http://localhost:3000.

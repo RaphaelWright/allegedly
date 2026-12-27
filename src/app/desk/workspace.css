@@ -545,3 +545,99 @@
   -webkit-line-clamp: 3;
   overflow: hidden;
 }
+.draft-card > .button {
+  display: flex;
+  margin: 0 16px 16px;
+  padding: 12px 22px;
+}
+.share h1 {
+  margin-top: 2rem;
+  font-size: clamp(42px, 10vw, 80px);
+  font-style: italic;
+}
+.share h2 {
+  font-size: clamp(28px, 6vw, 44px);
+  font-style: italic;
+}
+.share-title {
+  font: 30px/1.1 var(--hand);
+  overflow-wrap: anywhere;
+}
+.share .paper-sheet {
+  margin: 1.6rem 0;
+  max-width: none;
+  justify-items: start;
+}
+.share .paper-sheet .approved {
+  position: absolute;
+  right: 14px;
+  top: -32px;
+  font-size: 24px;
+  background: var(--color-paper);
+}
+.workstation .share-new {
+  background: var(--color-lilac);
+}
+.share label {
+  width: 100%;
+}
+.share select {
+  width: 100%;
+  min-height: 48px;
+  padding: 10px;
+  border: 2px solid;
+  border-radius: 0;
+  background: white;
+  font: inherit;
+}
+.share summary {
+  min-height: 44px;
+  align-content: center;
+}
+.share .share-error {
+  font-weight: 700;
+  color: #9b143a;
+}
+.share-ticket {
+  position: relative;
+  display: grid;
+  gap: 12px;
+  margin: 1.6rem 0;
+  padding: 20px;
+  border: 3px dashed;
+  background: var(--color-yellow);
+}
+.share-ticket .kiss {
+  position: absolute;
+  right: 14px;
+  top: -16px;
+  width: 58px;
+  height: auto;
+}
+.share-ticket strong {
+  overflow-wrap: anywhere;
+}
+.share-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+}
+.share .share-alt {
+  background: var(--color-white);
+}
+.share-links {
+  list-style: none;
+  padding: 0;
+}
+.share-links li {
+  padding: 14px 0;
+  border-top: 2px solid;
+  overflow-wrap: anywhere;
+}
+.share-links small {
+  display: block;
+  font: 700 13px/1.5 var(--mono);
+}
+.share-links li:not([data-status="on"]) strong {
+  text-decoration: line-through;
+}

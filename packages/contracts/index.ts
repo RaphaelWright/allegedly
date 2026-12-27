@@ -27,6 +27,7 @@ export const draft = z.object({
   title: z.string(),
   slideCount: z.number().int(),
   updatedAt: z.iso.datetime(),
+  published: z.boolean(),
 });
 // Writes name the revision they were based on, so a stale tab cannot overwrite
 // newer work.
@@ -61,3 +62,35 @@ export const receipt = z.object({
 });
 export const uploadTicket = z.object({ id: z.uuid(), url: z.url() });
 export const readTicket = z.object({ url: z.url() });
+
+export const publishInput = z.strictObject({ revision });
+export const pin = z.string().regex(/^[0-9]{4,8}$/);
+export const linkInput = z.strictObject({
+  label: z.string().trim().min(1).max(60),
+  pin: pin.nullable(),
+  days: z.union([z.literal(1), z.literal(7), z.literal(30)]).nullable(),
+});
+export const shareLink = z.object({
+  id: z.uuid(),
+  label: z.string(),
+  hasPin: z.boolean(),
+  status: z.enum(["on", "off", "expired"]),
+  expiresAt: z.iso.datetime().nullable(),
+});
+export const sharing = z.object({
+  title: z.string(),
+  revision,
+  built: z.boolean(),
+  publishedAt: z.iso.datetime().nullable(),
+  // The draft's slides differ from the published ones.
+  changed: z.boolean(),
+  links: z.array(shareLink),
+});
+// Link and guest tokens are 32 random bytes in base64url.
+export const secretToken = z.string().regex(/^[A-Za-z0-9_-]{43}$/);
+export const newLink = z.object({ id: z.uuid(), token: secretToken });
+export const guestInvitation = z.object({ needsPin: z.boolean() });
+export const guestTicket = z.object({
+  session: secretToken,
+  expiresAt: z.iso.datetime(),
+});

@@ -237,6 +237,17 @@ export class ReceiptService {
       ),
     };
   }
+  /** Stream a filed image. Callers must authorise the viewer first. */
+  async open(id: string) {
+    const asset = await this.db.asset.findUnique({ where: { id } });
+    if (!asset?.readyKey) throw new NotFoundException();
+    const { client, bucket } = this.storage();
+    const file = await client.send(
+      new GetObjectCommand({ Bucket: bucket, Key: asset.readyKey }),
+    );
+    if (!(file.Body instanceof Readable)) throw new NotFoundException();
+    return { body: file.Body, bytes: file.ContentLength };
+  }
   async remove(subject: string, id: string) {
     const { client, bucket } = this.storage();
     await this.db.$transaction(

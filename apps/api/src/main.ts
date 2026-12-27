@@ -4,6 +4,8 @@ import { NestFactory } from "@nestjs/core";
 import { DocumentBuilder, SwaggerModule } from "@nestjs/swagger";
 import { ReceiptController, ReceiptService } from "./receipts.js";
 import { StoryController, StoryService } from "./stories.js";
+import { GuestController, GuestService } from "./guests.js";
+import { SharingController, SharingService } from "./sharing.js";
 import { WorkOSGuard } from "./auth.js";
 import {
   Database,
@@ -23,6 +25,8 @@ class Health {
     WorkspaceController,
     ReceiptController,
     StoryController,
+    SharingController,
+    GuestController,
   ],
   providers: [
     Database,
@@ -30,6 +34,8 @@ class Health {
     WorkOSGuard,
     ReceiptService,
     StoryService,
+    SharingService,
+    GuestService,
   ],
 })
 class App {}

@@ -343,3 +343,29 @@
   min-width: 80px;
   font-weight: 700;
 }
+.story-ending {
+  aspect-ratio: 9 / 16;
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  gap: 20px;
+  padding: 24px;
+  text-align: center;
+  cursor: default;
+  background: url(/assets/textures/grain.png) var(--color-pink);
+  color: var(--color-ink);
+}
+.story-ending h2 {
+  font-size: clamp(46px, 13vw, 68px);
+  font-style: italic;
+}
+.story-ending p {
+  font: 28px/1 var(--hand);
+}
+.story-ending .kiss {
+  width: 96px;
+  height: auto;
+}
+.story-ending .button {
+  background: var(--color-yellow);
+}

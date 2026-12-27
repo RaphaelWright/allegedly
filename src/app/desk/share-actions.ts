@@ -1,0 +1,71 @@
+"use server";
+import { revalidatePath } from "next/cache";
+import { linkInput, newLink } from "@allegedly/contracts";
+import { z } from "zod";
+import { workspace, WorkspaceError } from "@/lib/workspace";
+
+type Result = { error?: string };
+const gist = (id: string) => "drafts/" + z.uuid().parse(id);
+const failed = "That didn’t go through. Check your connection and try again.";
+
+/** Run one sharing change, then refresh every page that shows its result. */
+async function change<T>(
+  work: () => Promise<T>,
+  messages: Record<number, string>,
+): Promise<T | { error: string }> {
+  try {
+    return await work();
+  } catch (error) {
+    if (error instanceof WorkspaceError)
+      return { error: messages[error.status] ?? failed };
+    throw error;
+  } finally {
+    revalidatePath("/desk", "layout");
+  }
+}
+export async function publishGist(
+  id: string,
+  revision: number,
+): Promise<Result> {
+  return change(
+    async () => {
+      await workspace(gist(id) + "/publish", "POST", { revision });
+      return {};
+    },
+    { 409: "This draft changed in another tab. Check it, then try again." },
+  );
+}
+export async function unpublishGist(id: string): Promise<Result> {
+  return change(async () => {
+    await workspace(gist(id) + "/publish", "DELETE");
+    return {};
+  }, {});
+}
+export async function createLink(
+  id: string,
+  input: z.infer<typeof linkInput>,
+): Promise<{ error: string } | { token: string }> {
+  const parsed = linkInput.safeParse(input);
+  if (!parsed.success)
+    return { error: "Name the link, and use 4 to 8 digits for the PIN." };
+  return change(
+    async () => {
+      const response = await workspace(
+        gist(id) + "/links",
+        "POST",
+        parsed.data,
+      );
+      return { token: newLink.parse(await response.json()).token };
+    },
+    {
+      400: "Publish this gist first.",
+      409: "That’s 20 working links. Turn one off before adding another.",
+    },
+  );
+}
+export async function turnOffLink(id: string, link: string): Promise<Result> {
+  return change(async () => {
+    await workspace(gist(id) + "/links/" + z.uuid().parse(link), "DELETE");
+    return {};
+  }, {});
+}

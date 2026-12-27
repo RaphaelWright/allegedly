@@ -1,7 +1,7 @@
 import "server-only";
 import { withAuth } from "@workos-inc/authkit-nextjs";
 import { notFound, redirect } from "next/navigation";
-import { draft, draftDetail, profile } from "@allegedly/contracts";
+import { draft, draftDetail, profile, sharing } from "@allegedly/contracts";
 import { z } from "zod";
 
 export class WorkspaceError extends Error {
@@ -28,15 +28,21 @@ export async function workspace(path: string, method = "GET", body?: unknown) {
   if (!response.ok) throw new WorkspaceError(response.status);
   return response;
 }
-/** Load an owned draft, or show the not-found page. */
-export async function getDraft(id: string) {
+async function owned(id: string, path = "") {
   if (!z.uuid().safeParse(id).success) notFound();
   try {
-    return draftDetail.parse(await (await workspace("drafts/" + id)).json());
+    return await (await workspace("drafts/" + id + path)).json();
   } catch (error) {
     if (error instanceof WorkspaceError && error.status === 404) notFound();
     throw error;
   }
+}
+/** Load an owned draft, or show the not-found page. */
+export async function getDraft(id: string) {
+  return draftDetail.parse(await owned(id));
+}
+export async function getSharing(id: string) {
+  return sharing.parse(await owned(id, "/sharing"));
 }
 export async function getProfile() {
   return profile.parse(await (await workspace("me")).json());

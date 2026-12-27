@@ -87,7 +87,7 @@ export function Receipts({ items }: { items: z.infer<typeof receipt>[] }) {
                   const { inUse } = await removeReceipt(item.id);
                   if (inUse) {
                     setMessage(
-                      "This receipt is used in a gist. Take it out of the gist and rebuild its slides first.",
+                      "This receipt is used in a gist. Take it out, rebuild the slides, then publish again or unpublish.",
                     );
                     return;
                   }

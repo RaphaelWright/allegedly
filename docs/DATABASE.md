@@ -4,4 +4,4 @@ Prisma migrations under apps/api/prisma/migrations own the application schema. A
 
 Migration 202612270001_workspace creates User and Gist in the allegedly schema with unique identity and username constraints, a cascading ownership foreign key and an owner/update-time index. A gist currently stores draft metadata only. The user profile stores onboarding preferences. Future migration work adds assets and stable story versions.
 
-Migration 202612270002_receipts adds Asset. Migration 202612270003_story_documents adds brief, document, slideCount and revision to Gist, plus AssetReference. StoryVersion arrives with publishing.
+Migration 202612270002_receipts adds Asset. Migration 202612270003_story_documents adds brief, document, slideCount and revision to Gist, plus AssetReference. Migration 202612270004_private_sharing adds StoryVersion, Invitation, GuestSession and Gist.publishedId. AssetReference covers the answers, the draft and the published version.

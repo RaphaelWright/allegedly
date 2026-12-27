@@ -27,8 +27,13 @@ export default async function Page({
       <h1 className="sr-only">{draft.title}</h1>
       <StoryPlayer story={readStory(draft.document)} load={viewReceipt} />
       <p className="preview-note">
-        Private draft. Only you can see this preview, and votes here aren’t
+        This is your draft. Only you can see this preview, and votes here aren’t
         counted.
+      </p>
+      <p className="preview-note">
+        <a className="button" href={"/desk/gists/" + draft.id + "/share"}>
+          Summon the girls ↗
+        </a>
       </p>
     </main>
   );

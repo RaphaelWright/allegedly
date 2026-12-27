@@ -25,6 +25,46 @@ import {
 import { Subject, WorkOSGuard } from "./auth.js";
 import { Database, lockGist } from "./workspace.js";
 
+/**
+ * Record every receipt a gist needs: its answers, its draft slides and the
+ * published slides. A recorded receipt cannot be deleted from the vault.
+ */
+export async function keepReceipts(
+  tx: Prisma.TransactionClient,
+  gist: {
+    id: string;
+    ownerId: string;
+    brief: unknown;
+    document: unknown;
+    publishedId: string | null;
+  },
+) {
+  const published =
+    gist.publishedId &&
+    (await tx.storyVersion.findUnique({ where: { id: gist.publishedId } }));
+  const brief = gist.brief === null ? null : spillBrief.parse(gist.brief);
+  const ids = [
+    ...new Set([
+      ...(brief?.receipts.map((item) => item.assetId) ?? []),
+      ...[gist.document, published ? published.document : null].flatMap(
+        (story) => (story === null ? [] : storyAssets(readStory(story))),
+      ),
+    ]),
+  ];
+  const available = await tx.asset.count({
+    where: { id: { in: ids }, ownerId: gist.ownerId, readyKey: { not: null } },
+  });
+  if (available !== ids.length)
+    throw new BadRequestException("A selected receipt is unavailable.");
+  await tx.assetReference.deleteMany({
+    where: { gistId: gist.id, assetId: { notIn: ids } },
+  });
+  await tx.assetReference.createMany({
+    data: ids.map((assetId) => ({ gistId: gist.id, assetId })),
+    skipDuplicates: true,
+  });
+}
+
 @Injectable()
 export class StoryService {
   constructor(private readonly db: Database) {}
@@ -53,12 +93,7 @@ export class StoryService {
       throw new BadRequestException("Check the story answers.");
     const { brief, revision } = parsed.data;
     return this.write(subject, id, revision, async (tx, gist) => {
-      const saved =
-        gist.document === null ? [] : storyAssets(readStory(gist.document));
-      await this.refer(tx, gist, [
-        ...brief.receipts.map((item) => item.assetId),
-        ...saved,
-      ]);
+      await keepReceipts(tx, { ...gist, brief });
       return { brief };
     });
   }
@@ -76,7 +111,7 @@ export class StoryService {
         title: gist.title,
         brief: brief.data,
       });
-      await this.refer(tx, gist, storyAssets(document));
+      await keepReceipts(tx, { ...gist, document });
       return { document, slideCount: document.slides.length };
     });
   }
@@ -112,30 +147,6 @@ export class StoryService {
         throw new BadRequestException("A selected receipt is unavailable.");
       throw error;
     }
-  }
-
-  private async refer(
-    tx: Prisma.TransactionClient,
-    gist: { id: string; ownerId: string },
-    assets: string[],
-  ) {
-    const ids = [...new Set(assets)];
-    const available = await tx.asset.count({
-      where: {
-        id: { in: ids },
-        ownerId: gist.ownerId,
-        readyKey: { not: null },
-      },
-    });
-    if (available !== ids.length)
-      throw new BadRequestException("A selected receipt is unavailable.");
-    await tx.assetReference.deleteMany({
-      where: { gistId: gist.id, assetId: { notIn: ids } },
-    });
-    await tx.assetReference.createMany({
-      data: ids.map((assetId) => ({ gistId: gist.id, assetId })),
-      skipDuplicates: true,
-    });
   }
 }
 

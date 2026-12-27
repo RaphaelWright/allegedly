@@ -36,9 +36,9 @@ export async function saveDraft(form: FormData) {
     data,
   );
   revalidatePath("/desk");
-  if (id) redirect("/desk?folder=drafts");
-  const { id: created } = draft.parse(await response.json());
-  redirect("/desk/gists/" + created + "/spill");
+  const saved = draft.parse(await response.json());
+  if (id) redirect("/desk?folder=" + (saved.published ? "gists" : "drafts"));
+  redirect("/desk/gists/" + saved.id + "/spill");
 }
 export async function deleteDraft(form: FormData) {
   await workspace("drafts/" + z.uuid().parse(form.get("id")), "DELETE");

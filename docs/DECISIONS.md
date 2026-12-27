@@ -27,3 +27,15 @@ The owner asked for Allegedly pages in place of the hosted WorkOS pages. WorkOS 
 ## 2026-12-27 · Resend for account emails
 
 The owner chose Resend so account emails match the brand and link to our own pages. The REST API is called directly, so there is no new package.
+
+## 2026-12-27 · Publishing before the editor
+
+The owner moved Phase 08 ahead of the Phase 07 editor. Saved votes, reactions and comments follow it.
+
+## 2026-12-27 · Private links and guest images
+
+Only hashes of link tokens and PINs are stored, so a link is shown once and cannot be copied again later. The creator makes a new one instead. Turning a link off is permanent. Unpublishing blocks every link, and publishing again restores the ones still on.
+
+Guest images are streamed through Next.js and Nest rather than given signed R2 URLs. A signed URL keeps working until it expires, even after the link is turned off. This costs server bandwidth and buys immediate revocation. Owners still use signed URLs.
+
+Old StoryVersion rows are kept until the gist or account is deleted. Only the published version's receipts are protected from deletion.

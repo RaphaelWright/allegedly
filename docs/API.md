@@ -14,6 +14,22 @@ The Nest API uses /v1. The web server forwards a verified session access token a
 | GET /v1/drafts/:id | Title, revision, Quick Spill answers and story document |
 | PUT /v1/drafts/:id/brief | Save Quick Spill answers against a revision |
 | POST /v1/drafts/:id/generate | Replace the slides using the saved answers |
+| GET /v1/drafts/:id/sharing | Publishing state and links, without tokens |
+| POST /v1/drafts/:id/publish | Publish a draft revision |
+| DELETE /v1/drafts/:id/publish | Unpublish and end guest sessions |
+| POST /v1/drafts/:id/links | Create a link. The only response with its token |
+| DELETE /v1/drafts/:id/links/:linkId | Turn a link off permanently |
+
+Guest routes need no account. The link token goes in X-Invitation and the guest session in X-Guest-Session, never in the path.
+
+| Method and path | Result |
+| --- | --- |
+| GET /v1/guest/invitation | Whether a PIN is needed |
+| POST /v1/guest/session | Check the PIN and start a session |
+| GET /v1/guest/story | The published document |
+| GET /v1/guest/images/:id | Stream an image from the published document |
+
+A bad link returns 404, a missing session or wrong PIN 401 and a locked link 429.
 
 Profile and draft payload schemas live in packages/contracts. Invalid input returns 400, missing credentials 401, unavailable usernames 409 and inaccessible draft IDs 404. The API serves Swagger UI at /v1/docs.
 
