@@ -143,6 +143,5 @@ Both agents share ownership. The previous design and backend assignments describ
 - [x] Profile has Delete my account. It lists what goes and asks for the username.
 - [x] Gists, links, answers, receipts and the sign-in are deleted. Open stories and other signed-in devices close by themselves.
 - [x] Files and sign-ins that cannot be deleted at once are finished later.
-- [x] Migration 202612270012_close_account. Tested on disposable PostgreSQL and applied to Neon development.
-- [ ] Production needs that migration before this code is pushed.
+- [x] Migration 202612270012_close_account. Tested on disposable PostgreSQL and applied to Neon development and production.
 - [ ] Not yet tried against real WorkOS or R2. No confirmation email is sent.
