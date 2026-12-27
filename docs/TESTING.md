@@ -70,3 +70,7 @@ All 45 API tests passed. The two new ones check the MP3 output, dropped metadata
 Headless Chrome passed 148 checks, 22 of them new, with a simulated microphone and real R2 files. They cover recording, listening back, a blocked microphone, unreadable and long files, the microphone switching off, placing, publishing, a friend playing, pausing, seeking and reading, and the vault. Axe found no WCAG A/AA violations on the six screens scanned.
 
 Real microphones, iPhones, Safari and WhatsApp .opus files were not tested.
+
+## Gistboard
+
+API tests cover order, unfinished moments, old answers, other people's files, limits and saving. Headless Chrome builds a gist from a dot at a time at 390px: text, an uploaded picture, a recorded voice note from a fake microphone, and a vote slotted in between. It also checks moving, undo, reload, offline retry, two tabs, old drafts, 320px, 1440px and the finished slides. Not tested on physical phones.

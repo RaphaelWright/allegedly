@@ -1,6 +1,6 @@
 # Session handoff
 
-2026-12-27. A signed-in creator can go from a title through Quick Spill to a preview, publish it, and send private links that friends open without an account. Friends can vote, react and comment, and the creator reads the results. The creator can also edit every slide by hand. Work happens on the local branch creator-workspace. main and GitHub hold everything up to Quick Spill.
+2026-12-27. A signed-in creator can go from a title through the gistboard to a preview, publish it, and send private links that friends open without an account. Friends can vote, react and comment, and the creator reads the results. The creator can also edit every slide by hand. Work happens on the local branch creator-workspace. main and GitHub hold everything up to Quick Spill.
 
 ## Where things are
 
@@ -9,9 +9,9 @@
 - Publishing and links: apps/api/src/sharing.ts. Guest access: guests.ts. Token and PIN hashing: secrets.ts. Web: Share.tsx, share-actions.ts, src/app/g and src/features/guest.
 - Votes, reactions and comments: apps/api/src/social.ts. Web: GuestStory.tsx, Stickers.tsx, Comments.tsx and /desk/gists/:id/responses.
 - Slide editor: src/features/editor at /desk/gists/:id/edit. Pure edit functions: packages/contracts/edit.ts. Saving: saver.ts, with unsaved edits kept in IndexedDB by recovery.ts.
-- Permanent crop and cover: edit() in apps/api/src/receipts.ts and src/components/workspace/MarkReceipt.tsx, opened from the editor, Receipts and Quick Spill.
+- Permanent crop and cover: edit() in apps/api/src/receipts.ts and src/components/workspace/MarkReceipt.tsx, opened from the editor, Receipts and the gistboard.
 - Voice notes: recording and conversion in src/components/workspace/VoiceRecorder.tsx and voice.ts, encoding in apps/api/src/voice.ts, playback in src/features/story/VoiceNote.tsx.
-- Shared renderer and player: src/features/story. Guided flow: src/components/workspace/Spill.tsx. Routes: /desk/gists/:id and /desk/gists/:id/spill.
+- Shared renderer and player: src/features/story. Gistboard: src/features/gistboard, saved in Gist.brief. Routes: /desk/gists/:id and /desk/gists/:id/spill.
 
 ## Before running locally
 

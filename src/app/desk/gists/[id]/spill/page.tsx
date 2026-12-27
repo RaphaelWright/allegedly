@@ -1,6 +1,6 @@
 import { aesthetics, receipt } from "@allegedly/contracts";
 import { Wordmark } from "@/components/Brand";
-import { Spill } from "@/components/workspace/Spill";
+import { Gistboard } from "@/features/gistboard/Gistboard";
 import { getDraft, getProfile, workspace } from "@/lib/workspace";
 import "../../../workspace.css";
 export const metadata = { robots: { index: false, follow: false } };
@@ -25,27 +25,19 @@ export default async function Page({
           Finish later
         </a>
       </header>
-      <Spill
+      <Gistboard
         id={draft.id}
         title={draft.title}
-        saved={draft.revision}
+        revision={draft.revision}
         hasStory={Boolean(draft.document)}
         edited={draft.edited}
-        receipts={receipts.filter((r) => r.kind === "image")}
-        startAt={
-          draft.brief?.background ? "review" : draft.brief ? "cast" : "template"
-        }
+        files={receipts.map(({ id, label, kind }) => ({ id, label, kind }))}
         initial={
           draft.brief ?? {
             template:
               aesthetics.find((name) => name === user.aesthetic) ??
               aesthetics[0],
-            cast: [],
-            background: "",
-            receipts: [],
-            twist: "",
-            question: "",
-            options: [],
+            moments: [],
           }
         }
       />

@@ -75,3 +75,9 @@ Phones record in different formats, and some browsers cannot play the others'. T
 Voice notes share the Asset table and vault limits with images. They never play by themselves. The written version is optional, and the creator types it.
 
 The guest route /images/:id became /media/:id, because it now serves both.
+
+## 2026-12-27 · Gistboard replaces the Quick Spill steps
+
+The owner asked for a timeline, because a fixed set of steps and one batch of screenshots lost the order of the story. A board is an ordered list of up to 40 moments: text, picture, voice note, people, plot twist or vote. Each can say when it happened. Guides only suggest.
+
+The board is stored in Gist.brief, so there is no migration. readBoard turns old answers into moments when they are read. Unfinished moments are saved but get no slide. The API refuses to build an empty board or more than 60 slides.

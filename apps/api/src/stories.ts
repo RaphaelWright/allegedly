@@ -15,12 +15,15 @@ import {
 import { ApiBearerAuth } from "@nestjs/swagger";
 import { Prisma } from "@prisma/client";
 import {
+  boardAssets,
+  boardSlides,
   briefInput,
   documentInput,
   generateInput,
   generateStory,
+  maxSlides,
+  readBoard,
   readStory,
-  spillBrief,
   storyAssets,
   type StoryDocument,
 } from "@allegedly/contracts";
@@ -28,7 +31,7 @@ import { Subject, WorkOSGuard } from "./auth.js";
 import { Database, lockGist } from "./workspace.js";
 
 /**
- * Record every receipt a gist needs: its answers, its draft slides and the
+ * Record every receipt a gist needs: its board, its draft slides and the
  * published slides. A recorded receipt cannot be deleted from the vault.
  */
 export async function keepReceipts(
@@ -44,10 +47,9 @@ export async function keepReceipts(
   const published =
     gist.publishedId &&
     (await tx.storyVersion.findUnique({ where: { id: gist.publishedId } }));
-  const brief = gist.brief === null ? null : spillBrief.parse(gist.brief);
   const ids = [
     ...new Set([
-      ...(brief?.receipts.map((item) => item.assetId) ?? []),
+      ...(gist.brief === null ? [] : boardAssets(readBoard(gist.brief))),
       ...[gist.document, published ? published.document : null].flatMap(
         (story) => (story === null ? [] : storyAssets(readStory(story))),
       ),
@@ -86,14 +88,14 @@ export class StoryService {
     if (!gist) throw new NotFoundException();
     return {
       ...gist,
+      brief: gist.brief === null ? null : readBoard(gist.brief),
       document: gist.document === null ? null : readStory(gist.document),
     };
   }
 
   async saveBrief(subject: string, id: string, body: unknown) {
     const parsed = briefInput.safeParse(body);
-    if (!parsed.success)
-      throw new BadRequestException("Check the story answers.");
+    if (!parsed.success) throw new BadRequestException("Check the gistboard.");
     const { brief, revision } = parsed.data;
     return this.write(subject, id, revision, async (tx, gist) => {
       await keepReceipts(tx, { ...gist, brief });
@@ -106,14 +108,14 @@ export class StoryService {
     if (!parsed.success)
       throw new BadRequestException("A draft revision is required.");
     return this.write(subject, id, parsed.data.revision, async (tx, gist) => {
-      const brief = spillBrief.safeParse(gist.brief);
-      if (!brief.success || !brief.data.background)
-        throw new BadRequestException("Add some context first.");
-      const document = generateStory({
-        id,
-        title: gist.title,
-        brief: brief.data,
-      });
+      const brief = gist.brief === null ? null : readBoard(gist.brief);
+      const count = brief ? boardSlides(gist.title, brief).length : 0;
+      // A cover and a closing slide are not a gist on their own.
+      if (!brief || count < 3)
+        throw new BadRequestException("Add something to the gistboard first.");
+      if (count > maxSlides)
+        throw new BadRequestException("That is too long for one gist.");
+      const document = generateStory({ id, title: gist.title, brief });
       await keepReceipts(tx, { ...gist, document });
       return { document, edited: false, slideCount: document.slides.length };
     });

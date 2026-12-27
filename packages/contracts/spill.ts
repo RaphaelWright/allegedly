@@ -9,7 +9,7 @@ import {
   type StorySlide,
 } from "./story.js";
 
-/** Quick Spill answers. Every step can be saved before the next is filled in. */
+/** Answers from the first, step-by-step Quick Spill. Only old drafts have them. */
 export const spillBrief = z.strictObject({
   template: z.enum(aesthetics),
   cast: z
@@ -39,12 +39,125 @@ export const spillBrief = z.strictObject({
 });
 export type SpillBrief = z.infer<typeof spillBrief>;
 
+const point = {
+  id: z.string().regex(/^[a-z0-9-]{1,64}$/),
+  /** Optional words for when it happened, such as "Tuesday, 9pm". */
+  when: z.string().trim().max(40),
+};
+/** One dot on the gistboard. Unfinished ones are saved but get no slide. */
+export const moment = z.discriminatedUnion("type", [
+  z.strictObject({
+    ...point,
+    type: z.literal("text"),
+    text: z.string().trim().max(1500),
+  }),
+  z.strictObject({
+    ...point,
+    type: z.literal("image"),
+    assetId: z.uuid(),
+    caption: z.string().trim().max(120),
+  }),
+  z.strictObject({
+    ...point,
+    type: z.literal("voice"),
+    assetId: z.uuid(),
+    title: z.string().trim().max(60),
+    transcript: z.string().trim().max(1500),
+  }),
+  z.strictObject({
+    ...point,
+    type: z.literal("cast"),
+    people: z
+      .array(
+        z.strictObject({
+          name: z.string().trim().max(40),
+          role: z.string().trim().max(60),
+        }),
+      )
+      .max(6),
+  }),
+  z.strictObject({
+    ...point,
+    type: z.literal("twist"),
+    text: z.string().trim().max(400),
+  }),
+  z.strictObject({
+    ...point,
+    type: z.literal("poll"),
+    question: z.string().trim().max(120),
+    options: z.array(z.string().trim().max(60)).max(4),
+  }),
+]);
+export type Moment = z.infer<typeof moment>;
+export const maxMoments = 40;
+/** The gist in the order it happened. */
+export const spillBoard = z.strictObject({
+  template: z.enum(aesthetics),
+  moments: z
+    .array(moment)
+    .max(maxMoments)
+    .refine(
+      (all) => new Set(all.map((m) => m.id)).size === all.length,
+      "Moment IDs must be unique.",
+    ),
+});
+export type SpillBoard = z.infer<typeof spillBoard>;
+
+/** Read a saved board. Old step-by-step answers become moments in order. */
+export function readBoard(input: unknown): SpillBoard {
+  if (typeof input === "object" && input !== null && "moments" in input)
+    return spillBoard.parse(input);
+  const brief = spillBrief.parse(input);
+  const moments: Moment[] = [];
+  if (brief.cast.length)
+    moments.push({ id: "cast", when: "", type: "cast", people: brief.cast });
+  if (brief.background)
+    moments.push({
+      id: "background",
+      when: "",
+      type: "text",
+      text: brief.background,
+    });
+  brief.receipts.forEach((item, i) =>
+    moments.push({
+      id: "receipt-" + (i + 1),
+      when: "",
+      type: "image",
+      ...item,
+    }),
+  );
+  if (brief.twist)
+    moments.push({ id: "twist", when: "", type: "twist", text: brief.twist });
+  if (brief.question || brief.options.length)
+    moments.push({
+      id: "verdict",
+      when: "",
+      type: "poll",
+      question: brief.question,
+      options: brief.options,
+    });
+  return { template: brief.template, moments };
+}
+/** Whether a moment has enough in it to become a slide. */
+export function momentReady(m: Moment) {
+  if (m.type === "text" || m.type === "twist") return Boolean(m.text.trim());
+  if (m.type === "cast") return m.people.some((p) => p.name.trim());
+  if (m.type === "poll")
+    return m.options.filter((option) => option.trim()).length > 1;
+  return true;
+}
+export const boardAssets = (board: SpillBoard) =>
+  board.moments.flatMap((m) => ("assetId" in m ? [m.assetId] : []));
+
 type Theme = {
   covers: [StoryColor, StoryColor];
   pages: StoryColor[];
   cards: StoryColor[];
   twist: StoryColor;
-  labels: Record<"cover" | "cast" | "context" | "receipt" | "twist", string>;
+  labels: Record<
+    "cover" | "cast" | "context" | "receipt" | "voice" | "twist",
+    string
+  >;
   castTitle: string;
   stamp: string;
   body: "body" | "hand" | "mono";
@@ -62,6 +175,7 @@ const themes: Record<(typeof aesthetics)[number], Theme> = {
       cast: "PERSONS OF INTEREST",
       context: "WITNESS STATEMENT",
       receipt: "EXHIBIT",
+      voice: "WIRETAP",
       twist: "NEW EVIDENCE",
     },
     castTitle: "Who’s involved?",
@@ -80,6 +194,7 @@ const themes: Record<(typeof aesthetics)[number], Theme> = {
       cast: "SPOTTED",
       context: "THE FULL STORY",
       receipt: "CAUGHT ON CAMERA",
+      voice: "ON THE RECORD",
       twist: "BREAKING",
     },
     castTitle: "Meet the cast.",
@@ -98,6 +213,7 @@ const themes: Record<(typeof aesthetics)[number], Theme> = {
       cast: "THE USUAL SUSPECTS",
       context: "SO, TODAY…",
       receipt: "TAPED IN",
+      voice: "IN MY OWN WORDS",
       twist: "P.S.",
     },
     castTitle: "Who was there?",
@@ -190,14 +306,12 @@ function words(
   };
 }
 
-/** Turn Quick Spill answers into slides. The same answers give the same story. */
-export function generateStory(input: {
-  id: string;
-  title: string;
-  brief: SpillBrief;
-}): StoryDocument {
-  const brief = spillBrief.parse(input.brief);
-  const theme = themes[brief.template];
+const letters = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+
+/** Lay out a cover, each finished moment in order, and a closing slide. */
+export function boardSlides(title: string, input: unknown): StorySlide[] {
+  const board = readBoard(input);
+  const theme = themes[board.template];
   const slides: StorySlide[] = [];
   const page = (
     type: StorySlide["type"],
@@ -229,7 +343,7 @@ export function generateStory(input: {
     theme.covers[0],
     [
       label(theme.labels.cover, theme.covers[1]),
-      words(input.title, "display", [90, 330, 900, 850], 210, theme.covers[1], {
+      words(title, "display", [90, 330, 900, 850], 210, theme.covers[1], {
         rotation: -3,
         animation: "rise",
       }),
@@ -254,118 +368,147 @@ export function generateStory(input: {
     "fade",
   );
 
-  if (brief.cast.length)
-    page("cast", paper(), [
-      label(theme.labels.cast),
-      words(theme.castTitle, "display", [90, 270, 900, 170], 130),
-      ...brief.cast.map((person, i): Draft => ({
-        ...rest,
-        type: "character",
-        name: person.name,
-        role: person.role,
-        fill: theme.cards[i % theme.cards.length],
-        // A small cast gets full-width cards, a larger one shares rows.
-        ...box(
-          brief.cast.length < 4
-            ? [90, 540 + i * 380, 900, 320]
-            : [90 + (i % 2) * 465, 520 + Math.floor(i / 2) * 400, 435, 365],
-        ),
-        rotation: i % 2 ? 2 : -2,
-        animation: "drop",
-      })),
-    ]);
-
-  for (const text of paginate(brief.background))
-    page("context", paper(), [
-      label(theme.labels.context),
-      {
-        ...rest,
-        type: "shape",
-        fill: "white",
-        lined: theme.lined,
-        ...box([70, 330, 940, 1230]),
-        rotation: -1,
-      },
-      {
-        ...rest,
-        type: "sticker",
-        name: "tape",
-        ...box([400, 285, 280, 90]),
-        rotation: -4,
-      },
-      words(text, theme.body, [140, 440, 800, 1020], 92, "ink", {
-        animation: "rise",
-      }),
-    ]);
-
-  brief.receipts.forEach((item, i) => {
-    const name = theme.labels.receipt + " " + "ABCDEF"[i];
-    page("receipt", paper(), [
-      label(name),
-      {
-        ...rest,
-        type: "image",
-        assetId: item.assetId,
-        alt: item.caption || "Receipt " + "ABCDEF"[i],
-        ...box([110, 310, 860, item.caption ? 1010 : 1240]),
-        rotation: i % 2 ? 2 : -2,
-        animation: "drop",
-      },
-      ...(item.caption
-        ? [words(item.caption, "hand", [110, 1390, 860, 220], 96)]
-        : []),
-    ]);
-  });
-
-  if (brief.twist) {
-    const color = theme.twist === "lilac" ? "ink" : "white";
-    page(
-      "twist",
-      theme.twist,
-      [
-        label(theme.labels.twist, color),
+  let exhibits = 0;
+  for (const m of board.moments.filter(momentReady)) {
+    const tag = (usual: string, color?: StoryColor) =>
+      label(m.when ? m.when.toUpperCase() : usual, color);
+    if (m.type === "cast") {
+      const people = m.people.filter((person) => person.name);
+      page("cast", paper(), [
+        tag(theme.labels.cast),
+        words(theme.castTitle, "display", [90, 270, 900, 170], 130),
+        ...people.map((person, i): Draft => ({
+          ...rest,
+          type: "character",
+          name: person.name,
+          role: person.role,
+          fill: theme.cards[i % theme.cards.length],
+          // A small cast gets full-width cards, a larger one shares rows.
+          ...box(
+            people.length < 4
+              ? [90, 540 + i * 380, 900, 320]
+              : [90 + (i % 2) * 465, 520 + Math.floor(i / 2) * 400, 435, 365],
+          ),
+          rotation: i % 2 ? 2 : -2,
+          animation: "drop",
+        })),
+      ]);
+    } else if (m.type === "text") {
+      for (const text of paginate(m.text))
+        page("context", paper(), [
+          tag(theme.labels.context),
+          {
+            ...rest,
+            type: "shape",
+            fill: "white",
+            lined: theme.lined,
+            ...box([70, 330, 940, 1230]),
+            rotation: -1,
+          },
+          {
+            ...rest,
+            type: "sticker",
+            name: "tape",
+            ...box([400, 285, 280, 90]),
+            rotation: -4,
+          },
+          words(text, theme.body, [140, 440, 800, 1020], 92, "ink", {
+            animation: "rise",
+          }),
+        ]);
+    } else if (m.type === "image") {
+      const mark = letters[exhibits] ?? String(exhibits + 1);
+      const tilt = exhibits++ % 2 ? 2 : -2;
+      page("receipt", paper(), [
+        tag(theme.labels.receipt + " " + mark),
+        {
+          ...rest,
+          type: "image",
+          assetId: m.assetId,
+          alt: m.caption || "Receipt " + mark,
+          ...box([110, 310, 860, m.caption ? 1010 : 1240]),
+          rotation: tilt,
+          animation: "drop",
+        },
+        ...(m.caption
+          ? [words(m.caption, "hand", [110, 1390, 860, 220], 96)]
+          : []),
+      ]);
+    } else if (m.type === "voice") {
+      const background = paper();
+      page("receipt", background, [
+        tag(theme.labels.voice),
+        words("Hear it from me.", "display", [90, 330, 900, 420], 190, "ink", {
+          rotation: -2,
+          animation: "rise",
+        }),
+        {
+          ...rest,
+          type: "audio",
+          assetId: m.assetId,
+          title: m.title || "Voice note",
+          transcript: m.transcript,
+          fill: theme.cards.find((color) => color !== background) ?? "white",
+          ...box([90, 860, 900, 340]),
+          animation: "drop",
+        },
+        {
+          ...rest,
+          type: "sticker",
+          name: "tape",
+          ...box([400, 790, 280, 90]),
+          rotation: -4,
+        },
+      ]);
+    } else if (m.type === "twist") {
+      const color = theme.twist === "lilac" ? "ink" : "white";
+      page(
+        "twist",
+        theme.twist,
+        [
+          tag(theme.labels.twist, color),
+          words(
+            "Unfortunately, there’s more.",
+            "display",
+            [90, 290, 900, 420],
+            170,
+            color,
+            { animation: "rise" },
+          ),
+          {
+            ...rest,
+            type: "reveal",
+            effect: theme.reveal,
+            text: m.text,
+            size: fitText(m.text, "body", 760, 560, 84),
+            ...box([90, 800, 900, 700]),
+          },
+        ],
+        "cut",
+      );
+    } else {
+      page("verdict", paper(), [
+        tag("THE VERDICT"),
         words(
-          "Unfortunately, there’s more.",
+          m.question || "What do the girls say?",
           "display",
-          [90, 290, 900, 420],
-          170,
-          color,
+          [90, 280, 900, 480],
+          150,
+          "ink",
           { animation: "rise" },
         ),
         {
           ...rest,
-          type: "reveal",
-          effect: theme.reveal,
-          text: brief.twist,
-          size: fitText(brief.twist, "body", 760, 560, 84),
-          ...box([90, 800, 900, 700]),
+          type: "poll",
+          options: m.options.filter(Boolean).map((text, i) => ({
+            id: "option-" + (i + 1),
+            label: text,
+          })),
+          ...box([90, 830, 900, 740]),
         },
-      ],
-      "cut",
-    );
+      ]);
+    }
   }
-
-  if (brief.options.length > 1)
-    page("verdict", paper(), [
-      label("THE VERDICT"),
-      words(
-        brief.question || "What do the girls say?",
-        "display",
-        [90, 280, 900, 480],
-        150,
-        "ink",
-        { animation: "rise" },
-      ),
-      {
-        ...rest,
-        type: "poll",
-        options: brief.options.map((text, i) => ({
-          id: "option-" + (i + 1),
-          label: text,
-        })),
-        ...box([90, 830, 900, 740]),
-      },
-    ]);
 
   page(
     "closing",
@@ -394,11 +537,21 @@ export function generateStory(input: {
     "fade",
   );
 
+  return slides;
+}
+
+/** Turn a gistboard into a story. The same board gives the same story. */
+export function generateStory(input: {
+  id: string;
+  title: string;
+  brief: SpillBoard | SpillBrief;
+}): StoryDocument {
+  const slides = boardSlides(input.title, input.brief);
   return readStory({
     id: input.id,
     schemaVersion: storyVersion,
     title: input.title,
-    template: brief.template,
+    template: input.brief.template,
     cover: { slideId: slides[0].id },
     settings: { motion: "full" },
     slides,

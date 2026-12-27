@@ -11,8 +11,8 @@ The Nest API uses /v1. The web server forwards a verified session access token a
 | POST /v1/drafts | Create a titled draft |
 | PATCH /v1/drafts/:id | Rename an owned draft |
 | DELETE /v1/drafts/:id | Remove an owned draft |
-| GET /v1/drafts/:id | Title, revision, Quick Spill answers and story document |
-| PUT /v1/drafts/:id/brief | Save Quick Spill answers against a revision |
+| GET /v1/drafts/:id | Title, revision, gistboard and story document |
+| PUT /v1/drafts/:id/brief | Save the gistboard against a revision |
 | PUT /v1/drafts/:id/document | Save edited slides against a revision. Returns 409 if stale |
 | POST /v1/drafts/:id/generate | Replace the slides using the saved answers |
 | GET /v1/drafts/:id/sharing | Publishing state and links, without tokens |

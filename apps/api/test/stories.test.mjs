@@ -4,8 +4,10 @@ import { randomUUID } from "node:crypto";
 import { after, test } from "node:test";
 import {
   aesthetics,
+  boardSlides,
   generateStory,
   paginate,
+  readBoard,
   readStory,
 } from "@allegedly/contracts";
 import { ReceiptService } from "../dist/receipts.js";
@@ -203,4 +205,102 @@ test("deleting an account removes its stories and referenced receipts", async ()
   });
   await db.user.delete({ where: { subject } });
   assert.equal(await db.asset.count({ where: { id: used.id } }), 0);
+});
+
+const at = (type, rest) => ({ id: randomUUID(), when: "", type, ...rest });
+
+test("a gistboard keeps its order and skips unfinished moments", () => {
+  const [photo, note] = [randomUUID(), randomUUID()];
+  const board = {
+    template: "Classified",
+    moments: [
+      at("text", { text: "First.", when: "Tuesday, 9pm" }),
+      at("image", { assetId: photo, caption: "" }),
+      at("text", { text: "  " }),
+      at("voice", { assetId: note, title: "", transcript: "Girl." }),
+      at("poll", { question: "Well?", options: ["Only one", ""] }),
+      at("text", { text: "Last." }),
+      at("image", { assetId: photo, caption: "Again" }),
+    ],
+  };
+  const slides = boardSlides("Order", board);
+  assert.deepEqual(
+    slides.map((s) => s.type),
+    ["cover", "context", "receipt", "receipt", "context", "receipt", "closing"],
+  );
+  assert.equal(slides[1].elements[0].text, "TUESDAY, 9PM");
+  assert.equal(slides[2].elements[0].text, "EXHIBIT A");
+  const audio = slides[3].elements.find((e) => e.type === "audio");
+  assert.deepEqual(
+    [audio.assetId, audio.title, audio.transcript],
+    [note, "Voice note", "Girl."],
+  );
+  assert.equal(slides[5].elements[0].text, "EXHIBIT B");
+  for (const template of aesthetics)
+    generateStory({
+      id: randomUUID(),
+      title: "Order",
+      brief: { ...board, template },
+    });
+});
+
+test("old step-by-step answers open as a board with the same slides", () => {
+  const assetId = randomUUID();
+  const old = { ...brief, receipts: [{ assetId, caption: "Dinner" }] };
+  const board = readBoard(old);
+  assert.deepEqual(
+    board.moments.map((m) => m.type),
+    ["cast", "text", "image", "twist", "poll"],
+  );
+  assert.deepEqual(readBoard(board), board);
+  assert.deepEqual(boardSlides("Hi", old), boardSlides("Hi", board));
+});
+
+test("boards save half-finished, protect voice notes and refuse bad ones", async () => {
+  const { id } = await users.save(owner, { title: "Board" });
+  const [mine, theirs] = await Promise.all([asset(owner), asset(friend)]);
+  const save = (revision, moments) =>
+    stories.saveBrief(owner, id, {
+      revision,
+      brief: { template: "Classified", moments },
+    });
+  const voice = (assetId) =>
+    at("voice", { assetId, title: "", transcript: "" });
+  const empty = at("text", { text: "" });
+  for (const bad of [
+    [voice(theirs.id)],
+    [empty, empty],
+    [at("video", { text: "" })],
+    Array.from({ length: 41 }, () => at("text", { text: "" })),
+  ])
+    await assert.rejects(save(1, bad), { status: 400 });
+
+  let { revision } = await save(1, [empty]);
+  await assert.rejects(stories.generate(owner, id, { revision }), {
+    status: 400,
+  });
+  const long = Array.from({ length: 12 }, () =>
+    at("text", { text: "x".repeat(1500) }),
+  );
+  ({ revision } = await save(revision, long));
+  await assert.rejects(stories.generate(owner, id, { revision }), {
+    status: 400,
+  });
+  ({ revision } = await save(revision, [empty, voice(mine.id)]));
+  const saved = await stories.detail(owner, id);
+  assert.equal(saved.brief.moments[1].assetId, mine.id);
+  assert.equal(
+    await db.assetReference.count({ where: { gistId: id, assetId: mine.id } }),
+    1,
+  );
+  await stories.generate(owner, id, { revision });
+  assert.equal((await stories.detail(owner, id)).document.slides.length, 3);
+});
+
+test("old saved answers still open and build", async () => {
+  const { id } = await users.save(owner, { title: "Old" });
+  await db.gist.update({ where: { id }, data: { brief } });
+  const { revision, brief: board } = await stories.detail(owner, id);
+  assert.equal(board.moments[0].type, "cast");
+  await stories.generate(owner, id, { revision });
 });

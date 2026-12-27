@@ -3,7 +3,7 @@ import { revalidatePath } from "next/cache";
 import {
   draftDetail,
   savedDraft,
-  type SpillBrief,
+  type SpillBoard,
   type StoryDocument,
 } from "@allegedly/contracts";
 import { z } from "zod";
@@ -17,14 +17,17 @@ function explain(error: unknown): Failure {
     return { error: "invalid" };
   throw error;
 }
-export async function saveBrief(
+export async function saveBoard(
   id: string,
   revision: number,
-  brief: SpillBrief,
+  board: SpillBoard,
 ): Promise<{ revision: number } | Failure> {
   const path = "drafts/" + z.uuid().parse(id) + "/brief";
   try {
-    const response = await workspace(path, "PUT", { revision, brief });
+    const response = await workspace(path, "PUT", {
+      revision,
+      brief: board,
+    });
     return savedDraft.parse(await response.json());
   } catch (error) {
     return explain(error);
@@ -62,6 +65,8 @@ export async function saveDocument(
 }
 export async function latestDraft(id: string) {
   const response = await workspace("drafts/" + z.uuid().parse(id));
-  const { revision, document } = draftDetail.parse(await response.json());
-  return { revision, document };
+  const { revision, document, brief } = draftDetail.parse(
+    await response.json(),
+  );
+  return { revision, document, board: brief };
 }

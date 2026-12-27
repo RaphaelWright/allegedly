@@ -18,7 +18,7 @@ Both agents share ownership. The previous design and backend assignments describ
 ## 2026-12-27 · Phases 05–06
 
 - [~] Story engine. Versioned document schema, upgrade path, 9:16 renderer and player. Classified, Hot Off The Press and Dear Diary are implemented. Elements: text, image, sticker, shape, character, reveal (scratch, envelope) and poll. Audio came with the editor. Drawing and frame elements are still to come. Auto-advance is in the schema but the player only advances on tap.
-- [~] Quick Spill. Eight steps with a save after each, resume, review, deterministic slides and preview. Start from a template and start from scratch are not offered yet. Preview votes are not stored.
+- [~] Quick Spill, since replaced by the gistboard. Eight steps with a save after each, resume, review, deterministic slides and preview. Start from a template and start from scratch are not offered yet. Preview votes are not stored.
 - [x] Database migration 202612270003_story_documents. Tested on disposable PostgreSQL and applied to the Neon development branch.
 - [x] Checks are recorded in TESTING.md.
 
@@ -61,3 +61,10 @@ Both agents share ownership. The previous design and backend assignments describ
 - [x] Production API on Railway with the Neon production branch (migrations 1 to 7) and WorkOS production.
 - [ ] A separate production R2 bucket.
 - [x] Web app live on Cloudflare Workers. Backend calls no longer use a redirect option that Workers rejects.
+
+## 2026-12-27 · Gistboard
+
+- [x] A timeline replaces the eight Quick Spill steps. Tap any dot to add text, one picture, a voice note, people, a plot twist or a vote. Move, remove and undo.
+- [x] Pictures and voice notes show on the board. Saves by itself, retries offline and refuses to overwrite another tab.
+- [x] Old drafts open as a board. No migration.
+- [ ] Dragging to reorder, and recovery of unsaved board changes after closing the tab offline.

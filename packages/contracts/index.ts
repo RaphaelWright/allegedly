@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { spillBrief } from "./spill.js";
+import { readBoard, spillBoard, spillBrief } from "./spill.js";
 import { aesthetics } from "./story.js";
 
 export * from "./story.js";
@@ -33,7 +33,10 @@ export const draft = z.object({
 // Writes name the revision they were based on, so a stale tab cannot overwrite
 // newer work.
 const revision = z.number().int().min(1);
-export const briefInput = z.strictObject({ revision, brief: spillBrief });
+export const briefInput = z.strictObject({
+  revision,
+  brief: z.union([spillBoard, spillBrief]).transform(readBoard),
+});
 export const generateInput = z.strictObject({ revision });
 export const documentInput = z.strictObject({
   revision,
@@ -45,7 +48,7 @@ export const draftDetail = z.object({
   id: z.uuid(),
   title: z.string(),
   revision,
-  brief: spillBrief.nullable(),
+  brief: z.unknown().transform((saved) => (saved ? readBoard(saved) : null)),
   // Slides were changed by hand, so rebuilding them would lose work.
   edited: z.boolean(),
   document: z.unknown(),

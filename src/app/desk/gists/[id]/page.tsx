@@ -39,7 +39,7 @@ export default async function Page({
       </p>
       <p className="preview-note">
         <a className="text-link" href={edit}>
-          Change my Quick Spill answers
+          Back to my gistboard
         </a>
       </p>
     </main>

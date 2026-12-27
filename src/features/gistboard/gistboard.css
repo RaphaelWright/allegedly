@@ -1,0 +1,300 @@
+.board {
+  display: grid;
+  gap: 16px;
+}
+.board > * {
+  min-width: 0;
+}
+/* Keeps whatever has focus clear of the bar at the bottom. */
+.board :is(button, input, textarea, summary, .board-add) {
+  scroll-margin-block: 20px 110px;
+}
+.board textarea {
+  width: 100%;
+  padding: 10px;
+  border: 2px solid var(--color-ink);
+  background: white;
+  color: var(--color-ink);
+  font: inherit;
+  /* Grows with the story where browsers support it. */
+  field-sizing: content;
+  min-height: 104px;
+  max-height: 60vh;
+}
+.board fieldset {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.board summary {
+  min-height: 44px;
+  align-content: center;
+}
+.board-look fieldset {
+  padding: 10px 4px 0;
+}
+
+/* The line runs behind the dots, like string between pins. */
+.board-line {
+  --rail: 22px;
+  position: relative;
+  margin: 0;
+  padding: 0 0 0 calc(var(--rail) * 2 + 8px);
+  list-style: none;
+}
+.board-line::before {
+  content: "";
+  position: absolute;
+  top: 26px;
+  bottom: 26px;
+  left: calc(var(--rail) - 2px);
+  border-left: 4px dashed var(--color-pink);
+}
+.board-line li {
+  position: relative;
+}
+.board-dot {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: calc(100% + var(--rail) * 2 + 8px);
+  min-height: 56px;
+  margin-left: calc(var(--rail) * -2 - 8px);
+  text-align: left;
+}
+.board-dot span {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 44px;
+  height: 44px;
+  border: 2px solid var(--color-ink);
+  border-radius: 50%;
+  background: var(--color-paper);
+  font: 700 24px/1 var(--mono);
+  box-shadow: 2px 2px 0 var(--color-ink);
+  transition: transform 0.15s;
+}
+.board-dot:hover span {
+  transform: rotate(90deg);
+}
+.board-end .board-dot span {
+  background: var(--color-pink);
+}
+.board-dot b {
+  font: 700 28px/1 var(--hand);
+}
+.board-card {
+  position: relative;
+  display: grid;
+  gap: 12px;
+  padding: 14px;
+  border: 2px solid var(--color-ink);
+  background: var(--color-white);
+  box-shadow: 4px 5px 0 var(--color-ink);
+}
+.board-card > * {
+  min-width: 0;
+}
+/* A pin on the line beside each moment. */
+.board-card::before {
+  content: "";
+  position: absolute;
+  top: 24px;
+  left: calc(var(--rail) * -1 - 18px);
+  width: 16px;
+  height: 16px;
+  border: 2px solid var(--color-ink);
+  border-radius: 50%;
+  background: var(--color-cherry);
+}
+.board-card[data-kind="voice"] {
+  background: var(--color-lilac);
+}
+.board-card[data-kind="cast"] {
+  background: var(--color-butter);
+}
+.board-card[data-kind="twist"] {
+  background: var(--color-ink);
+  color: var(--color-white);
+}
+.board-card[data-kind="poll"] {
+  background: var(--color-acid);
+}
+.board-card-head {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.board-card-head strong {
+  flex: 1;
+  font: 22px/1.1 var(--display);
+  text-transform: uppercase;
+}
+.board-card-head button {
+  display: grid;
+  place-items: center;
+  min-width: 44px;
+  min-height: 44px;
+}
+.board-card input {
+  color: var(--color-ink);
+}
+.board-card .text-link,
+.board-add .text-link {
+  justify-self: start;
+}
+.board-card img {
+  display: block;
+  width: auto;
+  max-width: 100%;
+  min-height: 90px;
+  max-height: 340px;
+  margin: 0 auto;
+  border: 2px solid var(--color-ink);
+}
+.board-card audio {
+  width: 100%;
+  height: 48px;
+}
+.board-file {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  min-height: 90px;
+  padding: 10px;
+  border: 2px dashed;
+}
+.workstation .board .board-when {
+  min-height: 44px;
+  padding: 4px 0;
+  border: 0;
+  border-bottom: 2px dashed;
+  background: none;
+  color: inherit;
+  font: 700 16px var(--mono);
+}
+.board-when::placeholder {
+  color: inherit;
+  font-weight: 400;
+  opacity: 0.75;
+}
+.board .board-person {
+  display: grid;
+  gap: 10px;
+  padding-bottom: 12px;
+  border-bottom: 2px dashed;
+}
+
+.board-add {
+  display: grid;
+  gap: 12px;
+  margin: 10px 0;
+  padding: 14px;
+  border: 3px dashed var(--color-ink);
+  background: var(--color-yellow);
+}
+.board-add:focus {
+  outline: none;
+}
+.board-add > * {
+  min-width: 0;
+}
+.board-add p:empty,
+.board-foot p:empty {
+  display: none;
+}
+.board-add-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.board-add-head strong {
+  font: 24px/1.1 var(--display);
+  text-transform: uppercase;
+}
+.board-kinds {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+}
+.board-kinds button,
+.board-filed button {
+  min-height: 52px;
+  padding: 6px;
+  border: 2px solid var(--color-ink);
+  background: var(--color-white);
+  box-shadow: 2px 3px 0 var(--color-ink);
+  font-weight: 700;
+  line-height: 1.15;
+  overflow-wrap: anywhere;
+}
+.board-kinds button:nth-child(-n + 3) {
+  min-height: 76px;
+  background: var(--color-bubblegum);
+}
+.board-filed {
+  display: grid;
+  gap: 10px;
+  max-height: 300px;
+  padding: 4px 6px 6px 0;
+  overflow-y: auto;
+}
+
+.board-ideas {
+  display: grid;
+  gap: 10px;
+}
+.board-ideas h2 {
+  font: 700 28px/1 var(--hand);
+}
+.board-ideas button:not(.text-link) {
+  display: grid;
+  gap: 2px;
+  min-height: 56px;
+  padding: 10px 14px;
+  border: 2px dashed var(--color-ink);
+  background: var(--color-paper);
+  text-align: left;
+}
+.board-ideas .text-link {
+  justify-self: start;
+}
+.board-foot {
+  position: sticky;
+  z-index: 2;
+  bottom: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  --side: clamp(18px, 5vw, 60px);
+  margin: 10px calc(var(--side) * -1) 0;
+  padding: 10px var(--side) calc(10px + env(safe-area-inset-bottom));
+  border-top: 2px solid var(--color-ink);
+  background: var(--color-paper);
+}
+.board-foot > div {
+  min-width: 0;
+}
+.board-foot .button {
+  flex: none;
+}
+@media (max-width: 359px) {
+  .board-kinds {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+@media (min-width: 700px) {
+  .board-card {
+    padding: 20px 24px;
+  }
+  .board-line li:nth-child(odd) .board-card {
+    transform: rotate(-0.4deg);
+  }
+  .board-line li:nth-child(even) .board-card {
+    transform: rotate(0.4deg);
+  }
+}
