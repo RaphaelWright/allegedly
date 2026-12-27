@@ -27,6 +27,10 @@ export const room = {
   door: (id: string) => "door:" + id,
   guest: (id: string) => "guest:" + id,
   owner: (id: string) => "owner:" + id,
+  /** The squad on a detective board. */
+  case: (id: string) => "case:" + id,
+  /** One person's place on one board. */
+  detective: (id: string) => "detective:" + id,
 };
 
 const ticketLife = 30_000;

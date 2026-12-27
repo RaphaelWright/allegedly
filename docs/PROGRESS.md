@@ -155,3 +155,14 @@ Both agents share ownership. The previous design and backend assignments describ
 - [x] No page can be framed by another site.
 - [x] Migration 202612270013_agreement. Tested on disposable PostgreSQL and applied to Neon development and production.
 - [ ] Both pages need a qualified review. The terms do not name a country yet.
+
+## 2026-12-27 · Detective Mode
+
+- [x] Case boards with notes, pictures, voice notes and people, each marked as seen, heard or a hunch, with an optional date and time.
+- [x] Strings between clues with a reason. Move clues by finger, mouse or arrow keys. A timeline lists the same clues in order.
+- [x] Up to 12 people share a board and a chat, live. Any message can be pinned. They join by invite with an account, even one made on the way.
+- [x] The lead picks clues and a look, and the case becomes a gistboard to edit and publish as usual.
+- [x] The privacy page and the delete-account warning cover cases.
+- [x] Migration 202612270014_cases. Tested on disposable PostgreSQL and applied to Neon development and production.
+- [ ] Reporting still covers stories only. People outside a case cannot see or report it.
+- [ ] Not tried on a physical phone, with real WorkOS sign-in or with real R2 copies.

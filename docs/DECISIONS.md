@@ -145,3 +145,13 @@ The web app deletes the WorkOS user, not Nest, because only the web app holds th
 The owner set the minimum age at 18 and named Allegedly Inc. as the operator, with one contact address for privacy questions and reports. That person reads reports, which reporting and blocking were waiting for.
 
 Age is stated, not checked. New accounts must tick a box, and private links say 18 and over. Accounts made before this were not asked.
+
+## 2026-12-27 · Detective Mode
+
+The owner asked for a board where one person or a group connects evidence and turns it into a story. It holds only what members add. There is no location tracking, profile lookup or automatic collection, because the terms ban stalking and a partner is the likeliest subject. Do not add these without the owner's decision. Every clue says how sure its author is, and that label carries into the gist.
+
+Squad members need accounts, unlike story guests, so everything on a board has an author. One invite works at a time, for 7 days. Removing someone cancels it.
+
+Clues, strings and messages are rows, not one document, so people can work at the same time without revision conflicts. Two people moving one clue is settled by the last move.
+
+Only the lead makes the gist. Friends' files are copied into the lead's vault, because a gist may use only its creator's files. Covering or deleting an original later does not change a copy, and the join and privacy pages say copies are made. Deleting a file from Receipts takes its clue off boards.

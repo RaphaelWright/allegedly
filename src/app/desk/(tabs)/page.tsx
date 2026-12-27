@@ -1,6 +1,8 @@
 import { redirect } from "next/navigation";
 import { Desk } from "@/components/workspace/Desk";
+import { heldInvite } from "@/lib/case-invite";
 import {
+  getCases,
   getDrafts,
   getProfile,
   getReceipts,
@@ -24,11 +26,23 @@ export default async function Page({
 }) {
   const { folder } = await searchParams;
   if (folder && moved.includes(folder)) redirect("/desk/" + folder);
-  const [user, gists, receipts, shared] = await Promise.all([
+  // They came to join a case and had to sign in first.
+  const invite = await heldInvite();
+  if (invite) redirect("/desk/join/" + invite);
+  const [user, gists, receipts, shared, cases] = await Promise.all([
     getProfile(),
     getDrafts(),
     getReceipts(),
     getShared(),
+    getCases(),
   ]);
-  return <Desk user={user} gists={gists} receipts={receipts} shared={shared} />;
+  return (
+    <Desk
+      user={user}
+      gists={gists}
+      receipts={receipts}
+      shared={shared}
+      cases={cases}
+    />
+  );
 }

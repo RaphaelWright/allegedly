@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { aesthetics } from "@allegedly/contracts";
 import { saveDraft } from "@/app/desk/actions";
 import { Icon } from "@/components/Icon";
@@ -71,6 +72,13 @@ export default async function Page() {
           <Icon name="out" />
         </button>
       </form>
+      <p>
+        Still working out what happened?{" "}
+        <Link className="text-link" href="/desk/cases">
+          Open a case
+          <Icon name="out" />
+        </Link>
+      </p>
     </section>
   );
 }

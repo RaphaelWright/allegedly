@@ -11,3 +11,5 @@ Migration 202612270011_replies adds Comment.parentId, which deletes replies with
 Migration 202612270012_close_account adds ClosedAccount, a hash of each deleted sign-in, and Leftover, files of deleted accounts that storage has not confirmed deleting.
 
 Migration 202612270013_agreement adds User.agreedAt, when the person said they are 18 or over and accepted the terms.
+
+Migration 202612270014_cases adds CaseFile, CaseMember, Clue, ClueString and CaseMessage. The owner is also a member. Clues and messages go with their author's account, a clue goes with its file, and strings go with either clue.

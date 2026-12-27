@@ -37,6 +37,10 @@ export function DeleteAccount({
           {count(receipts, "receipt", "receipts")}, pictures and voice notes
           included
         </li>
+        <li>
+          Cases you opened, for everyone on them, and your clues and messages on
+          other cases
+        </li>
       </ul>
       <p>
         Friends lose access at once, but we can’t take back screenshots.

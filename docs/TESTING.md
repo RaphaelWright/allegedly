@@ -118,3 +118,11 @@ All 85 API tests passed on disposable PostgreSQL with twelve migrations. The fiv
 ### Privacy, terms and age
 
 All 85 API tests passed on disposable PostgreSQL with thirteen migrations, now including the age rule. Headless Chrome passed 25 checks: both pages at 320, 390 and 1280px, the links to them, setting up an account with and without agreeing, and the framing rules on four pages. axe found no problems.
+
+### Detective Mode
+
+All 97 API tests passed on disposable PostgreSQL with fourteen migrations. The 12 new ones cover membership, rights, invalid clues, strings, files, removal, full squads, chat limits, the gist, a picture covered during a copy, and account deletion during writes.
+
+Headless Chrome passed 66 checks against a production build with in-memory storage and locally signed sessions: 40 for one person and 26 for a lead, a friend and a stranger. They cover touch, mouse and keyboard moves, upload, a recorded voice note from a fake microphone, strings, an invite kept through sign-in, live clues and chat, the gist, removal and deletion. Pages fit at 320, 390, 768 and 1440px. Axe found no new WCAG A/AA violations. It reports the wordmark link on every Desk page, whose label, My Desk, does not include the word shown.
+
+Not tested: physical phones, Safari, real WorkOS sign-in and server-side copies on real R2.

@@ -18,6 +18,10 @@ model User {
   drafts Gist[]
   assets Asset[]
   kept GuestSession[]
+  openedCases CaseFile[]
+  cases CaseMember[]
+  clues Clue[]
+  caseMessages CaseMessage[]
   @@schema("allegedly")
 }
 // Stops a device that is still signed in from bringing a deleted account back.
@@ -70,6 +74,7 @@ model Asset {
   // The file an edit replaced, until storage confirms its deletion.
   staleKey String?
   references AssetReference[]
+  clues Clue[]
   createdAt DateTime @default(now())
   @@index([ownerId, createdAt])
   @@schema("allegedly")
@@ -193,5 +198,94 @@ model Comment {
   @@index([gistId, createdAt])
   @@index([sessionId])
   @@index([parentId, createdAt])
+  @@schema("allegedly")
+}
+
+// A detective board, shared with a squad of people who all have accounts.
+model CaseFile {
+  id String @id @default(uuid()) @db.Uuid
+  ownerId String @db.Uuid
+  owner User @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+  title String
+  // One invite at a time, stored as a hash. A new one replaces it.
+  inviteHash String? @unique
+  inviteUntil DateTime?
+  members CaseMember[]
+  clues Clue[]
+  strings ClueString[]
+  messages CaseMessage[]
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  @@index([ownerId])
+  @@schema("allegedly")
+}
+
+// The owner is a member too, so one check covers everyone.
+model CaseMember {
+  id String @id @default(uuid()) @db.Uuid
+  caseId String @db.Uuid
+  case CaseFile @relation(fields: [caseId], references: [id], onDelete: Cascade)
+  userId String @db.Uuid
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  // Clues and messages after this moment are news.
+  seenAt DateTime @default(now())
+  joinedAt DateTime @default(now())
+  @@unique([caseId, userId])
+  @@index([userId])
+  @@schema("allegedly")
+}
+
+model Clue {
+  id String @id @default(uuid()) @db.Uuid
+  caseId String @db.Uuid
+  case CaseFile @relation(fields: [caseId], references: [id], onDelete: Cascade)
+  authorId String @db.Uuid
+  author User @relation(fields: [authorId], references: [id], onDelete: Cascade)
+  kind String
+  name String @default("")
+  text String @default("")
+  // The file stays its owner's. Deleting it takes the clue off the board.
+  assetId String? @db.Uuid
+  asset Asset? @relation(fields: [assetId], references: [id], onDelete: Cascade)
+  sure String
+  // "2026-03-12" or "2026-03-12T21:40", as written. No time zone.
+  happened String?
+  x Int
+  y Int
+  from ClueString[] @relation("from")
+  to ClueString[] @relation("to")
+  createdAt DateTime @default(now())
+  @@index([caseId, createdAt])
+  @@index([authorId])
+  @@index([assetId])
+  @@schema("allegedly")
+}
+
+// A string between two clues. The smaller ID comes first, so a pair has one.
+model ClueString {
+  id String @id @default(uuid()) @db.Uuid
+  caseId String @db.Uuid
+  case CaseFile @relation(fields: [caseId], references: [id], onDelete: Cascade)
+  fromId String @db.Uuid
+  from Clue @relation("from", fields: [fromId], references: [id], onDelete: Cascade)
+  toId String @db.Uuid
+  to Clue @relation("to", fields: [toId], references: [id], onDelete: Cascade)
+  label String @default("")
+  @@unique([fromId, toId])
+  @@index([caseId])
+  @@index([toId])
+  @@schema("allegedly")
+}
+
+model CaseMessage {
+  id String @id @default(uuid()) @db.Uuid
+  caseId String @db.Uuid
+  case CaseFile @relation(fields: [caseId], references: [id], onDelete: Cascade)
+  authorId String @db.Uuid
+  author User @relation(fields: [authorId], references: [id], onDelete: Cascade)
+  text String
+  createdAt DateTime @default(now())
+  @@index([caseId, createdAt])
+  @@index([authorId])
   @@schema("allegedly")
 }

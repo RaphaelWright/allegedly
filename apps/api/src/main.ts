@@ -10,6 +10,7 @@ import { ReceiptController, ReceiptService } from "./receipts.js";
 import { StoryController, StoryService } from "./stories.js";
 import { GuestController, GuestGuard, GuestService } from "./guests.js";
 import { ResponseController, SocialService } from "./social.js";
+import { CaseController, CaseService } from "./cases.js";
 import { InboxController, InboxService } from "./inbox.js";
 import { SharedController, SharedService } from "./shared.js";
 import { SharingController, SharingService } from "./sharing.js";
@@ -38,6 +39,7 @@ class Health {
     ResponseController,
     InboxController,
     SharedController,
+    CaseController,
     LiveController,
   ],
   providers: [
@@ -52,6 +54,7 @@ class Health {
     SocialService,
     InboxService,
     SharedService,
+    CaseService,
     GuestGuard,
     LiveHub,
     LiveGateway,

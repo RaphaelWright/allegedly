@@ -3,6 +3,9 @@ import { cache } from "react";
 import { withAuth } from "@workos-inc/authkit-nextjs";
 import { notFound, redirect } from "next/navigation";
 import {
+  caseBoard,
+  caseInvite,
+  caseListing,
   draft,
   draftDetail,
   inbox,
@@ -39,10 +42,10 @@ export async function workspace(path: string, method = "GET", body?: unknown) {
   if (!response.ok) throw new WorkspaceError(response.status);
   return response;
 }
-async function owned(id: string, path = "") {
+async function owned(id: string, path = "", from = "drafts/") {
   if (!z.uuid().safeParse(id).success) notFound();
   try {
-    return await (await workspace("drafts/" + id + path)).json();
+    return await (await workspace(from + id + path)).json();
   } catch (error) {
     if (error instanceof WorkspaceError && error.status === 404) notFound();
     throw error;
@@ -85,4 +88,20 @@ export const getInbox = cache(() => optional("inbox", inbox));
 export const getShared = () => optional("shared", z.array(sharedGist));
 export async function getResponses(id: string) {
   return responses.parse(await owned(id, "/responses"));
+}
+export const getCases = () => optional("cases", z.array(caseListing));
+/** Load a detective board, or show the not-found page. */
+export async function getCase(id: string) {
+  return caseBoard.parse(await owned(id, "", "cases/"));
+}
+/** Null when the invite has expired, was replaced or never existed. */
+export async function getInvite(token: string) {
+  try {
+    return caseInvite.parse(
+      await (await workspace("cases/invite/peek", "POST", { token })).json(),
+    );
+  } catch (error) {
+    if (error instanceof WorkspaceError && error.status === 404) return null;
+    throw error;
+  }
 }

@@ -49,3 +49,11 @@ Comments, votes and stickers left as a guest on other people's stories stay, bec
 /privacy and /terms describe what the code does. When something it says changes, such as a new provider, cookie or field, change the page and its date in the same commit. The owner, contact address and date are in src/app/(legal)/legal.ts.
 
 Every page refuses to be framed by another site, so nobody can be tricked into a click on their Desk or Profile.
+
+## Detective boards
+
+Every case route checks membership in the API and answers 404 to anyone else. Only the lead can rename, delete, invite, remove people or make a gist. Authors edit their own clues, and the lead can take any down. Members see display names, never account IDs. Files open only while pinned to that board.
+
+Invite tokens are 32 random bytes, stored as SHA-256, and travel to Nest in the request body. /desk/join sends noindex and no-referrer, and is left out of development request logs. Signed-out visitors learn nothing about the case. An httpOnly cookie keeps the token for up to 30 minutes while they sign in. Removing someone deletes their place, cancels the invite and hangs up their connection.
+
+Copying a file for a gist fails if the original was covered or deleted meanwhile, so an uncovered copy cannot be left behind.

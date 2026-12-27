@@ -32,6 +32,28 @@ The Nest API uses /v1. The web server forwards a verified session access token a
 | DELETE /v1/drafts/:id/comments/:commentId | Delete any comment on an owned gist |
 | POST /v1/drafts/:id/comments/:commentId/replies | Reply to a comment as the storyteller |
 
+Detective boards. Every route needs a member of the case, and the ones marked lead need whoever opened it.
+
+| Method and path | Result |
+| --- | --- |
+| GET /v1/cases | Cases the person is on, with counts and news |
+| POST /v1/cases | Open a case |
+| GET /v1/cases/:id | The whole board. Marks it as seen |
+| PATCH, DELETE /v1/cases/:id | Rename or delete. Lead |
+| POST, DELETE /v1/cases/:id/invite | Replace the invite, returning its token once, or turn it off. Lead |
+| POST /v1/cases/invite/peek, /join | Read or accept an invite. The token goes in the body |
+| DELETE /v1/cases/:id/members/:memberId | Remove someone (lead), or leave |
+| POST /v1/cases/:id/clues | Pin a clue |
+| PATCH, DELETE /v1/cases/:id/clues/:clueId | Edit (author) or take down (author or lead) |
+| PUT /v1/cases/:id/clues/:clueId/place | Move a clue |
+| PUT /v1/cases/:id/strings | Tie two clues, or change the label between them |
+| DELETE /v1/cases/:id/strings/:stringId | Cut a string |
+| POST /v1/cases/:id/messages | Send a chat message. 429 after 20 a minute |
+| DELETE /v1/cases/:id/messages/:messageId | Delete a message (author or lead) |
+| GET /v1/cases/:id/media/:assetId | Stream a pinned file. size=small gives a thumbnail |
+| POST /v1/cases/:id/live | A single-use ticket for the live connection |
+| POST /v1/cases/:id/story | Start a gist from chosen clues. Lead |
+
 Guest routes need no account. The link token goes in X-Invitation and the guest session in X-Guest-Session, never in the path. A known guest who is refused gets 403 with a reason: waiting, removed or closed. For a kept story, X-Invitation holds its ID and a bearer token replaces the guest session.
 
 | Method and path | Result |

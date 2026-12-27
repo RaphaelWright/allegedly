@@ -1,6 +1,7 @@
 import Link from "next/link";
 import type { z } from "zod";
 import type {
+  CaseListing,
   draft,
   profile,
   receipt,
@@ -9,18 +10,22 @@ import type {
 import { Icon } from "@/components/Icon";
 import { Arrow, Kiss } from "../Brand";
 import { GistCard } from "./GistCard";
+import "@/features/cases/cases.css";
 
 export function Desk({
   user,
   gists,
   receipts,
   shared,
+  cases,
 }: {
   user: z.infer<typeof profile>;
   gists: z.infer<typeof draft>[];
   receipts: z.infer<typeof receipt>[];
   shared: SharedGist[] | null;
+  cases: CaseListing[] | null;
 }) {
+  const news = cases?.reduce((sum, file) => sum + file.news, 0);
   const drafts = gists.filter((gist) => !gist.published);
   const folders = [
     ["gists", "My Gists", gists.length - drafts.length],
@@ -54,6 +59,20 @@ export function Desk({
           </Link>
         ))}
       </div>
+      <Link className="case-door" href="/desk/cases">
+        <strong>Detective Mode</strong>
+        <span>
+          {cases?.length
+            ? cases.length + (cases.length > 1 ? " open cases" : " open case")
+            : "Pin the clues. Connect the dots. Bring the girls."}
+        </span>
+        {Boolean(news) && (
+          <b className="news">
+            {news}
+            <span className="sr-only"> new</span>
+          </b>
+        )}
+      </Link>
       <section className="file-content">
         <h2>Pick up where you left off.</h2>
         {drafts.slice(0, 3).map((gist) => (

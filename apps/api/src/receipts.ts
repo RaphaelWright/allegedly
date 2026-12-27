@@ -15,6 +15,7 @@ import {
 } from "@nestjs/common";
 import { ApiBearerAuth } from "@nestjs/swagger";
 import {
+  CopyObjectCommand,
   DeleteObjectCommand,
   GetObjectCommand,
   NoSuchKey,
@@ -120,7 +121,7 @@ const filed = (mime: string) =>
     : { kind: "image" as const, type: "image/webp", ending: ".webp" };
 
 /** Names the exact file. Changes whenever the image does. */
-const versionOf = (key: string) =>
+export const versionOf = (key: string) =>
   key.replace(/^receipts\//, "").replace(/\.\w+$/, "");
 
 @Injectable()
@@ -413,6 +414,72 @@ export class ReceiptService {
       bytes: file.ContentLength,
       type: filed(asset.mime).type,
     };
+  }
+  /** A small still of an image, for boards that show many at once. */
+  async thumbnail(id: string) {
+    const { body, type } = await this.open(id);
+    if (type !== "image/webp") {
+      body.destroy();
+      throw new NotFoundException();
+    }
+    const chunks: Buffer[] = [];
+    for await (const chunk of body) chunks.push(chunk as Buffer);
+    const small = await sharp(Buffer.concat(chunks))
+      .resize({ width: 480, height: 480, fit: "inside" })
+      .webp({ quality: 75 })
+      .toBuffer();
+    return { body: Readable.from([small]), bytes: small.length, type };
+  }
+  /**
+   * File a separate copy in someone else's vault. Callers must check that both
+   * people agreed to share it.
+   */
+  async copy(ownerId: string, id: string) {
+    const gone = new ConflictException("A file changed. Try again.");
+    const source = await this.db.asset.findUnique({ where: { id } });
+    if (!source?.readyKey) throw gone;
+    const { client, bucket } = this.storage();
+    const key =
+      "receipts/" + randomUUID() + source.readyKey.replace(/^.*(?=\.)/, "");
+    await client.send(
+      new CopyObjectCommand({
+        Bucket: bucket,
+        Key: key,
+        CopySource: bucket + "/" + source.readyKey,
+      }),
+    );
+    try {
+      return await this.db.$transaction(async (tx) => {
+        await tx.$queryRaw`SELECT id FROM "allegedly"."User" WHERE id = ${ownerId}::uuid FOR UPDATE`;
+        // Covered or deleted since the copy began, so the copy must not stay.
+        const [same] = await tx.$queryRaw<{ readyKey: string | null }[]>`
+          SELECT "readyKey" FROM "allegedly"."Asset" WHERE id = ${id}::uuid FOR SHARE`;
+        if (same?.readyKey !== source.readyKey) throw gone;
+        const totals = await tx.asset.aggregate({
+          where: { ownerId },
+          _sum: { bytes: true },
+          _count: true,
+        });
+        if (
+          totals._count >= 500 ||
+          (totals._sum.bytes ?? 0) + source.bytes > 128 * 1024 * 1024
+        )
+          throw new ConflictException("Your receipt vault is full.");
+        const { label, mime, bytes } = source;
+        const copy = await tx.asset.create({
+          data: { ownerId, label, mime, bytes, readyKey: key },
+          select: { id: true },
+        });
+        return copy.id;
+      });
+    } catch (error) {
+      // A database connection can fail after commit. Check before discarding the file.
+      const linked = await this.db.asset.findUnique({
+        where: { readyKey: key },
+      });
+      if (!linked) await this.erase(key);
+      throw error;
+    }
   }
   async remove(subject: string, id: string) {
     const { client, bucket } = this.storage();

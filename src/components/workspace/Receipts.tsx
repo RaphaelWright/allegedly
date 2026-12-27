@@ -108,6 +108,7 @@ export function Receipts({ items }: { items: z.infer<typeof receipt>[] }) {
           )}
           <details>
             <summary>Delete receipt</summary>
+            <p>If it’s pinned to a case board, that clue goes too.</p>
             <button
               onClick={async () => {
                 try {

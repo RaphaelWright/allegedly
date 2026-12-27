@@ -56,6 +56,29 @@ export default function Page() {
         </li>
       </ul>
 
+      <h2>If you work on a case</h2>
+      <p>
+        A case in Detective Mode holds only what its members add: clues, dates,
+        strings, pictures, voice notes and chat messages. We don’t look anyone
+        up, follow them or collect anything about them ourselves.
+      </p>
+      <ul>
+        <li>
+          Everyone on the case sees the whole board and chat, and the display
+          name of whoever added each thing.
+        </li>
+        <li>
+          Whoever opened the case can turn it into a story. That puts copies of
+          the pictures and voice notes they pick in their own Receipts, and
+          those copies stay if you later cover, crop or delete yours.
+        </li>
+        <li>
+          If you leave or are removed, what you pinned stays, and only whoever
+          opened the case can take it down. Deleting a file from your Receipts
+          still takes it off every board. The chat keeps the last 300 messages.
+        </li>
+      </ul>
+
       <h2>If someone sent you a link</h2>
       <p>You don’t need an account. We keep:</p>
       <ul>
@@ -115,18 +138,19 @@ export default function Page() {
       <h2>Cookies and your browser</h2>
       <p>
         We only use cookies the app needs: one keeps you signed in, one holds
-        your place for ten minutes while you confirm your email, and one
-        remembers each private link you’ve opened, for as long as the link works
-        and up to 400 days. While you edit, changes that haven’t saved yet are
-        kept in your browser until they reach us. Signing out doesn’t remove
-        them, so be careful on a shared computer.
+        your place for ten minutes while you confirm your email, one keeps a
+        case invite for up to half an hour while you sign in, and one remembers
+        each private link you’ve opened, for as long as the link works and up to
+        400 days. While you edit, changes that haven’t saved yet are kept in
+        your browser until they reach us. Signing out doesn’t remove them, so be
+        careful on a shared computer.
       </p>
 
       <h2>How long we keep it</h2>
       <ul>
         <li>
-          Your stories, links and receipts stay until you delete them or your
-          account.
+          Your stories, links, cases and receipts stay until you delete them or
+          your account.
         </li>
         <li>
           A link that has expired or been turned off stops working, but the
@@ -142,6 +166,11 @@ export default function Page() {
         <li>
           After that we keep only a scrambled code that stops the deleted
           account from being reopened.
+        </li>
+        <li>
+          Deleting your account also deletes cases you opened, for everyone on
+          them, and your clues and messages on other people’s cases. Copies
+          already used in someone else’s story stay with that story.
         </li>
         <li>
           Comments and votes you left on other people’s stories stay there,

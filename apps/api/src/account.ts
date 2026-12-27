@@ -50,7 +50,7 @@ export class AccountService
   async close(subject: string, body: unknown) {
     const parsed = closeAccountInput.safeParse(body);
     if (!parsed.success) throw new BadRequestException("Type your username.");
-    const rooms = await this.db.$transaction(
+    const { over, changed } = await this.db.$transaction(
       async (tx) => {
         const [user] = await tx.$queryRaw<
           (Row & { username: string | null })[]
@@ -73,6 +73,14 @@ export class AccountService
           where: { gist: { ownerId: user.id } },
           select: { id: true },
         });
+        const cases = await tx.caseMember.findMany({
+          where: { userId: user.id },
+          select: {
+            id: true,
+            caseId: true,
+            case: { select: { ownerId: true } },
+          },
+        });
         // Remembered before the rows go, or storage would keep them for ever.
         const now = Date.now();
         await tx.leftover.createMany({
@@ -89,15 +97,23 @@ export class AccountService
         });
         await tx.closedAccount.create({ data: { subjectHash } });
         await tx.user.delete({ where: { id: user.id } });
-        return [
-          ...gists.map(({ id }) => room.gist(id)),
-          ...links.map(({ id }) => room.door(id)),
-          room.owner(user.id),
-        ];
+        return {
+          over: [
+            ...gists.map(({ id }) => room.gist(id)),
+            ...links.map(({ id }) => room.door(id)),
+            ...cases.map(({ id, caseId, case: file }) =>
+              file.ownerId === user.id ? room.case(caseId) : room.detective(id),
+            ),
+            room.owner(user.id),
+          ],
+          // Boards of others, which just lost this person's clues.
+          changed: cases.map(({ caseId }) => room.case(caseId)),
+        };
       },
       { timeout: 20000 },
     );
-    for (const name of rooms) this.live.end(name);
+    for (const name of over) this.live.end(name);
+    this.live.ping(...changed);
     void this.tidy();
   }
 
