@@ -5,7 +5,7 @@
 - [x] Phase 00. Shared instructions, product specification, API and infrastructure notes, roadmap, decision record and session handoff exist. The product concept PDF includes the approved marketing and Desk references.
 - [x] Phase 01 implementation. The public Issue 001 cover, demo, eight template previews and invitation modal exist. Historical browser results are in TESTING.md.
 - [x] Foundation implementation. npm workspaces, Nest /v1 API, OpenAPI, Prisma schema and initial migration, WorkOS server routes and shared validation.
-- [~] Authentication. Custom account pages, Google, email codes, password reset, sign-out and API user sync are implemented and checked against WorkOS staging. A completed Google sign-in and account deletion remain outstanding.
+- [~] Authentication. Custom account pages, Google, email codes, password reset, sign-out and API user sync are implemented and checked against WorkOS staging. A completed Google sign-in remains outstanding.
 - [~] Onboarding and Desk. Four onboarding stages, profile persistence, name greeting, layered folders, navigation and owned draft listing. Avatar selection, shared invitations, receipt counts and notifications remain open.
 - [~] Gist management. Drafts can be created, listed, renamed, deleted, built and previewed. Publishing works. Slides can be edited. Duplicating and archiving a gist are pending.
 - [x] WorkOS staging and the Neon development branch are configured locally. R2 works from the server and from the browser at http://localhost:3000.
@@ -137,3 +137,12 @@ Both agents share ownership. The previous design and backend assignments describ
 - [x] Inbox headings no longer skip a level.
 - [x] No migration and no API change. Stories already stored these settings.
 - [ ] Rebuilding slides from the gistboard brings the template's motion back.
+
+## 2026-12-27 · Account deletion
+
+- [x] Profile has Delete my account. It lists what goes and asks for the username.
+- [x] Gists, links, answers, receipts and the sign-in are deleted. Open stories and other signed-in devices close by themselves.
+- [x] Files and sign-ins that cannot be deleted at once are finished later.
+- [x] Migration 202612270012_close_account. Tested on disposable PostgreSQL and applied to Neon development.
+- [ ] Production needs that migration before this code is pushed.
+- [ ] Not yet tried against real WorkOS or R2. No confirmation email is sent.

@@ -108,3 +108,24 @@ export async function heldVerification() {
 export async function clearVerification() {
   (await cookies()).delete(cookieName);
 }
+
+/**
+ * Delete someone's WorkOS identity and clear their cookie. False if WorkOS
+ * refused, in which case signing in again brings them back to finish.
+ */
+export async function endSignIn(userId: string) {
+  let gone = false;
+  for (let attempt = 0; attempt < 3 && !gone; attempt++)
+    try {
+      await accounts().deleteUser(userId);
+      gone = true;
+    } catch (error) {
+      const { status, codes } = readFailure(error);
+      gone = status === 404;
+      if (!gone) console.error("Sign-in removal failed", { status, codes });
+    }
+  (await cookies()).delete(process.env.WORKOS_COOKIE_NAME || "wos-session");
+  return gone;
+}
+export const goodbye = (finished: boolean) =>
+  "/goodbye" + (finished ? "" : "?left=sign-in");

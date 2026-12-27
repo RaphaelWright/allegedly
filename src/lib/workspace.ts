@@ -56,9 +56,16 @@ export async function getSharing(id: string) {
   return sharing.parse(await owned(id, "/sharing"));
 }
 /** Cached for one request, because the Desk layout and its pages both ask. */
-export const getProfile = cache(async () =>
-  profile.parse(await (await workspace("me")).json()),
-);
+export const getProfile = cache(async () => {
+  try {
+    return profile.parse(await (await workspace("me")).json());
+  } catch (error) {
+    // Deleted, but this device is still signed in.
+    if (error instanceof WorkspaceError && error.status === 410)
+      redirect("/auth/leave");
+    throw error;
+  }
+});
 export async function getDrafts() {
   return z.array(draft).parse(await (await workspace("drafts")).json());
 }

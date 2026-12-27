@@ -7,3 +7,5 @@ The implemented image flow reserves an owner-scoped database row, signs a 120-se
 Cropping or covering writes a new object, points the row at it, then deletes the old one. Any URL already signed for the old object stops working.
 
 Voice notes follow the same path. The upload must be 16 kHz mono 16-bit WAV lasting from half a second to two minutes. It is stored as receipts/{id}.mp3.
+
+Deleting an account lists its files in Leftover in the same transaction, then deletes them in the background. Refused files are tried again every 10 minutes and when the API starts. Unfinished uploads stay listed for 5 minutes, because their upload address may still work.

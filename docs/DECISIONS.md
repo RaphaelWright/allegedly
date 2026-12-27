@@ -133,3 +133,9 @@ The owner removed predictions from the roadmap. This overrides the mentions in P
 Drawings are stored as strokes in the story document, so they stay sharp, save and undo like other items, and need no upload. They never change the receipt underneath and hide nothing. Only Crop or cover does that, and the draw panel says so.
 
 Everything drawn before Done is one item, which keeps a busy slide within its 40 items.
+
+## 2026-12-27 · Account deletion
+
+Deletion is immediate, with no waiting period. The warning lists what goes and the username must be typed. The owner chose to leave a person's answers on other people's stories.
+
+The web app deletes the WorkOS user, not Nest, because only the web app holds the WorkOS key. The database goes first: if a step fails, a leftover sign-in is harmless, but a leftover story is not.

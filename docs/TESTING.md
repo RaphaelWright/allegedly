@@ -110,3 +110,7 @@ All 80 API tests passed on disposable PostgreSQL. The new one covers each look, 
 Headless Chrome passed 18 motion checks: each choice playing in the editor, undo, the same motion in the player, motion off, reduced motion and 320px. axe found no problems. The API did not change, and its 80 tests passed on the previous commit.
 
 The drawing, start from scratch, replies, guest controls, Inbox, Shared With Me and live update suites passed on the same work, using stand-in pictures. Not rerun since replies, because they upload to R2 or were not restored after the test machine restarted: private links, gistboard, voice notes, crop and cover, two-tab conflicts, Desk and the page-width sweep.
+
+### Account deletion
+
+All 85 API tests passed on disposable PostgreSQL with twelve migrations. The five new ones cover what is deleted, stale sign-ins, answers left elsewhere, refused files and deletions racing with new work. Headless Chrome passed 17 checks at 320, 390 and 1280px: the warning, the typed username, a friend's open story, a second device, and a sign-in that could not be deleted at first. WorkOS was a stand-in and storage was switched off, so neither has been tried for real.

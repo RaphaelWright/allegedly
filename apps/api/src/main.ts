@@ -4,6 +4,7 @@ import { NestFactory } from "@nestjs/core";
 import { WsAdapter } from "@nestjs/platform-ws";
 import type { NestExpressApplication } from "@nestjs/platform-express";
 import { DocumentBuilder, SwaggerModule } from "@nestjs/swagger";
+import { AccountController, AccountService } from "./account.js";
 import { LiveController, LiveGateway, LiveHub } from "./live.js";
 import { ReceiptController, ReceiptService } from "./receipts.js";
 import { StoryController, StoryService } from "./stories.js";
@@ -29,6 +30,7 @@ class Health {
   controllers: [
     Health,
     WorkspaceController,
+    AccountController,
     ReceiptController,
     StoryController,
     SharingController,
@@ -41,6 +43,7 @@ class Health {
   providers: [
     Database,
     WorkspaceService,
+    AccountService,
     WorkOSGuard,
     ReceiptService,
     StoryService,

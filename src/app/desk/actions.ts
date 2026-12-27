@@ -3,8 +3,13 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { cookies } from "next/headers";
 import { withAuth } from "@workos-inc/authkit-nextjs";
-import { draft, newDraftInput, profileInput } from "@allegedly/contracts";
-import { accounts } from "@/lib/auth-flow";
+import {
+  closeAccountInput,
+  draft,
+  newDraftInput,
+  profileInput,
+} from "@allegedly/contracts";
+import { accounts, endSignIn, goodbye } from "@/lib/auth-flow";
 import { workspace, WorkspaceError } from "@/lib/workspace";
 import { z } from "zod";
 
@@ -59,4 +64,23 @@ export async function logout() {
       console.error("Session revocation failed after sign-out");
     }
   redirect("/");
+}
+export async function closeAccount(_: string, form: FormData) {
+  const parsed = closeAccountInput.safeParse({
+    username: form.get("username"),
+  });
+  if (!parsed.success) return "Type your username first.";
+  const { user } = await withAuth();
+  if (!user) redirect("/sign-in");
+  try {
+    await workspace("me/close", "POST", parsed.data);
+  } catch (error) {
+    if (!(error instanceof WorkspaceError))
+      return "That didn’t go through. Check your connection and try again.";
+    if (error.status === 400) return "That’s not your username.";
+    // Already deleted, perhaps in another tab. Finish the sign-in too.
+    if (error.status !== 410)
+      return "Something isn’t adding up. Try again in a minute.";
+  }
+  redirect(goodbye(await endSignIn(user.id)));
 }

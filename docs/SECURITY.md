@@ -37,3 +37,9 @@ The sign-in proxy now also runs on /g/:token, but only for visitors who carry a 
 ## Live connection
 
 Tickets are 32 random bytes, stored as hashes, valid for 30 seconds and used once. A socket without one is closed after 5 seconds. Waiting guests hear only about their own place and the link's rules, not activity. Removing a guest, turning off a link or unpublishing hangs up. An open story then hides itself, though anything already loaded can still have been copied.
+
+## Deleted accounts
+
+Everything the account owns goes in one transaction, so its links return 404 at once and open stories close. A device that is still signed in cannot bring the account back: ClosedAccount keeps a hash of the WorkOS user ID, and nothing else about the person. Files are deleted moments later, see STORAGE.md. Neon's restore history can hold deleted rows until its retention period ends, so the privacy notice must say so.
+
+Comments, votes and stickers left as a guest on other people's stories stay, because they were made without the account. Only the tie to it is removed.

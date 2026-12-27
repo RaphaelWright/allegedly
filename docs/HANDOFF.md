@@ -15,6 +15,7 @@
 - Live updates: apps/api/src/live.ts, src/features/live.ts, src/lib/live.ts and src/components/workspace/Live.tsx.
 - Slide editor: src/features/editor at /desk/gists/:id/edit. Pure edit functions: packages/contracts/edit.ts. Saving: saver.ts, with unsaved edits kept in IndexedDB by recovery.ts.
 - Starting a gist: src/app/desk/(tabs)/spill/page.tsx, create in workspace.ts and blankStory in spill.ts.
+- Account deletion: apps/api/src/account.ts, enrol in workspace.ts, DeleteAccount.tsx, endSignIn in auth-flow.ts, /auth/leave and /goodbye.
 - Motion: src/features/editor/Motion.tsx, play in the editor store, and the entrances in story.css.
 - Drawing: src/features/editor/Draw.tsx, packages/contracts/draw.ts and src/features/story/Drawing.tsx.
 - Permanent crop and cover: edit() in apps/api/src/receipts.ts and src/components/workspace/MarkReceipt.tsx, opened from the editor, Receipts and the gistboard.
@@ -27,7 +28,7 @@ Run `npm run build -w @allegedly/contracts`, `npm run generate -w @allegedly/api
 
 ## Blocked on the owner
 
-Neon project lucky-smoke-97599233 is linked and both connections were checked from this machine. Local work uses the non-expiring development branch, which has all eleven migrations. Production has the same eleven and holds real accounts. Apply new migrations there before pushing code that needs them, and never migrate it without the owner’s approval.
+Neon project lucky-smoke-97599233 is linked and both connections were checked from this machine. Local work uses the non-expiring development branch, which has all twelve migrations. Production has the first eleven, still needs 202612270012_close_account, and holds real accounts. Apply new migrations there before pushing code that needs them, and never migrate it without the owner’s approval.
 
 WorkOS is configured and the custom account pages in src/app/(auth) work against staging. Account emails go through Resend. The owner still needs to set RESEND_API_KEY, turn off the default WorkOS emails and verify a sending domain. See AUTHENTICATION.md. R2 is configured and upload, processing, signed reads and deletion were checked against the real bucket. Its CORS rule allows uploads from http://localhost:3000, and browser uploads were checked. Add the production origin before launch. See ENVIRONMENT.md.
 
@@ -37,5 +38,5 @@ The API is live on Railway and the web app on Cloudflare. Production has its own
 
 ## Next, in order
 
-1. Launch readiness: error monitoring, speed, accessibility, a privacy review and account deletion. Gestures, drawing and microphone recording still need physical phones, iPhones above all.
+1. Launch readiness: error monitoring, speed, accessibility, and a privacy review with Privacy and Terms pages. Gestures, drawing and microphone recording still need physical phones, iPhones above all.
 2. Rest of the social phase: reporting and blocking. The owner dropped predictions, see DECISIONS.md.

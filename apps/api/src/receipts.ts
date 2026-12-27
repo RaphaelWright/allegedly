@@ -157,12 +157,14 @@ export class ReceiptService {
     if (!asset) throw new NotFoundException();
     return asset;
   }
+  /** Delete one file. Deleting it twice is fine. Throws if storage refuses. */
+  async erase(key: string) {
+    const { client, bucket } = this.storage();
+    await client.send(new DeleteObjectCommand({ Bucket: bucket, Key: key }));
+  }
   /** Delete a replaced file, then forget it. Throws if storage refuses. */
   private async discard(id: string, staleKey: string) {
-    const { client, bucket } = this.storage();
-    await client.send(
-      new DeleteObjectCommand({ Bucket: bucket, Key: staleKey }),
-    );
+    await this.erase(staleKey);
     await this.db.asset.updateMany({
       where: { id, staleKey },
       data: { staleKey: null },

@@ -35,7 +35,7 @@ import { ReceiptService } from "./receipts.js";
 import { checkPin, hashToken, newToken } from "./secrets.js";
 import { type AuthRequest, Subject, WorkOSGuard } from "./auth.js";
 import { SocialService, stepOf, type Visit } from "./social.js";
-import { Database } from "./workspace.js";
+import { Database, enrol } from "./workspace.js";
 
 // Links without an expiry remember a browser for 400 days, the longest a
 // browser keeps a cookie. Other links remember it until they expire.
@@ -285,12 +285,7 @@ export class GuestService {
   async keep(token: unknown, session: unknown, subject: string) {
     const { guest, gistId } = await this.enter(token, session);
     await this.db.$transaction(async (tx) => {
-      const user = await tx.user.upsert({
-        where: { subject },
-        create: { subject },
-        update: {},
-        select: { id: true },
-      });
+      const user = await enrol(tx, subject);
       // One entry per story, even when two links lead to it.
       await tx.guestSession.updateMany({
         where: { userId: user.id, invitation: { gistId } },

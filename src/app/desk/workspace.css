@@ -802,3 +802,37 @@
 .reply-error:empty {
   display: none;
 }
+.file-content .leave {
+  max-width: 560px;
+  margin-top: 3rem;
+}
+.leave summary {
+  min-height: 44px;
+  align-content: center;
+  font-weight: 700;
+  color: #9b143a;
+}
+.leave h2 {
+  margin: 0.6rem 0;
+}
+.leave ul {
+  margin: 0.8rem 0;
+  padding-left: 1.2rem;
+  list-style: disc;
+}
+.leave form {
+  margin-top: 1.2rem;
+}
+.leave b {
+  overflow-wrap: anywhere;
+}
+.leave .button:disabled {
+  opacity: 0.45;
+}
+.leave [role="alert"] {
+  font-weight: 700;
+  color: #9b143a;
+}
+.leave [role="alert"]:empty {
+  display: none;
+}

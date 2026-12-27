@@ -18,6 +18,20 @@ model User {
   kept GuestSession[]
   @@schema("allegedly")
 }
+// Stops a device that is still signed in from bringing a deleted account back.
+// Holds a hash of the WorkOS user ID and nothing else about the person.
+model ClosedAccount {
+  subjectHash String @id
+  closedAt DateTime @default(now())
+  @@schema("allegedly")
+}
+// Files of deleted accounts, until storage confirms they are gone.
+model Leftover {
+  key String @id
+  // An upload may still arrive before this moment.
+  after DateTime
+  @@schema("allegedly")
+}
 model Gist {
   id String @id @default(uuid()) @db.Uuid
   ownerId String @db.Uuid

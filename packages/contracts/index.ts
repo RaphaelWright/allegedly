@@ -21,6 +21,10 @@ export const profile = z.object({
   username: z.string().nullable(),
   aesthetic: z.string().nullable(),
 });
+/** Typed out by hand before an account is deleted. */
+export const closeAccountInput = z.strictObject({
+  username: z.string().trim().toLowerCase().max(60),
+});
 export const draftInput = z.strictObject({
   title: z.string().trim().min(1).max(120),
 });

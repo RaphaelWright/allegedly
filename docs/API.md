@@ -7,6 +7,7 @@ The Nest API uses /v1. The web server forwards a verified session access token a
 | GET /v1/health | Process liveness |
 | GET /v1/me | Create or load the signed-in creator profile |
 | PATCH /v1/me | Save displayName, lowercase username and aesthetic |
+| POST /v1/me/close | Delete the account and all it owns. Needs the username typed out |
 | GET /v1/drafts | Current creator’s drafts ordered by latest change |
 | POST /v1/drafts | Create a titled draft. With a template, it starts with a cover and an empty slide |
 | PATCH /v1/drafts/:id | Rename an owned draft |
@@ -51,6 +52,8 @@ Guest routes need no account. The link token goes in X-Invitation and the guest 
 The last four return the refreshed social state. Votes and reactions name the version on screen, and a republish in between returns 409. Too many comments return 429. Replying to a deleted comment returns 410. A creator's reply returns 409 when the link is closed or has comments off. Deleting a comment deletes its replies.
 
 A bad link returns 404, a missing session or wrong PIN 401 and a locked link 429.
+
+Every route returns 410 once the account behind a token has been deleted, instead of creating it again.
 
 Profile and draft payload schemas live in packages/contracts. Invalid input returns 400, missing credentials 401, unavailable usernames 409 and inaccessible draft IDs 404. The API serves Swagger UI at /v1/docs.
 

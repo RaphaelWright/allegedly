@@ -7,3 +7,5 @@ Migration 202612270001_workspace creates User and Gist in the allegedly schema w
 Migration 202612270002_receipts adds Asset. Migration 202612270003_story_documents adds brief, document, slideCount and revision to Gist, plus AssetReference. Migration 202612270004_private_sharing adds StoryVersion, Invitation, GuestSession and Gist.publishedId. Migration 202612270005_social adds PollVote, Reaction, Comment and the GuestSession name. Migration 202612270006_editor adds Gist.edited. Migration 202612270007_receipt_edits adds Asset.staleKey, a replaced file still awaiting deletion. AssetReference covers the answers, the draft and the published version.
 
 Migration 202612270011_replies adds Comment.parentId, which deletes replies with their comment, and makes Comment.sessionId optional. A comment without a session was written by the creator.
+
+Migration 202612270012_close_account adds ClosedAccount, a hash of each deleted sign-in, and Leftover, files of deleted accounts that storage has not confirmed deleting.

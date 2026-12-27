@@ -5,6 +5,7 @@ import {
   Controller,
   Delete,
   Get,
+  GoneException,
   Injectable,
   NotFoundException,
   Param,
@@ -25,6 +26,7 @@ import {
   retitleStory,
 } from "@allegedly/contracts";
 import { Subject, WorkOSGuard } from "./auth.js";
+import { hashToken } from "./secrets.js";
 
 @Injectable()
 export class Database extends PrismaClient {
@@ -33,6 +35,29 @@ export class Database extends PrismaClient {
   }
 }
 const fields = { displayName: true, username: true, aesthetic: true };
+const known = { id: true, ...fields };
+
+/**
+ * The account behind a sign-in, created on first use. A deleted one stays
+ * deleted, even for a device that is still signed in.
+ */
+export async function enrol(
+  tx: Prisma.TransactionClient,
+  subject: string,
+  data: Partial<Record<keyof typeof fields, string>> = {},
+) {
+  const user = await tx.user.upsert({
+    where: { subject },
+    create: { subject, ...data },
+    update: data,
+    select: known,
+  });
+  // Checked after the write, which may have waited for the deletion.
+  const subjectHash = hashToken(subject);
+  if (await tx.closedAccount.findUnique({ where: { subjectHash } }))
+    throw new GoneException("This account was deleted.");
+  return user;
+}
 const draftFields = {
   id: true,
   title: true,
@@ -61,25 +86,23 @@ export async function lockGist(
 @Injectable()
 export class WorkspaceService {
   constructor(private readonly db: Database) {}
-  user(subject: string) {
-    return this.db.user.upsert({
-      where: { subject },
-      create: { subject },
-      update: {},
-      select: { id: true, ...fields },
-    });
+  async user(subject: string) {
+    return (
+      (await this.db.user.findUnique({
+        where: { subject },
+        select: known,
+      })) ?? (await this.db.$transaction((tx) => enrol(tx, subject)))
+    );
   }
   async profile(subject: string, body: unknown) {
     const parsed = profileInput.safeParse(body);
     if (!parsed.success)
       throw new BadRequestException("Check the profile fields.");
     try {
-      return await this.db.user.upsert({
-        where: { subject },
-        create: { subject, ...parsed.data },
-        update: parsed.data,
-        select: fields,
-      });
+      const { displayName, username, aesthetic } = await this.db.$transaction(
+        (tx) => enrol(tx, subject, parsed.data),
+      );
+      return { displayName, username, aesthetic };
     } catch (err) {
       if (
         err instanceof Prisma.PrismaClientKnownRequestError &&
