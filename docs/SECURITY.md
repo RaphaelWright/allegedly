@@ -6,8 +6,10 @@ Scope all writes and reads to the authenticated principal. Limit private routes 
 
 Link and guest session tokens are 32 random bytes, stored as SHA-256. PINs are 4 to 8 digits, stored with scrypt and a salt. Every fifth wrong PIN locks the link for 15 minutes, doubling up to a day. Attempts are counted before the PIN is checked, so parallel guesses cannot exceed the limit. Anyone with the link can trigger the lock, but guests already inside stay in.
 
-Every guest request checks that the link is on, unexpired and leads to a published story, and that the session belongs to that link. Images must appear in the published version. Unknown, expired, turned-off and unpublished links give the same 404. Sessions last 12 hours at most, in an httpOnly cookie limited to the path of the link.
+Every guest request checks that the link is on, unexpired and leads to a published story, and that the session belongs to that link. Images must appear in the published version. Unknown, expired, turned-off and unpublished links give the same 404. Sessions last as long as the link, up to 400 days, in an httpOnly cookie limited to the path of the link. Anyone using that browser can reopen the story without the PIN.
 
 Text and images already loaded in an open tab cannot be recalled, and screenshots cannot be prevented. Scratch and envelope text is in the document sent to every guest. The sharing page says so.
 
 Tokens travel to Nest in headers. Next.js request logging skips /g in development. Hosting providers may log request paths, which include the token, so restrict or filter access logs before launch. /g sends noindex, no-referrer and no-store. robots.txt must not block /g, or crawlers never see noindex. Do not add analytics to /g.
+
+Votes, reactions and comments pass the same checks as the story. A guest sends the version they are viewing and gets 409 after a republish, so an old page cannot vote on a different poll. Guests post at most 5 comments a minute and 50 in total. A link keeps at most 500 browsers and forgets idle ones first. Commenter names are chosen by the guest and are not verified. Comment text is never logged. Sending comments to the end of the story avoids spoilers but does not hide them from someone inspecting the page data.

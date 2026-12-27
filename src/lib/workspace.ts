@@ -1,7 +1,13 @@
 import "server-only";
 import { withAuth } from "@workos-inc/authkit-nextjs";
 import { notFound, redirect } from "next/navigation";
-import { draft, draftDetail, profile, sharing } from "@allegedly/contracts";
+import {
+  draft,
+  draftDetail,
+  profile,
+  responses,
+  sharing,
+} from "@allegedly/contracts";
 import { z } from "zod";
 
 export class WorkspaceError extends Error {
@@ -49,4 +55,7 @@ export async function getProfile() {
 }
 export async function getDrafts() {
   return z.array(draft).parse(await (await workspace("drafts")).json());
+}
+export async function getResponses(id: string) {
+  return responses.parse(await owned(id, "/responses"));
 }

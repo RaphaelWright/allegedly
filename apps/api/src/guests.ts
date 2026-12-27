@@ -1,6 +1,7 @@
 import {
   Body,
   Controller,
+  Delete,
   Get,
   Header,
   Headers,
@@ -11,6 +12,7 @@ import {
   Param,
   ParseUUIDPipe,
   Post,
+  Put,
   StreamableFile,
   UnauthorizedException,
 } from "@nestjs/common";
@@ -18,9 +20,12 @@ import { pin, readStory, secretToken, storyAssets } from "@allegedly/contracts";
 import { z } from "zod";
 import { ReceiptService } from "./receipts.js";
 import { checkPin, hashToken, newToken } from "./secrets.js";
+import { SocialService, type Visit } from "./social.js";
 import { Database } from "./workspace.js";
 
-const sessionLife = 12 * 60 * 60 * 1000;
+// Links without an expiry remember a browser for 400 days, the longest a
+// browser keeps a cookie. Other links remember it until they expire.
+const sessionLife = 400 * 24 * 60 * 60 * 1000;
 const maxSessions = 500;
 const pinInput = z.strictObject({ pin: pin.nullable() });
 const busy = () =>
@@ -36,6 +41,7 @@ export class GuestService {
   constructor(
     private readonly db: Database,
     private readonly receipts: ReceiptService,
+    private readonly social: SocialService,
   ) {}
 
   /** The same answer for unknown, expired, turned-off and unpublished links. */
@@ -67,14 +73,21 @@ export class GuestService {
     });
   }
 
-  private async published(token: unknown, session: unknown) {
-    const { id } = await this.invitation(token);
-    if (!(await this.session(id, session))) throw new UnauthorizedException();
+  /** Admit a guest and load the version they are allowed to see. */
+  private async enter(token: unknown, session: unknown): Promise<Visit> {
+    const { id, gistId } = await this.invitation(token);
+    const guest = await this.session(id, session);
+    if (!guest) throw new UnauthorizedException();
     const version = await this.db.storyVersion.findFirst({
-      where: { publishedFor: { invitations: { some: { id } } } },
+      where: { publishedFor: { id: gistId } },
     });
     if (!version) throw new NotFoundException();
-    return readStory(version.document);
+    return {
+      guest,
+      gistId,
+      version: version.number,
+      story: readStory(version.document),
+    };
   }
 
   async arrive(token: unknown, session: unknown) {
@@ -92,21 +105,10 @@ export class GuestService {
         throw new UnauthorizedException();
       await this.verifyPin(invitation.id, invitation.pinHash, parsed.data.pin);
     }
-    const now = new Date();
-    await this.db.guestSession.deleteMany({
-      where: { invitationId: invitation.id, expiresAt: { lte: now } },
-    });
-    const live = await this.db.guestSession.count({
-      where: { invitationId: invitation.id },
-    });
-    if (live >= maxSessions) throw busy();
+    await this.makeRoom(invitation.id);
     const session = newToken();
-    const expiresAt = new Date(
-      Math.min(
-        now.getTime() + sessionLife,
-        invitation.expiresAt?.getTime() ?? Infinity,
-      ),
-    );
+    const expiresAt =
+      invitation.expiresAt ?? new Date(Date.now() + sessionLife);
     await this.db.guestSession.create({
       data: {
         invitationId: invitation.id,
@@ -115,6 +117,23 @@ export class GuestService {
       },
     });
     return { session, expiresAt };
+  }
+
+  /** At the limit, forget the oldest guest who never left anything behind. */
+  private async makeRoom(invitationId: string) {
+    const count = await this.db.guestSession.count({ where: { invitationId } });
+    if (count < maxSessions) return;
+    const idle = await this.db.guestSession.findFirst({
+      where: {
+        invitationId,
+        votes: { none: {} },
+        reactions: { none: {} },
+        comments: { none: {} },
+      },
+      orderBy: { createdAt: "asc" },
+    });
+    if (!idle) throw busy();
+    await this.db.guestSession.deleteMany({ where: { id: idle.id } });
   }
 
   /**
@@ -141,14 +160,32 @@ export class GuestService {
     });
   }
 
-  story(token: unknown, session: unknown) {
-    return this.published(token, session);
+  async story(token: unknown, session: unknown) {
+    const visit = await this.enter(token, session);
+    return {
+      version: visit.version,
+      document: visit.story,
+      social: await this.social.view(visit),
+    };
   }
 
   async image(token: unknown, session: unknown, assetId: string) {
-    const story = await this.published(token, session);
+    const { story } = await this.enter(token, session);
     if (!storyAssets(story).includes(assetId)) throw new NotFoundException();
     return this.receipts.open(assetId);
+  }
+
+  async vote(token: unknown, session: unknown, body: unknown) {
+    return this.social.vote(await this.enter(token, session), body);
+  }
+  async react(token: unknown, session: unknown, body: unknown) {
+    return this.social.react(await this.enter(token, session), body);
+  }
+  async comment(token: unknown, session: unknown, body: unknown) {
+    return this.social.comment(await this.enter(token, session), body);
+  }
+  async removeComment(token: unknown, session: unknown, id: string) {
+    return this.social.removeOwn(await this.enter(token, session), id);
   }
 }
 
@@ -185,5 +222,37 @@ export class GuestController {
   ) {
     const { body, bytes } = await this.guests.image(token, session, id);
     return new StreamableFile(body, { type: "image/webp", length: bytes });
+  }
+  @Put("vote")
+  vote(
+    @Body() body: unknown,
+    @Headers(link) token?: string,
+    @Headers(guest) session?: string,
+  ) {
+    return this.guests.vote(token, session, body);
+  }
+  @Put("reaction")
+  react(
+    @Body() body: unknown,
+    @Headers(link) token?: string,
+    @Headers(guest) session?: string,
+  ) {
+    return this.guests.react(token, session, body);
+  }
+  @Post("comments")
+  comment(
+    @Body() body: unknown,
+    @Headers(link) token?: string,
+    @Headers(guest) session?: string,
+  ) {
+    return this.guests.comment(token, session, body);
+  }
+  @Delete("comments/:id")
+  removeComment(
+    @Param("id", ParseUUIDPipe) id: string,
+    @Headers(link) token?: string,
+    @Headers(guest) session?: string,
+  ) {
+    return this.guests.removeComment(token, session, id);
   }
 }

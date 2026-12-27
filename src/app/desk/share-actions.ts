@@ -69,3 +69,16 @@ export async function turnOffLink(id: string, link: string): Promise<Result> {
     return {};
   }, {});
 }
+export async function deleteComment(form: FormData) {
+  const comment = z.uuid().parse(form.get("comment"));
+  try {
+    await workspace(
+      gist(String(form.get("gist"))) + "/comments/" + comment,
+      "DELETE",
+    );
+  } catch (error) {
+    // Its author may have deleted it first.
+    if (!(error instanceof WorkspaceError && error.status === 404)) throw error;
+  }
+  revalidatePath("/desk", "layout");
+}

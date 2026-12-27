@@ -100,9 +100,6 @@ export class SharingService {
     await this.db.$transaction(async (tx) => {
       const gist = await lockGist(tx, subject, id);
       await tx.gist.update({ where: { id }, data: { publishedId: null } });
-      await tx.guestSession.deleteMany({
-        where: { invitation: { gistId: id } },
-      });
       await keepReceipts(tx, { ...gist, publishedId: null });
     });
   }
@@ -144,16 +141,16 @@ export class SharingService {
     return { id: link.id, token };
   }
 
-  /** Turning a link off is permanent and ends its guests' sessions. */
+  /**
+   * Turning a link off is permanent. Its guests' sessions stay because votes
+   * and comments belong to them, but every guest request checks the link.
+   */
   async revokeLink(subject: string, id: string, linkId: string) {
-    await this.db.$transaction(async (tx) => {
-      const { count } = await tx.invitation.updateMany({
-        where: { id: linkId, gist: { id, owner: { subject } } },
-        data: { revokedAt: new Date() },
-      });
-      if (!count) throw new NotFoundException();
-      await tx.guestSession.deleteMany({ where: { invitationId: linkId } });
+    const { count } = await this.db.invitation.updateMany({
+      where: { id: linkId, gist: { id, owner: { subject } } },
+      data: { revokedAt: new Date() },
     });
+    if (!count) throw new NotFoundException();
   }
 }
 

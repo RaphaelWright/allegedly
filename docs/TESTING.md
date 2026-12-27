@@ -42,3 +42,9 @@ Headless Chrome passed 46 checks against a production build, a separate API, dis
 Owner sessions were signed with a local test key, with WorkOS and Resend blocked. Not tested: physical phones, WhatsApp, Instagram and Snapchat browsers, and real link previews.
 
 After the owner added the R2 CORS rule, headless Chrome uploaded a JPEG to the real bucket from the http://localhost:3000 origin through the Receipts vault and Quick Spill. The vault image was processed and opened again, and the Quick Spill image was saved to the draft. An unlisted origin was refused. The incoming/ expiry rule could not be checked, because the bucket token cannot read bucket settings.
+
+### Votes, reactions and comments
+
+All 32 API tests passed on disposable PostgreSQL with five migrations. The nine new ones cover remembered browsers, one changeable vote, results after voting, answers across a republish, stale pages, sticker limits, comment privacy between links, parallel comment floods, turned-off links, the creator's view, full links and deletion.
+
+Headless Chrome passed 65 checks on the same setup as private links, 16 of them with two friends on one link, a third on another and the creator. The story page is now checked for width at 320, 360, 390, 768 and 1440px, after the sticker strip was found pushing it off screen. Axe found no WCAG A/AA violations on the first slide, the ending with comments or the results page.

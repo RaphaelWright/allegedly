@@ -94,3 +94,79 @@ export const guestTicket = z.object({
   session: secretToken,
   expiresAt: z.iso.datetime(),
 });
+
+export const stickers = [
+  "GIRL???",
+  "THE AUDACITY",
+  "STAND UP!",
+  "I KNEW IT",
+  "FREE MY GIRL",
+  "HERH!",
+  "EI???",
+  "CONTINUE PLEASE",
+  "WE NEED A MEETING",
+] as const;
+const sticker = z.enum(stickers);
+// Guests answer the version they are looking at. Slide IDs can mean something
+// else after a republish.
+const version = z.number().int().min(1);
+export const voteInput = z.strictObject({
+  version,
+  poll: z.string().max(64),
+  option: z.string().max(64),
+});
+export const reactionInput = z.strictObject({
+  version,
+  slide: z.string().max(64),
+  sticker,
+  on: z.boolean(),
+});
+export const commentInput = z.strictObject({
+  name: z.string().trim().min(1).max(30),
+  text: z.string().trim().min(1).max(300),
+});
+const tally = z.record(z.string(), z.number().int());
+export const social = z.object({
+  name: z.string().nullable(),
+  /** By poll element ID. Counts stay hidden until this guest has voted. */
+  polls: z.record(z.string(), z.object({ choice: z.string(), counts: tally })),
+  /** By slide ID. */
+  reactions: z.record(
+    z.string(),
+    z.object({ mine: z.array(sticker), counts: tally }),
+  ),
+  comments: z.array(
+    z.object({
+      id: z.uuid(),
+      name: z.string(),
+      text: z.string(),
+      mine: z.boolean(),
+    }),
+  ),
+});
+export type Social = z.infer<typeof social>;
+export const guestStory = z.object({
+  version,
+  document: z.unknown(),
+  social,
+});
+export const responses = z.object({
+  title: z.string(),
+  published: z.boolean(),
+  polls: z.array(
+    z.object({
+      question: z.string(),
+      options: z.array(z.object({ label: z.string(), votes: z.number() })),
+    }),
+  ),
+  reactions: z.array(z.object({ slide: z.number(), counts: tally })),
+  comments: z.array(
+    z.object({
+      id: z.uuid(),
+      name: z.string(),
+      text: z.string(),
+      link: z.string(),
+      createdAt: z.iso.datetime(),
+    }),
+  ),
+});

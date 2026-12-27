@@ -116,6 +116,9 @@ export function Share({
     <div className="share">
       <h1>Summon the girls.</h1>
       <p className="share-title">{state.title}</p>
+      <a className="text-link" href={"/desk/gists/" + id + "/responses"}>
+        What the girls said ↗
+      </a>
       <section className="paper-sheet" aria-labelledby="publish-heading">
         {live && <span className="approved">Published</span>}
         <h2 id="publish-heading">
@@ -128,7 +131,7 @@ export function Share({
         <p>
           {live
             ? state.changed
-              ? "Your draft has changed. Friends still see the published version until you publish again."
+              ? "Your draft has changed. Friends still see the published version until you publish again. Votes and reactions start over on slides you changed."
               : "Friends with a working link see this version. Changes to your draft stay private until you publish again."
             : "Publishing saves a fixed copy of your slides. Nobody can open it until you send them a private link."}
         </p>
@@ -244,9 +247,11 @@ export function Share({
             ))}
           </ul>
           <p className="fine">
-            Anyone with a working link (and its PIN) can open this gist, and
-            they can still take screenshots. Scratch and envelope reveals are
-            for drama, not secrecy. Leave out real names and numbers.
+            People on the same link see each other’s comments, but not the other
+            links’. Vote totals are shared across all of them. Anyone with a
+            working link (and its PIN) can open this gist, and they can still
+            take screenshots. Scratch and envelope reveals are for drama, not
+            secrecy. Leave out real names and numbers.
           </p>
         </section>
       )}

@@ -39,3 +39,11 @@ Only hashes of link tokens and PINs are stored, so a link is shown once and cann
 Guest images are streamed through Next.js and Nest rather than given signed R2 URLs. A signed URL keeps working until it expires, even after the link is turned off. This costs server bandwidth and buys immediate revocation. Owners still use signed URLs.
 
 Old StoryVersion rows are kept until the gist or account is deleted. Only the published version's receipts are protected from deletion.
+
+## 2026-12-27 · Votes, reactions and comments
+
+The owner chose to remember a friend's browser for as long as the link works. GuestSession therefore doubles as the participant record, and sessions are kept when a link is turned off because answers belong to them. Clearing cookies or changing device allows a second vote.
+
+Polls and slides exist only in the story document, so there are no Poll or PollOption tables. Votes and reactions are stored against a fingerprint of the poll or slide wording. A republish keeps them where the wording is unchanged, even if slides move. Styling does not count as a change.
+
+Comments are visible only within one link, so separate friend groups do not see each other. Vote and reaction totals cover all links. The creator sees totals without names.

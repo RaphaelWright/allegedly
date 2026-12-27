@@ -30,4 +30,13 @@ Both agents share ownership. The previous design and backend assignments describ
 - [x] My Gists lists published stories with sharing controls. Drafts lists the rest.
 - [x] Generic link previews and no indexing.
 - [x] Migration 202612270004_private_sharing. Tested on disposable PostgreSQL and applied to the Neon development branch.
-- [ ] Creator approval, removing one guest, saved viewing progress, Shared With Me, and saved votes, reactions and comments.
+- [ ] Creator approval, removing one guest, saved viewing progress, and Shared With Me.
+
+## 2026-12-27 · Phase 09, first part
+
+- [x] Saved votes, one per browser and changeable. Totals show after voting.
+- [x] Nine branded reaction stickers per slide.
+- [x] Comments at the end of the story, shared within one link. Authors delete their own and the creator deletes any.
+- [x] Creator results page with vote totals, reactions by slide and comments.
+- [x] Migration 202612270005_social. Tested on disposable PostgreSQL and applied to the Neon development branch.
+- [ ] Inbox notifications, live updates, replies, predictions, reporting and blocking.

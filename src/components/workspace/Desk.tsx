@@ -27,6 +27,14 @@ function GistCard({ gist }: { gist: z.infer<typeof draft> }) {
           Links and sharing ↗
         </a>
       )}
+      {gist.published && (
+        <a
+          className="text-link card-link"
+          href={"/desk/gists/" + gist.id + "/responses"}
+        >
+          What the girls said
+        </a>
+      )}
       <details>
         <summary>Rename or delete</summary>
         <form action={saveDraft}>

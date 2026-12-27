@@ -5,6 +5,7 @@ import { DocumentBuilder, SwaggerModule } from "@nestjs/swagger";
 import { ReceiptController, ReceiptService } from "./receipts.js";
 import { StoryController, StoryService } from "./stories.js";
 import { GuestController, GuestService } from "./guests.js";
+import { ResponseController, SocialService } from "./social.js";
 import { SharingController, SharingService } from "./sharing.js";
 import { WorkOSGuard } from "./auth.js";
 import {
@@ -27,6 +28,7 @@ class Health {
     StoryController,
     SharingController,
     GuestController,
+    ResponseController,
   ],
   providers: [
     Database,
@@ -36,6 +38,7 @@ class Health {
     StoryService,
     SharingService,
     GuestService,
+    SocialService,
   ],
 })
 class App {}

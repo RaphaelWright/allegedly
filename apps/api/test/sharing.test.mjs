@@ -6,6 +6,7 @@ import { after, before, test } from "node:test";
 import { GuestService } from "../dist/guests.js";
 import { ReceiptService } from "../dist/receipts.js";
 import { SharingService } from "../dist/sharing.js";
+import { SocialService } from "../dist/social.js";
 import { StoryService } from "../dist/stories.js";
 import { Database, WorkspaceService } from "../dist/workspace.js";
 
@@ -20,7 +21,7 @@ receipts.storage = () => ({
     send: async () => ({ Body: Readable.from(["image"]), ContentLength: 5 }),
   },
 });
-const guests = new GuestService(db, receipts);
+const guests = new GuestService(db, receipts, new SocialService(db));
 const owner = "test_" + randomUUID();
 const friend = "test_" + randomUUID();
 let ownerId;
@@ -142,8 +143,8 @@ test("unpublishing stops guests and publishing again restores the link", async (
     status: 404,
   });
   await publish(id);
-  await assert.rejects(guests.story(token, session), { status: 401 });
-  await guests.open(token, { pin: null });
+  // The same browser is still recognised.
+  await guests.story(token, session);
 });
 
 test("turned-off and expired links stop the story and its images", async () => {

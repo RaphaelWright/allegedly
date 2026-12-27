@@ -244,7 +244,18 @@
   overflow-wrap: anywhere;
 }
 .canvas-poll button[aria-pressed="true"] {
-  background: var(--color-acid);
+  background-color: var(--color-acid);
+}
+.canvas-poll button[data-counted] {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 3cqw;
+  background-image: linear-gradient(#ff8dc7aa 0 0);
+  background-repeat: no-repeat;
+}
+.canvas-poll button[data-counted][aria-pressed="true"] {
+  background-image: linear-gradient(#a5d62f 0 0);
 }
 .enter-rise {
   animation: canvas-rise 0.35s ease-out backwards;

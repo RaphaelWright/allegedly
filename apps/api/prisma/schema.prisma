@@ -31,6 +31,9 @@ model Gist {
   publishedId String? @unique @db.Uuid
   published StoryVersion? @relation("published", fields: [publishedId], references: [id], onDelete: SetNull)
   invitations Invitation[]
+  votes PollVote[]
+  reactions Reaction[]
+  comments Comment[]
   updatedAt DateTime @updatedAt
   @@index([ownerId, updatedAt])
   @@schema("allegedly")
@@ -98,7 +101,52 @@ model GuestSession {
   invitationId String @db.Uuid
   invitation Invitation @relation(fields: [invitationId], references: [id], onDelete: Cascade)
   tokenHash String @unique
+  name String?
   expiresAt DateTime
-  @@index([invitationId, expiresAt])
+  createdAt DateTime @default(now())
+  votes PollVote[]
+  reactions Reaction[]
+  comments Comment[]
+  @@index([invitationId, createdAt])
+  @@schema("allegedly")
+}
+
+// Polls and slides live in the story document. Their keys are fingerprints of
+// what they say, so answers survive a republish that leaves them unchanged.
+model PollVote {
+  sessionId String @db.Uuid
+  session GuestSession @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+  gistId String @db.Uuid
+  gist Gist @relation(fields: [gistId], references: [id], onDelete: Cascade)
+  pollKey String
+  optionId String
+  @@id([sessionId, pollKey])
+  @@index([gistId, pollKey])
+  @@schema("allegedly")
+}
+
+model Reaction {
+  sessionId String @db.Uuid
+  session GuestSession @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+  gistId String @db.Uuid
+  gist Gist @relation(fields: [gistId], references: [id], onDelete: Cascade)
+  slideKey String
+  sticker String
+  @@id([sessionId, slideKey, sticker])
+  @@index([gistId, slideKey])
+  @@schema("allegedly")
+}
+
+model Comment {
+  id String @id @default(uuid()) @db.Uuid
+  sessionId String @db.Uuid
+  session GuestSession @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+  gistId String @db.Uuid
+  gist Gist @relation(fields: [gistId], references: [id], onDelete: Cascade)
+  name String
+  text String
+  createdAt DateTime @default(now())
+  @@index([gistId, createdAt])
+  @@index([sessionId])
   @@schema("allegedly")
 }

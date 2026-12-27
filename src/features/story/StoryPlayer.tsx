@@ -1,14 +1,23 @@
 "use client";
 import { useEffect, useState, type ReactNode } from "react";
 import type { StoryDocument } from "@allegedly/contracts";
-import { noAnswers, StoryCanvas, type LoadAsset } from "./StoryCanvas";
+import {
+  noAnswers,
+  StoryCanvas,
+  type LoadAsset,
+  type PollCounts,
+} from "./StoryCanvas";
 
-/** Tap-through playback. Votes and reveals stay in this browser session. */
+/**
+ * Tap-through playback. Reveals stay in this browser session, and so do votes
+ * unless the caller passes polls to save them.
+ */
 export function StoryPlayer({
   story,
   load,
   onSlide,
   ending,
+  polls,
 }: {
   story: StoryDocument;
   load: LoadAsset;
@@ -16,11 +25,23 @@ export function StoryPlayer({
   onSlide?: (index: number) => void;
   /** An extra page after the last slide. */
   ending?: ReactNode;
+  polls?: {
+    votes: Record<string, string>;
+    counts: PollCounts;
+    onVote: (poll: string, option: string) => void;
+  };
 }) {
   const [step, setStep] = useState(0);
   const [answers, setAnswers] = useState(noAnswers);
   const count = story.slides.length;
   const last = ending ? count : count - 1;
+  const shown = polls ? { ...answers, votes: polls.votes } : answers;
+  const change = (next: typeof answers) => {
+    if (polls && next.votes !== shown.votes)
+      for (const [poll, option] of Object.entries(next.votes))
+        if (option !== shown.votes[poll]) polls.onVote(poll, option);
+    setAnswers(next);
+  };
   const go = (change: number) =>
     setStep((s) => Math.min(last, Math.max(0, s + change)));
   const slide = story.slides.at(step);
@@ -54,8 +75,9 @@ export function StoryPlayer({
             template={story.template}
             motion={story.settings.motion}
             load={load}
-            answers={answers}
-            onAnswers={setAnswers}
+            answers={shown}
+            onAnswers={change}
+            counts={polls?.counts}
           />
         ) : (
           <div className="story-ending">{ending}</div>

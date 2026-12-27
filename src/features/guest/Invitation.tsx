@@ -1,10 +1,9 @@
 "use client";
-import { useCallback, useState, useTransition } from "react";
-import type { StoryDocument } from "@allegedly/contracts";
+import { useState, useTransition } from "react";
+import type { Opened } from "@/app/g/[token]/actions";
 import { openInvitation } from "@/app/g/[token]/actions";
 import { Kiss, Spark, Wordmark } from "@/components/Brand";
-import { StoryPlayer } from "../story/StoryPlayer";
-import { guestImages } from "./images";
+import { GuestStory } from "./GuestStory";
 
 const errors = {
   pin: "That’s not the PIN. Check with whoever sent this.",
@@ -13,8 +12,6 @@ const errors = {
   failed: "Couldn’t open it. Check your connection and try again.",
 };
 
-// Move focus from the seal to the story for keyboards and screen readers.
-const focus = (node: HTMLElement | null) => node?.focus();
 const pause = (ms: number) => new Promise((done) => setTimeout(done, ms));
 
 export function Invitation({
@@ -26,18 +23,10 @@ export function Invitation({
   needsPin: boolean;
   spill: string;
 }) {
-  const [story, setStory] = useState<StoryDocument>();
+  const [story, setStory] = useState<Exclude<Opened, { error: string }>>();
   const [opened, setOpened] = useState(false);
   const [error, setError] = useState("");
   const [busy, start] = useTransition();
-  const [load] = useState(() => guestImages(token));
-  const preload = useCallback(
-    (index: number) => {
-      for (const e of story?.slides[index + 1]?.elements ?? [])
-        if (e.type === "image") load(e.assetId).catch(() => {});
-    },
-    [story, load],
-  );
   function open(form: FormData) {
     start(async () => {
       setError("");
@@ -49,35 +38,13 @@ export function Invitation({
         setOpened(true);
         if (!matchMedia("(prefers-reduced-motion: reduce)").matches)
           await pause(600);
-        setStory(result.story);
+        setStory(result);
       } catch {
         setError(errors.failed);
       }
     });
   }
-  if (story)
-    return (
-      <div className="guest-story" ref={focus} tabIndex={-1}>
-        <StoryPlayer
-          story={story}
-          load={load}
-          onSlide={preload}
-          ending={
-            <>
-              <Kiss />
-              <h2>Now it’s your turn.</h2>
-              <p>You know you’ve got one.</p>
-              <a className="button" href={spill}>
-                Spill the tea ↗
-              </a>
-            </>
-          }
-        />
-        <p className="guest-note">
-          Between us, obviously. Votes stay on your screen for now.
-        </p>
-      </div>
-    );
+  if (story) return <GuestStory token={token} spill={spill} {...story} />;
   return (
     <>
       <Wordmark />

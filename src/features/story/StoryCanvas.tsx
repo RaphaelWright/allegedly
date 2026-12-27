@@ -16,6 +16,8 @@ type Answers = {
   votes: Record<string, string>;
   revealed: Record<string, boolean>;
 };
+/** Vote totals by poll, then option. Absent until the viewer may see them. */
+export type PollCounts = Record<string, Record<string, number>>;
 export const noAnswers: Answers = { votes: {}, revealed: {} };
 
 // Canvas units become container units, so one document scales to any width.
@@ -82,8 +84,10 @@ function Element({
   load,
   answers,
   onAnswers,
+  counts,
 }: {
   element: StoryElement;
+  counts?: PollCounts;
   load: LoadAsset;
   answers: Answers;
   onAnswers: (next: Answers) => void;
@@ -136,13 +140,22 @@ function Element({
         </>
       );
     }
-    case "poll":
+    case "poll": {
+      const votes = counts?.[e.id];
+      const total = Object.values(votes ?? {}).reduce((a, b) => a + b, 0);
       return e.options.map((option) => {
         const chosen = answers.votes[e.id] === option.id;
+        const share = votes?.[option.id] ?? 0;
         return (
           <button
             key={option.id}
             aria-pressed={chosen}
+            data-counted={votes ? "" : undefined}
+            style={
+              votes && {
+                backgroundSize: (total ? (share / total) * 100 : 0) + "% 100%",
+              }
+            }
             onClick={() =>
               onAnswers({
                 ...answers,
@@ -150,11 +163,22 @@ function Element({
               })
             }
           >
-            {option.label}
-            {chosen && " ✓"}
+            <span>
+              {option.label}
+              {chosen && " ✓"}
+            </span>
+            {votes && (
+              <b>
+                {share}
+                <span className="sr-only">
+                  {share === 1 ? " vote" : " votes"}
+                </span>
+              </b>
+            )}
           </button>
         );
       });
+    }
   }
 }
 
@@ -166,8 +190,10 @@ export function StoryCanvas({
   load,
   answers,
   onAnswers,
+  counts,
 }: {
   slide: StorySlide;
+  counts?: PollCounts;
   template: StoryDocument["template"];
   motion: StoryDocument["settings"]["motion"];
   load: LoadAsset;
@@ -216,6 +242,7 @@ export function StoryCanvas({
                 load={load}
                 answers={answers}
                 onAnswers={onAnswers}
+                counts={counts}
               />
             </div>
           </div>
