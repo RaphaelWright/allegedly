@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { z } from "zod";
 import { openInvitation } from "@/app/g/[token]/actions";
@@ -25,9 +26,9 @@ export default async function Page({
     throw new Error("Shared story unavailable");
   return (
     <main className={"guest" + ("error" in result ? " guest-gone" : "")}>
-      <a href="/desk?folder=shared#file" aria-label="Back to my Desk">
+      <Link href="/desk/shared" aria-label="Back to my Desk">
         <Wordmark />
-      </a>
+      </Link>
       {"error" in result ? (
         <>
           <h1>This one’s been taken back.</h1>
@@ -35,12 +36,12 @@ export default async function Page({
             The link has expired or been turned off, or you’re no longer on its
             list.
           </p>
-          <a className="button" href="/desk?folder=shared#file">
+          <Link className="button" href="/desk/shared">
             Back to my Desk
-          </a>
+          </Link>
         </>
       ) : (
-        <GuestStory token={id} spill="/desk?folder=spill#file" {...result} />
+        <GuestStory token={id} spill="/desk/spill" {...result} />
       )}
     </main>
   );

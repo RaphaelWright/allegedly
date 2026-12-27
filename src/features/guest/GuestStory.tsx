@@ -1,4 +1,5 @@
 "use client";
+import Link from "next/link";
 import { Icon } from "@/components/Icon";
 import { useCallback, useEffect, useRef, useState, useTransition } from "react";
 import {
@@ -155,9 +156,9 @@ export function GuestStory({
               <Icon name="out" />
             </a>
             {desk ? (
-              <a className="text-link" href="/desk?folder=shared#file">
+              <Link className="text-link" href="/desk/shared">
                 It’s on your Desk
-              </a>
+              </Link>
             ) : (
               friend && (
                 <button className="text-link" disabled={busy} onClick={keep}>

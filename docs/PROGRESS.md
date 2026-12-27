@@ -108,3 +108,10 @@ Both agents share ownership. The previous design and backend assignments describ
 - [x] Migration 202612270011_replies. Tested on disposable PostgreSQL and applied to Neon development.
 - [ ] Production needs that migration before this code is pushed.
 - [ ] Friends are not told about a reply unless the story is open.
+
+## 2026-12-27 · Tabs open their own screens
+
+- [x] Gists, + Spill, Inbox and Profile are pages of their own, and so are the Drafts, Shared With Me and Receipts folders. The Desk keeps the greeting, folders and three recent drafts.
+- [x] The header and bottom tabs stay in place between them. Old /desk?folder= addresses redirect.
+- [x] Checked in Chrome at 320, 390 and 1280px with made-up data. No migration.
+- [ ] Not yet tried with a signed-in account or on a phone.

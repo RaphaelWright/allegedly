@@ -36,7 +36,7 @@ export default async function Page({
         token={token}
         {...invitation}
         friend={friend}
-        spill={friend ? "/desk?folder=spill#file" : signUp ? "/sign-up" : "/"}
+        spill={friend ? "/desk/spill" : signUp ? "/sign-up" : "/"}
       />
     </main>
   );

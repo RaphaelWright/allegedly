@@ -20,7 +20,7 @@ export async function reserveReceipt(input: z.infer<typeof receiptInput>) {
 }
 export async function finishReceipt(id: string) {
   await workspace("receipts/" + z.uuid().parse(id) + "/finish", "POST");
-  revalidatePath("/desk");
+  revalidatePath("/desk", "layout");
 }
 export async function viewReceipt(id: string) {
   return readTicket.parse(
@@ -41,7 +41,7 @@ export async function editReceipt(
       receiptEdit.parse(edit),
     );
     const result = editedReceipt.parse(await response.json());
-    revalidatePath("/desk");
+    revalidatePath("/desk", "layout");
     return result;
   } catch (error) {
     if (error instanceof WorkspaceError && error.status === 409)
@@ -59,6 +59,6 @@ export async function removeReceipt(id: string) {
       return { inUse: true };
     throw error;
   }
-  revalidatePath("/desk");
+  revalidatePath("/desk", "layout");
   return { inUse: false };
 }

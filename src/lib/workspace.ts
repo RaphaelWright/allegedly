@@ -1,4 +1,5 @@
 import "server-only";
+import { cache } from "react";
 import { withAuth } from "@workos-inc/authkit-nextjs";
 import { notFound, redirect } from "next/navigation";
 import {
@@ -6,6 +7,7 @@ import {
   draftDetail,
   inbox,
   profile,
+  receipt,
   responses,
   sharedGist,
   sharing,
@@ -53,11 +55,15 @@ export async function getDraft(id: string) {
 export async function getSharing(id: string) {
   return sharing.parse(await owned(id, "/sharing"));
 }
-export async function getProfile() {
-  return profile.parse(await (await workspace("me")).json());
-}
+/** Cached for one request, because the Desk layout and its pages both ask. */
+export const getProfile = cache(async () =>
+  profile.parse(await (await workspace("me")).json()),
+);
 export async function getDrafts() {
   return z.array(draft).parse(await (await workspace("drafts")).json());
+}
+export async function getReceipts() {
+  return z.array(receipt).parse(await (await workspace("receipts")).json());
 }
 /** Null when it cannot load, so the rest of the Desk still opens. */
 async function optional<T>(path: string, schema: z.ZodType<T>) {
@@ -68,7 +74,7 @@ async function optional<T>(path: string, schema: z.ZodType<T>) {
     throw error;
   }
 }
-export const getInbox = () => optional("inbox", inbox);
+export const getInbox = cache(() => optional("inbox", inbox));
 export const getShared = () => optional("shared", z.array(sharedGist));
 export async function getResponses(id: string) {
   return responses.parse(await owned(id, "/responses"));

@@ -4,6 +4,7 @@
 
 ## Where things are
 
+- Desk, tabs and folders: one page each in src/app/desk/(tabs), sharing layout.tsx and src/components/workspace/StationNav.tsx.
 - Story schema, generator and version upgrades: packages/contracts/story.ts and spill.ts.
 - Draft answers and slide generation: apps/api/src/stories.ts. Titles and the draft list stay in workspace.ts.
 - Publishing and links: apps/api/src/sharing.ts. Guest access: guests.ts. Token and PIN hashing: secrets.ts. Web: Share.tsx, share-actions.ts, src/app/g and src/features/guest.

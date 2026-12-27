@@ -35,14 +35,14 @@ export async function saveDraft(form: FormData) {
     id ? "PATCH" : "POST",
     data,
   );
-  revalidatePath("/desk");
+  revalidatePath("/desk", "layout");
   const saved = draft.parse(await response.json());
-  if (id) redirect("/desk?folder=" + (saved.published ? "gists" : "drafts"));
+  if (id) redirect("/desk/" + (saved.published ? "gists" : "drafts"));
   redirect("/desk/gists/" + saved.id + "/spill");
 }
 export async function deleteDraft(form: FormData) {
   await workspace("drafts/" + z.uuid().parse(form.get("id")), "DELETE");
-  revalidatePath("/desk");
+  revalidatePath("/desk", "layout");
 }
 export async function logout() {
   // End the session here so nobody is sent through a WorkOS page.
