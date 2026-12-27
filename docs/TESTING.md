@@ -84,3 +84,7 @@ Headless Chrome passed 25 guest-control checks against a production build with r
 ### Inbox
 
 All 60 API tests passed on disposable PostgreSQL with nine migrations. The five new ones cover counting and reading, changed votes, old pages, deleted answers, removed and waiting guests, and one creator reaching another's inbox. Headless Chrome passed seven inbox checks at 320, 390 and 1280px, axe included, and all eleven earlier browser suites.
+
+### Shared With Me and saved place
+
+All 66 API tests passed on disposable PostgreSQL with ten migrations. The six new ones cover resuming, stale pages, other accounts, closed links, removal, duplicate links and deleted accounts. Headless Chrome passed 16 new checks and all twelve earlier suites. Some suites change the same test gists, so inbox and mark needed fresh data.

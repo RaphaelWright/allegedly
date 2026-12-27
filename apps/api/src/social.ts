@@ -18,6 +18,7 @@ import { ApiBearerAuth } from "@nestjs/swagger";
 import type { GuestSession, Prisma } from "@prisma/client";
 import {
   commentInput,
+  progressInput,
   reactionInput,
   readStory,
   stickers,
@@ -90,6 +91,10 @@ function keys(story: StoryDocument) {
     ),
   };
 }
+
+/** Where a saved place is now, counted from 1. Null if that slide is gone. */
+export const stepOf = (story: StoryDocument, slideKey: string | null) =>
+  keys(story).slides.findIndex(({ key }) => key === slideKey) + 1 || null;
 
 @Injectable()
 export class SocialService {
@@ -194,6 +199,23 @@ export class SocialService {
   private current(visit: Visit, version: number) {
     if (visit.version !== version)
       throw new ConflictException("This story was updated.");
+  }
+
+  /** Remember where a guest is, so they can carry on later. */
+  async progress(visit: Visit, body: unknown) {
+    const parsed = progressInput.safeParse(body);
+    if (!parsed.success) throw new BadRequestException("Pick a slide.");
+    const { version, slide } = parsed.data;
+    this.current(visit, version);
+    const found = keys(visit.story).slides.find((s) => s.slide.id === slide);
+    if (slide !== null && !found)
+      throw new BadRequestException("Pick a slide.");
+    await this.db.guestSession.updateMany({
+      where: { id: visit.guest.id },
+      data: found
+        ? { slideKey: found.key }
+        : { slideKey: null, finished: true },
+    });
   }
 
   async vote(visit: Visit, body: unknown) {

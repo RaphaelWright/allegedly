@@ -7,7 +7,10 @@ import {
 } from "@nestjs/common";
 import { createRemoteJWKSet, jwtVerify } from "jose";
 
-type AuthRequest = { headers: { authorization?: string }; subject?: string };
+export type AuthRequest = {
+  headers: { authorization?: string };
+  subject?: string;
+};
 export const Subject = createParamDecorator(
   (_data: unknown, ctx: ExecutionContext) =>
     ctx.switchToHttp().getRequest<AuthRequest>().subject,

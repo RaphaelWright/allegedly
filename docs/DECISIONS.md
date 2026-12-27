@@ -97,3 +97,11 @@ Reporting and blocking are left out until someone is named to read reports and t
 What is new is counted from the answers themselves, compared with Gist.seenAt. Deleted comments and removed guests drop out by themselves, and a busy gist is one entry instead of hundreds. PollVote and Reaction gained createdAt for this. Add the planned Notification table when something needs to notify a person about more than their own gists.
 
 Pages send back the moment they were loaded when marking as read, so answers that arrive while the creator is reading stay unread. Votes and stickers stay anonymous in the Inbox.
+
+## 2026-12-27 · Keeping a shared story
+
+Keeping is a button, never automatic, because it ties an account to an anonymous guest. Creators are told neither who kept a story nor how far anyone read.
+
+Link tokens are stored only as hashes, so the Desk cannot rebuild a link. A kept story opens with its guest session ID and the account that kept it. The session stays the same guest, so removal, approval and link rules apply unchanged.
+
+The saved place is the slide's content fingerprint, like votes. If a republish drops that slide, the story starts from the beginning.

@@ -5,9 +5,10 @@ import type { NestExpressApplication } from "@nestjs/platform-express";
 import { DocumentBuilder, SwaggerModule } from "@nestjs/swagger";
 import { ReceiptController, ReceiptService } from "./receipts.js";
 import { StoryController, StoryService } from "./stories.js";
-import { GuestController, GuestService } from "./guests.js";
+import { GuestController, GuestGuard, GuestService } from "./guests.js";
 import { ResponseController, SocialService } from "./social.js";
 import { InboxController, InboxService } from "./inbox.js";
+import { SharedController, SharedService } from "./shared.js";
 import { SharingController, SharingService } from "./sharing.js";
 import { WorkOSGuard } from "./auth.js";
 import {
@@ -32,6 +33,7 @@ class Health {
     GuestController,
     ResponseController,
     InboxController,
+    SharedController,
   ],
   providers: [
     Database,
@@ -43,6 +45,8 @@ class Health {
     GuestService,
     SocialService,
     InboxService,
+    SharedService,
+    GuestGuard,
   ],
 })
 class App {}

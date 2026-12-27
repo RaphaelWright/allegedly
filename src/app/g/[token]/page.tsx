@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { guestInvitation } from "@allegedly/contracts";
 import { Invitation } from "@/features/guest/Invitation";
-import { guestApi } from "@/lib/guest";
+import { friendToken, guestApi } from "@/lib/guest";
 import "../guest.css";
 
 // The same words for every link. Nothing here may describe the story.
@@ -28,13 +28,15 @@ export default async function Page({
   if (response.status === 404) notFound();
   if (!response.ok) throw new Error("Invitation service unavailable");
   const invitation = guestInvitation.parse(await response.json());
+  const friend = Boolean(await friendToken());
   const signUp = process.env.NEXT_PUBLIC_WORKSPACE_ENABLED === "true";
   return (
     <main className="guest">
       <Invitation
         token={token}
         {...invitation}
-        spill={signUp ? "/sign-up" : "/"}
+        friend={friend}
+        spill={friend ? "/desk?folder=spill#file" : signUp ? "/sign-up" : "/"}
       />
     </main>
   );

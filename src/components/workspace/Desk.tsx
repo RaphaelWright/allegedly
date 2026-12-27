@@ -5,10 +5,12 @@ import type {
   Inbox as Contents,
   profile,
   receipt,
+  SharedGist,
 } from "@allegedly/contracts";
 import { deleteDraft, logout, saveDraft } from "@/app/desk/actions";
 import { Inbox } from "./Inbox";
 import { Receipts } from "./Receipts";
+import { Shared } from "./Shared";
 import { StationIcon } from "./StationIcon";
 import { Wordmark, Kiss, Arrow } from "../Brand";
 
@@ -85,12 +87,14 @@ export function Desk({
   folder,
   receipts,
   inbox,
+  shared,
 }: {
   user: z.infer<typeof profile>;
   drafts: z.infer<typeof draft>[];
   folder: string;
   receipts: z.infer<typeof receipt>[];
   inbox: Contents | null;
+  shared: SharedGist[] | null;
 }) {
   const news = (inbox?.items ?? []).reduce(
     (sum, item) =>
@@ -146,6 +150,9 @@ export function Desk({
             <span className="fastener" aria-hidden="true" />
             <strong>{label}</strong>
             {key === "receipts" && <small>{receipts.length}</small>}
+            {key === "shared" && Boolean(shared?.length) && (
+              <small>{shared?.length}</small>
+            )}
             {key === "gists" && <small>{published.length}</small>}
             {key === "drafts" && <small>{drafts.length}</small>}
           </a>
@@ -203,10 +210,7 @@ export function Desk({
         ) : folder === "inbox" ? (
           <Inbox inbox={inbox} />
         ) : folder === "shared" ? (
-          <p>
-            Gists your friends send you open from their link. Keeping them here
-            comes later.
-          </p>
+          <Shared items={shared} />
         ) : (
           <>
             {(folder === "drafts" ? drafts : drafts.slice(0, 3)).map((d) => (

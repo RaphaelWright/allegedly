@@ -6,8 +6,14 @@ import {
 } from "next/server";
 import { authConfigured } from "./lib/auth-config";
 
+/** Guests open links without an account, so sign-in must never stand in the way. */
+const guestOnly = (req: NextRequest) =>
+  req.nextUrl.pathname.startsWith("/g/") &&
+  (!authConfigured() || !req.cookies.has("wos-session"));
+
 const authenticate = authkitProxy();
 export default function proxy(req: NextRequest, event: NextFetchEvent) {
+  if (guestOnly(req)) return NextResponse.next();
   if (!authConfigured())
     return new NextResponse(
       "The private workspace is awaiting configuration.",
@@ -21,6 +27,7 @@ export default function proxy(req: NextRequest, event: NextFetchEvent) {
 export const config = {
   matcher: [
     "/desk/:path*",
+    "/g/:token",
     "/onboarding",
     "/auth/:path*",
     "/callback",

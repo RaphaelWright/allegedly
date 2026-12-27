@@ -73,9 +73,12 @@ export function Invitation({
   needsName,
   state: arrived,
   spill,
+  friend,
 }: z.infer<typeof guestInvitation> & {
   token: string;
   spill: string;
+  /** Signed in, so the story can go on their Desk. */
+  friend: boolean;
 }) {
   const [state, setState] = useState<typeof arrived | "gone">(arrived);
   const [story, setStory] = useState<Exclude<Opened, { error: string }>>();
@@ -109,7 +112,10 @@ export function Invitation({
       }
     });
   }
-  if (story) return <GuestStory token={token} spill={spill} {...story} />;
+  if (story)
+    return (
+      <GuestStory token={token} spill={spill} friend={friend} {...story} />
+    );
   if (state === "waiting" || state === "removed" || state === "gone")
     return (
       <>

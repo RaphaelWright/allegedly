@@ -8,7 +8,8 @@
   align-content: start;
   background: url(/assets/textures/grain.png) var(--color-lilac);
 }
-.guest > .wordmark {
+.guest > .wordmark,
+.guest > a > .wordmark {
   width: 170px;
   height: auto;
 }

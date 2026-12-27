@@ -30,7 +30,7 @@ Both agents share ownership. The previous design and backend assignments describ
 - [x] My Gists lists published stories with sharing controls. Drafts lists the rest.
 - [x] Generic link previews and no indexing.
 - [x] Migration 202612270004_private_sharing. Tested on disposable PostgreSQL and applied to the Neon development branch.
-- [ ] Saved viewing progress and Shared With Me.
+- [x] Saved viewing progress and Shared With Me. See the last section.
 
 ## 2026-12-27 · Phase 09, first part
 
@@ -75,12 +75,20 @@ Both agents share ownership. The previous design and backend assignments describ
 - [x] Remove one guest with everything they left, and let them back in.
 - [x] Approval per link: new guests give a name and wait. The Desk shows how many are waiting.
 - [x] Reactions and comments can be switched off per link, before or after sending it.
-- [x] Migration 202612270008_guest_controls. Tested on disposable PostgreSQL and applied to the Neon development branch. Production still needs it.
+- [x] Migration 202612270008_guest_controls. Tested on disposable PostgreSQL and applied to Neon development and production.
 - [ ] Reporting a story and blocking someone. Both need a person who reads reports.
 
 ## 2026-12-27 · Inbox
 
 - [x] The Inbox lists new comments, votes, stickers and waiting guests by gist, with the latest comment.
 - [x] Count on the bell and the Inbox tab. Opening a gist's results, or Mark all as read, clears it. Waiting guests stay until answered.
-- [x] Migration 202612270009_inbox. Tested on disposable PostgreSQL and applied to the Neon development branch. Production still needs it.
+- [x] Migration 202612270009_inbox. Tested on disposable PostgreSQL and applied to Neon development and production.
 - [ ] Counts update when a page loads, not live. No email or push notifications.
+
+## 2026-12-27 · Shared With Me and saved place
+
+- [x] A story reopens on the slide where the guest stopped, with Start over. No account needed.
+- [x] Signed-in friends can keep a story from its last page. It opens from the Desk on any device, with stickers, votes and comments.
+- [x] Stories leave the folder when their link closes or the guest is removed.
+- [x] Migration 202612270010_shared. Tested on disposable PostgreSQL and applied to Neon development and production.
+- [ ] Signing in from a friend's link does not lead back to the story yet.

@@ -20,6 +20,8 @@ The Nest API uses /v1. The web server forwards a verified session access token a
 | DELETE /v1/drafts/:id/publish | Unpublish and end guest sessions |
 | POST /v1/drafts/:id/links | Create a link. The only response with its token |
 | PATCH /v1/drafts/:id/links/:linkId | Change approval, reactions or comments on a link |
+| GET /v1/shared | Kept stories that still open, with the saved place |
+| DELETE /v1/shared/:id | Take a story off the Desk |
 | GET /v1/inbox | New comments, votes, stickers and waiting guests, one entry per gist |
 | PUT /v1/inbox/seen | Mark one gist, or all, as read up to a moment |
 | PUT /v1/drafts/:id/guests/:guestId | Let a guest in, or remove them and their answers |
@@ -27,7 +29,7 @@ The Nest API uses /v1. The web server forwards a verified session access token a
 | GET /v1/drafts/:id/responses | Vote totals, reactions and comments |
 | DELETE /v1/drafts/:id/comments/:commentId | Delete any comment on an owned gist |
 
-Guest routes need no account. The link token goes in X-Invitation and the guest session in X-Guest-Session, never in the path. A known guest who is refused gets 403 with a reason: waiting, removed or closed.
+Guest routes need no account. The link token goes in X-Invitation and the guest session in X-Guest-Session, never in the path. A known guest who is refused gets 403 with a reason: waiting, removed or closed. For a kept story, X-Invitation holds its ID and a bearer token replaces the guest session.
 
 | Method and path | Result |
 | --- | --- |
@@ -35,6 +37,8 @@ Guest routes need no account. The link token goes in X-Invitation and the guest 
 | POST /v1/guest/session | Check the PIN and start a session. On an approval link the guest gives a name and waits |
 | GET /v1/guest/story | The published document, its version and the social state |
 | GET /v1/guest/media/:id | Stream an image or voice note from the published document |
+| PUT /v1/guest/progress | Save the slide on screen, or the end |
+| POST /v1/guest/keep | Put the story on the signed-in friend's Desk. Needs a bearer token too |
 | PUT /v1/guest/vote | Save or change a vote |
 | PUT /v1/guest/reaction | Add or remove a sticker on a slide |
 | POST /v1/guest/comments | Post a comment |

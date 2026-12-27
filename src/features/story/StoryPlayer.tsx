@@ -19,6 +19,7 @@ export function StoryPlayer({
   onSlide,
   ending,
   polls,
+  start = 0,
 }: {
   story: StoryDocument;
   load: LoadAsset;
@@ -26,13 +27,15 @@ export function StoryPlayer({
   onSlide?: (index: number) => void;
   /** An extra page after the last slide. */
   ending?: ReactNode;
+  /** The slide to open on. */
+  start?: number;
   polls?: {
     votes: Record<string, string>;
     counts: PollCounts;
     onVote: (poll: string, option: string) => void;
   };
 }) {
-  const [step, setStep] = useState(0);
+  const [step, setStep] = useState(start);
   const [answers, setAnswers] = useState(noAnswers);
   const count = story.slides.length;
   const last = ending ? count : count - 1;

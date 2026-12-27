@@ -10,6 +10,7 @@
 - Guest approval, removal and per-link rules: changeLink and changeGuest in sharing.ts, refusals in guests.ts, src/components/workspace/Guests.tsx and Invitation.tsx.
 - Votes, reactions and comments: apps/api/src/social.ts. Web: GuestStory.tsx, Stickers.tsx, Comments.tsx and /desk/gists/:id/responses.
 - Inbox: apps/api/src/inbox.ts and src/components/workspace/Inbox.tsx.
+- Saved place and Shared With Me: progress in social.ts, keep and Kept in guests.ts, apps/api/src/shared.ts, src/components/workspace/Shared.tsx and src/app/desk/shared.
 - Slide editor: src/features/editor at /desk/gists/:id/edit. Pure edit functions: packages/contracts/edit.ts. Saving: saver.ts, with unsaved edits kept in IndexedDB by recovery.ts.
 - Permanent crop and cover: edit() in apps/api/src/receipts.ts and src/components/workspace/MarkReceipt.tsx, opened from the editor, Receipts and the gistboard.
 - Voice notes: recording and conversion in src/components/workspace/VoiceRecorder.tsx and voice.ts, encoding in apps/api/src/voice.ts, playback in src/features/story/VoiceNote.tsx.
@@ -21,7 +22,7 @@ Run `npm run build -w @allegedly/contracts`, `npm run generate -w @allegedly/api
 
 ## Blocked on the owner
 
-Neon project lucky-smoke-97599233 is linked and both connections were checked from this machine. Local work uses the non-expiring development branch, which has all nine migrations. Production has the first seven and holds real accounts. Apply 202612270008_guest_controls and 202612270009_inbox there before pushing the commits that need them, and never migrate it without the owner’s approval.
+Neon project lucky-smoke-97599233 is linked and both connections were checked from this machine. Local work uses the non-expiring development branch, which has all ten migrations. Production has the same ten and holds real accounts. Apply new migrations there before pushing code that needs them, and never migrate it without the owner’s approval.
 
 WorkOS is configured and the custom account pages in src/app/(auth) work against staging. Account emails go through Resend. The owner still needs to set RESEND_API_KEY, turn off the default WorkOS emails and verify a sending domain. See AUTHENTICATION.md. R2 is configured and upload, processing, signed reads and deletion were checked against the real bucket. Its CORS rule allows uploads from http://localhost:3000, and browser uploads were checked. Add the production origin before launch. See ENVIRONMENT.md.
 
@@ -33,4 +34,3 @@ The API is live on Railway and the web app on Cloudflare. Production has its own
 
 1. Rest of the Phase 07 editor: drawing and image annotation. Gestures and microphone recording still need physical phones, iPhones above all.
 2. Rest of the social phase: live updates, replies, predictions, reporting and blocking. New answers appear when a guest reloads or answers something.
-3. Phase 08 leftovers: saved viewing progress and Shared With Me.

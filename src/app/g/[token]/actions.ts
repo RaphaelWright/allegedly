@@ -5,6 +5,7 @@ import {
   guestRefusal,
   guestStory,
   guestTicket,
+  progressInput,
   reactionInput,
   readStory,
   social,
@@ -24,7 +25,7 @@ async function refusal(response: Response): Promise<Refusal | undefined> {
 }
 
 export type Opened =
-  | { story: StoryDocument; version: number; social: Social }
+  | ({ story: StoryDocument } & Omit<z.infer<typeof guestStory>, "document">)
   | { error: "pin" | "name" | "locked" | "gone" | "failed" | Refusal };
 
 const errors: Record<number, "pin" | "name" | "locked" | "gone"> = {
@@ -66,10 +67,8 @@ export async function openInvitation(
       return {
         error: (await refusal(response)) ?? errors[response.status] ?? "failed",
       };
-    const { version, document, social } = guestStory.parse(
-      await response.json(),
-    );
-    return { story: readStory(document), version, social };
+    const { document, ...rest } = guestStory.parse(await response.json());
+    return { story: readStory(document), ...rest };
   } catch (error) {
     // Names only. Messages could quote the story or the link.
     console.error("Invitation could not be opened", {
@@ -149,4 +148,20 @@ export async function removeComment(
 ): Promise<Answered> {
   if (!z.uuid().safeParse(id).success) return { error: "failed" };
   return answer(token, "DELETE", "comments/" + id);
+}
+/** Save the guest's place. Losing one is not worth an error message. */
+export async function saveProgress(
+  token: string,
+  input: z.infer<typeof progressInput>,
+) {
+  const parsed = progressInput.safeParse(input);
+  if (parsed.success)
+    await guestApi(token, "progress", parsed.data, "PUT").catch(() => {});
+}
+export async function keepStory(token: string): Promise<boolean> {
+  try {
+    return (await guestApi(token, "keep", {})).ok;
+  } catch {
+    return false;
+  }
 }

@@ -15,6 +15,7 @@ model User {
   aesthetic String?
   drafts Gist[]
   assets Asset[]
+  kept GuestSession[]
   @@schema("allegedly")
 }
 model Gist {
@@ -114,12 +115,20 @@ model GuestSession {
   waiting Boolean @default(false)
   // Kept after removal, so the same browser cannot simply come back.
   removedAt DateTime?
+  // Set when a signed-in friend keeps the story on their Desk.
+  userId String? @db.Uuid
+  user User? @relation(fields: [userId], references: [id], onDelete: SetNull)
+  keptAt DateTime?
+  // The last slide seen, by what it says. Creators are not shown this.
+  slideKey String?
+  finished Boolean @default(false)
   expiresAt DateTime
   createdAt DateTime @default(now())
   votes PollVote[]
   reactions Reaction[]
   comments Comment[]
   @@index([invitationId, createdAt])
+  @@index([userId, keptAt])
   @@schema("allegedly")
 }
 

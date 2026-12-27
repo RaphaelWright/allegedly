@@ -7,6 +7,7 @@ import {
   inbox,
   profile,
   responses,
+  sharedGist,
   sharing,
 } from "@allegedly/contracts";
 import { z } from "zod";
@@ -59,14 +60,16 @@ export async function getDrafts() {
   return z.array(draft).parse(await (await workspace("drafts")).json());
 }
 /** Null when it cannot load, so the rest of the Desk still opens. */
-export async function getInbox() {
+async function optional<T>(path: string, schema: z.ZodType<T>) {
   try {
-    return inbox.parse(await (await workspace("inbox")).json());
+    return schema.parse(await (await workspace(path)).json());
   } catch (error) {
     if (error instanceof WorkspaceError) return null;
     throw error;
   }
 }
+export const getInbox = () => optional("inbox", inbox);
+export const getShared = () => optional("shared", z.array(sharedGist));
 export async function getResponses(id: string) {
   return responses.parse(await owned(id, "/responses"));
 }

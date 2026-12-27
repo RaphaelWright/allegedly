@@ -1,8 +1,14 @@
 "use client";
 import { Icon } from "@/components/Icon";
-import { useCallback, useState, useTransition } from "react";
+import { useCallback, useEffect, useState, useTransition } from "react";
 import { type Social, type StoryDocument } from "@allegedly/contracts";
-import { react, vote, type Answered } from "@/app/g/[token]/actions";
+import {
+  keepStory,
+  react,
+  saveProgress,
+  vote,
+  type Answered,
+} from "@/app/g/[token]/actions";
 import { Kiss } from "@/components/Brand";
 import { StoryPlayer } from "../story/StoryPlayer";
 import { Comments } from "./Comments";
@@ -27,18 +33,30 @@ export function GuestStory({
   story,
   version,
   social: initial,
+  resume,
+  kept,
+  friend = false,
 }: {
   token: string;
   spill: string;
   story: StoryDocument;
   version: number;
   social: Social;
+  resume: string | null;
+  kept: boolean;
+  friend?: boolean;
 }) {
+  const saved = story.slides.findIndex((slide) => slide.id === resume);
+  // Remounting the player with a new key starts it over.
+  const [start, setStart] = useState(Math.max(0, saved));
+  const [desk, setDesk] = useState(kept);
   const [social, setSocial] = useState(initial);
-  const [index, setIndex] = useState(0);
+  const [index, setIndex] = useState(start);
   const [error, setError] = useState("");
-  const [busy, start] = useTransition();
-  const [load] = useState(() => guestMedia(token));
+  const [busy, run] = useTransition();
+  const [load] = useState(() =>
+    guestMedia((kept ? "/desk/shared/" : "/g/") + token),
+  );
   const show = useCallback(
     (next: number) => {
       setIndex(next);
@@ -48,7 +66,7 @@ export function GuestStory({
     [story, load],
   );
   const save = (work: () => Promise<Answered>, done?: () => void) =>
-    start(async () => {
+    run(async () => {
       setError("");
       try {
         const result = await work();
@@ -60,10 +78,27 @@ export function GuestStory({
       }
     });
   const slide = story.slides.at(index);
+  const place = slide?.id ?? null;
+  useEffect(() => {
+    // Wait for them to settle, so skipping through sends one request.
+    const timer = setTimeout(
+      () => void saveProgress(token, { version, slide: place }).catch(() => {}),
+      800,
+    );
+    return () => clearTimeout(timer);
+  }, [token, version, place]);
+  const keep = () =>
+    run(async () => {
+      setError("");
+      if (await keepStory(token).catch(() => false)) setDesk(true);
+      else setError(errors.failed);
+    });
   const polls = Object.entries(social.polls);
   return (
     <div className="guest-story" ref={focus} tabIndex={-1}>
       <StoryPlayer
+        key={start}
+        start={start}
         story={story}
         load={load}
         onSlide={show}
@@ -81,6 +116,17 @@ export function GuestStory({
               Spill the tea
               <Icon name="out" />
             </a>
+            {desk ? (
+              <a className="text-link" href="/desk?folder=shared#file">
+                It’s on your Desk
+              </a>
+            ) : (
+              friend && (
+                <button className="text-link" disabled={busy} onClick={keep}>
+                  Keep it on my Desk
+                </button>
+              )
+            )}
             {social.can.comment && (
               <a className="text-link" href="#comments">
                 Or tell the girls what you think
@@ -105,6 +151,15 @@ export function GuestStory({
       </p>
       {slide ? (
         <p className="guest-note">
+          {start > 0 && index === start && (
+            <>
+              Picked up where you left off.{" "}
+              <button className="text-link" onClick={() => setStart(0)}>
+                Start over
+              </button>
+              <br />
+            </>
+          )}
           {social.can.react
             ? "Votes and stickers are counted without your name."
             : "Votes are counted without your name."}

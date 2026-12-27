@@ -3,12 +3,12 @@
  * Every fetch is authorised, so a link that is turned off stops loading
  * straight away.
  */
-export function guestMedia(token: string) {
+export function guestMedia(base: string) {
   const loaded = new Map<string, Promise<{ url: string }>>();
   return (id: string) => {
     let file = loaded.get(id);
     if (!file) {
-      file = fetch("/g/" + token + "/media/" + id).then(async (response) => {
+      file = fetch(base + "/media/" + id).then(async (response) => {
         if (!response.ok) throw new Error("Media unavailable");
         return { url: URL.createObjectURL(await response.blob()) };
       });

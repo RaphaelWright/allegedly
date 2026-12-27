@@ -1,8 +1,11 @@
 import {
   BadRequestException,
   Body,
+  CanActivate,
   Controller,
+  createParamDecorator,
   Delete,
+  ExecutionContext,
   ForbiddenException,
   Get,
   Header,
@@ -17,6 +20,7 @@ import {
   Put,
   StreamableFile,
   UnauthorizedException,
+  UseGuards,
 } from "@nestjs/common";
 import {
   guestEntry,
@@ -25,10 +29,11 @@ import {
   secretToken,
   storyAssets,
 } from "@allegedly/contracts";
-import type { z } from "zod";
+import { z } from "zod";
 import { ReceiptService } from "./receipts.js";
 import { checkPin, hashToken, newToken } from "./secrets.js";
-import { SocialService, type Visit } from "./social.js";
+import { type AuthRequest, Subject, WorkOSGuard } from "./auth.js";
+import { SocialService, stepOf, type Visit } from "./social.js";
 import { Database } from "./workspace.js";
 
 // Links without an expiry remember a browser for 400 days, the longest a
@@ -38,6 +43,19 @@ const maxSessions = 500;
 /** Tells a known guest why they are kept out. */
 const refuse = (reason: z.infer<typeof guestRefusal>["reason"]) =>
   new ForbiddenException({ statusCode: HttpStatus.FORBIDDEN, reason });
+/** Links that open right now: on, unexpired and leading to a story. */
+export const openLink = () => ({
+  revokedAt: null,
+  OR: [{ expiresAt: null }, { expiresAt: { gt: new Date() } }],
+  gist: { publishedId: { not: null } },
+});
+/** A story on someone's Desk, named by its session and their account. */
+export class Kept {
+  constructor(
+    readonly id: string,
+    readonly subject: string,
+  ) {}
+}
 const busy = () =>
   new HttpException("Too many attempts.", HttpStatus.TOO_MANY_REQUESTS);
 
@@ -54,6 +72,22 @@ export class GuestService {
     private readonly social: SocialService,
   ) {}
 
+  /** A kept story opens with the account that kept it, not the link. */
+  private async keptBy({ id, subject }: Kept) {
+    const found = await this.db.guestSession.findFirst({
+      where: {
+        id,
+        user: { subject },
+        expiresAt: { gt: new Date() },
+        invitation: openLink(),
+      },
+      include: { invitation: true },
+    });
+    if (!found) throw new NotFoundException();
+    const { invitation, ...guest } = found;
+    return { invitation, guest };
+  }
+
   /** The same answer for unknown, expired, turned-off and unpublished links. */
   private async invitation(token: unknown) {
     const parsed = secretToken.safeParse(token);
@@ -61,9 +95,7 @@ export class GuestService {
     const found = await this.db.invitation.findFirst({
       where: {
         tokenHash: hashToken(parsed.data),
-        revokedAt: null,
-        OR: [{ expiresAt: null }, { expiresAt: { gt: new Date() } }],
-        gist: { publishedId: { not: null } },
+        ...openLink(),
       },
     });
     if (!found) throw new NotFoundException();
@@ -83,11 +115,20 @@ export class GuestService {
     });
   }
 
+  private async byLink(token: unknown, session: unknown) {
+    const invitation = await this.invitation(token);
+    const guest = await this.session(invitation.id, session);
+    if (!guest) throw new UnauthorizedException();
+    return { invitation, guest };
+  }
+
   /** Admit a guest and load the version they are allowed to see. */
   private async enter(token: unknown, session: unknown): Promise<Visit> {
-    const { id, gistId, reactions, comments } = await this.invitation(token);
-    const guest = await this.session(id, session);
-    if (!guest) throw new UnauthorizedException();
+    const { invitation, guest } =
+      token instanceof Kept
+        ? await this.keptBy(token)
+        : await this.byLink(token, session);
+    const { gistId, reactions, comments } = invitation;
     if (guest.removedAt) throw refuse("removed");
     if (guest.waiting) throw refuse("waiting");
     const version = await this.db.storyVersion.findFirst({
@@ -162,6 +203,7 @@ export class GuestService {
         invitationId,
         // Forgetting a removed guest would let them back in.
         removedAt: null,
+        userId: null,
         votes: { none: {} },
         reactions: { none: {} },
         comments: { none: {} },
@@ -202,7 +244,36 @@ export class GuestService {
       version: visit.version,
       document: visit.story,
       social: await this.social.view(visit),
+      resume:
+        visit.story.slides[(stepOf(visit.story, visit.guest.slideKey) ?? 0) - 1]
+          ?.id ?? null,
+      kept: token instanceof Kept,
     };
+  }
+
+  /** Put this story on the Desk of the person signed in. */
+  async keep(token: unknown, session: unknown, subject: string) {
+    const { guest, gistId } = await this.enter(token, session);
+    await this.db.$transaction(async (tx) => {
+      const user = await tx.user.upsert({
+        where: { subject },
+        create: { subject },
+        update: {},
+        select: { id: true },
+      });
+      // One entry per story, even when two links lead to it.
+      await tx.guestSession.updateMany({
+        where: { userId: user.id, invitation: { gistId } },
+        data: { userId: null, keptAt: null },
+      });
+      await tx.guestSession.update({
+        where: { id: guest.id },
+        data: { userId: user.id, keptAt: new Date() },
+      });
+    });
+  }
+  async progress(token: unknown, session: unknown, body: unknown) {
+    return this.social.progress(await this.enter(token, session), body);
   }
 
   async media(token: unknown, session: unknown, assetId: string) {
@@ -229,26 +300,49 @@ export class GuestService {
 const link = "x-invitation";
 const guest = "x-guest-session";
 
+/** A kept story names its ID instead of a link, and needs an account. */
+@Injectable()
+export class GuestGuard implements CanActivate {
+  constructor(private readonly account: WorkOSGuard) {}
+  async canActivate(ctx: ExecutionContext) {
+    const { headers } = ctx.switchToHttp().getRequest<Request>();
+    return uuid.safeParse(headers[link]).success
+      ? this.account.canActivate(ctx)
+      : true;
+  }
+}
+const uuid = z.uuid();
+type Request = AuthRequest & { headers: Record<string, string | undefined> };
+/** The link token, or the kept story the guard has checked the account for. */
+const Link = createParamDecorator((_: unknown, ctx: ExecutionContext) => {
+  const { headers, subject } = ctx.switchToHttp().getRequest<Request>();
+  const named = headers[link];
+  return subject && named && uuid.safeParse(named).success
+    ? new Kept(named, subject)
+    : named;
+});
+
+@UseGuards(GuestGuard)
 @Controller("guest")
 export class GuestController {
   constructor(private readonly guests: GuestService) {}
   @Get("invitation")
   @Header("Cache-Control", "no-store")
-  arrive(@Headers(link) token?: string, @Headers(guest) session?: string) {
+  arrive(@Link() token: unknown, @Headers(guest) session?: string) {
     return this.guests.arrive(token, session);
   }
   @Post("session")
   @Header("Cache-Control", "no-store")
   open(
     @Body() body: unknown,
-    @Headers(link) token?: string,
+    @Link() token: unknown,
     @Headers(guest) session?: string,
   ) {
     return this.guests.open(token, session, body);
   }
   @Get("story")
   @Header("Cache-Control", "no-store")
-  story(@Headers(link) token?: string, @Headers(guest) session?: string) {
+  story(@Link() token: unknown, @Headers(guest) session?: string) {
     return this.guests.story(token, session);
   }
   // A stream, not a signed URL. A signed URL would keep working after the link
@@ -257,16 +351,33 @@ export class GuestController {
   @Header("Cache-Control", "no-store")
   async media(
     @Param("id", ParseUUIDPipe) id: string,
-    @Headers(link) token?: string,
+    @Link() token: unknown,
     @Headers(guest) session?: string,
   ) {
     const { body, bytes, type } = await this.guests.media(token, session, id);
     return new StreamableFile(body, { type, length: bytes });
   }
+  @Put("progress")
+  progress(
+    @Body() body: unknown,
+    @Link() token: unknown,
+    @Headers(guest) session?: string,
+  ) {
+    return this.guests.progress(token, session, body);
+  }
+  @UseGuards(WorkOSGuard)
+  @Post("keep")
+  keep(
+    @Subject() subject: string,
+    @Link() token: unknown,
+    @Headers(guest) session?: string,
+  ) {
+    return this.guests.keep(token, session, subject);
+  }
   @Put("vote")
   vote(
     @Body() body: unknown,
-    @Headers(link) token?: string,
+    @Link() token: unknown,
     @Headers(guest) session?: string,
   ) {
     return this.guests.vote(token, session, body);
@@ -274,7 +385,7 @@ export class GuestController {
   @Put("reaction")
   react(
     @Body() body: unknown,
-    @Headers(link) token?: string,
+    @Link() token: unknown,
     @Headers(guest) session?: string,
   ) {
     return this.guests.react(token, session, body);
@@ -282,7 +393,7 @@ export class GuestController {
   @Post("comments")
   comment(
     @Body() body: unknown,
-    @Headers(link) token?: string,
+    @Link() token: unknown,
     @Headers(guest) session?: string,
   ) {
     return this.guests.comment(token, session, body);
@@ -290,7 +401,7 @@ export class GuestController {
   @Delete("comments/:id")
   removeComment(
     @Param("id", ParseUUIDPipe) id: string,
-    @Headers(link) token?: string,
+    @Link() token: unknown,
     @Headers(guest) session?: string,
   ) {
     return this.guests.removeComment(token, session, id);

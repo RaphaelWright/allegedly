@@ -25,3 +25,9 @@ A creator can make new guests wait for approval, remove one guest, and switch re
 Guests have no accounts, so a guest is a browser. Removing one deletes their votes, stickers and comments and refuses that browser. Someone who still has the link can clear their cookies or use another browser and arrive as a new guest. Approval or turning the link off closes that gap, and the sharing page says so. Names are chosen by guests and never verified.
 
 Answers lock the guest's session row, so nothing can be saved while they are being removed. Removed sessions are never dropped to make room for new guests.
+
+## Kept stories
+
+A kept story's ID is not a secret. The API accepts it only with a valid access token for the account that kept it. Kept stories return 404 once the link is off, expired or unpublished, and the list drops their titles too. Deleting an account clears the tie and leaves the guest's answers.
+
+The sign-in proxy now also runs on /g/:token, but only for visitors who carry a sign-in cookie. Guests without one skip it.

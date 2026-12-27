@@ -240,7 +240,25 @@ export const guestStory = z.object({
   version,
   document: z.unknown(),
   social,
+  /** The slide to pick up from, or null for the beginning. */
+  resume: z.string().nullable().default(null),
+  /** On a signed-in friend's Desk. */
+  kept: z.boolean().default(false),
 });
+/** The slide on screen, or null at the end. */
+export const progressInput = z.strictObject({
+  version,
+  slide: z.string().max(64).nullable(),
+});
+export const sharedGist = z.object({
+  id: z.uuid(),
+  title: z.string(),
+  slides: z.number().int(),
+  /** Where they stopped, counted from 1. */
+  step: z.number().int().nullable(),
+  finished: z.boolean(),
+});
+export type SharedGist = z.infer<typeof sharedGist>;
 /** What is new on a creator's gists, one entry each. */
 export const inbox = z.object({
   /** Sent back when marking as read, so later answers stay unread. */
