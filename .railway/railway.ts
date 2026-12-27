@@ -1,7 +1,9 @@
-import { defineRailway, project, service } from "railway/iac";
+import { defineRailway, github, project, service } from "railway/iac";
 
 export default defineRailway(() => {
   const api = service("api", {
+    // Deploying on push also needs Railway's GitHub access. See docs/DEPLOYMENT.md.
+    source: github("RaphaelWright/allegedly", { branch: "main" }),
     build: { builder: "RAILPACK", buildCommand: "npm run api:build" },
     start: "npm run api:start",
     healthcheck: "/v1/health",
