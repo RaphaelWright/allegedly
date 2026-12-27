@@ -9,7 +9,7 @@ The web app will go to a Vercel preview. Both run in US East beside Neon. vercel
 
 ## Deploying the API
 
-The service builds from main on GitHub. Deploying on each push is not confirmed: on 2026-12-27 Railway had no push trigger, probably because the owner's GitHub account is not linked to Railway. Apply migrations before pushing code that needs them.
+The service builds from main on GitHub, and Railway is set to deploy each push. That was turned on 2026-12-27 and has not yet been seen working. Apply migrations before pushing code that needs them.
 
 To deploy by hand, link the Railway CLI to the development environment and run from the repository root:
 
