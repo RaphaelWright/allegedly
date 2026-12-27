@@ -29,6 +29,7 @@ It uses the Neon development branch, WorkOS staging and the development R2 bucke
 
 ## Before inviting anyone
 
+- The owner also connected the web app to Cloudflare Workers Builds, from main. Request logging is off in wrangler.jsonc because invitation paths contain tokens. Keep it off.
 - Keep Vercel Authentication on. Friends without access need a shareable link from Vercel.
 - Vercel request logs include paths, and an invitation path contains its token. The app cannot turn this off. Use test stories only, and settle it before launch.
 - The API address is public. Every route except health checks for a signed-in creator or an invitation. The API docs page is off there.

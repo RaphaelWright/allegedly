@@ -12,5 +12,6 @@
   "services": [
     { "binding": "WORKER_SELF_REFERENCE", "service": "allegedly" }
   ],
-  "observability": { "enabled": true }
+  // Off because request logs include paths, and an invitation path contains its token.
+  "observability": { "enabled": false }
 }
