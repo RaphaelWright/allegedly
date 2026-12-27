@@ -105,8 +105,7 @@ Both agents share ownership. The previous design and backend assignments describ
 
 - [x] Friends reply to comments on their link, and creators reply from the results page as The storyteller.
 - [x] Replies appear live and count as news in the creator's Inbox. Deleting a comment deletes its replies.
-- [x] Migration 202612270011_replies. Tested on disposable PostgreSQL and applied to Neon development.
-- [ ] Production needs that migration before this code is pushed.
+- [x] Migration 202612270011_replies. Tested on disposable PostgreSQL and applied to Neon development and production.
 - [ ] Friends are not told about a reply unless the story is open.
 
 ## 2026-12-27 · Tabs open their own screens
