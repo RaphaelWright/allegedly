@@ -51,7 +51,7 @@ Both agents share ownership. The previous design and backend assignments describ
 - [x] Migration 202612270006_editor. Tested on disposable PostgreSQL and applied to the Neon development branch.
 - [x] Permanent crop and cover for receipts. It replaces the image in every gist and published story and deletes the original file. Migration 202612270007_receipt_edits, tested on disposable PostgreSQL and applied to the Neon development branch.
 - [x] Voice notes up to two minutes. Record or choose a file, listen back, place it on a slide, and add a title and written version. They also live in the Receipts vault. No migration.
-- [ ] Animation and transition settings. Person card and poll lettering has a fixed size.
+- [ ] Person card and poll lettering has a fixed size.
 
 ## 2026-12-27 · Test hosting
 
@@ -129,3 +129,11 @@ Both agents share ownership. The previous design and backend assignments describ
 - [x] + Spill offers Help me tell it, which opens the gistboard, or Start from scratch, which asks for a look and opens the slide editor.
 - [x] A gist from scratch has a titled cover and one empty slide, made in the same request as the draft.
 - [x] It counts as edited by hand, so the gistboard asks before replacing its slides. No migration.
+
+## 2026-12-27 · Animations and transitions
+
+- [x] Choose how each item arrives (just there, rise, drop or stamp) and how each slide arrives (cut, fade or slide in). Picking one plays it in the editor, and Play it repeats it.
+- [x] Motion can be turned off for the whole story. The editor says so when this device is set to reduce motion.
+- [x] Inbox headings no longer skip a level.
+- [x] No migration and no API change. Stories already stored these settings.
+- [ ] Rebuilding slides from the gistboard brings the template's motion back.

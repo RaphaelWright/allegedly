@@ -11,6 +11,7 @@ import {
 import { uploadReceipt } from "@/components/workspace/upload";
 import { VoiceRecorder } from "@/components/workspace/VoiceRecorder";
 import { Swatches } from "./ElementPanel";
+import { SlideMotion } from "./Motion";
 import { newId, place, type EditorStore } from "./store";
 
 export type Receipt = { id: string; label: string; kind: "image" | "voice" };
@@ -226,6 +227,7 @@ export function SlidePanel({ store }: { store: EditorStore }) {
           change((s) => editSlide(s, slideId, (x) => ({ ...x, background })))
         }
       />
+      <SlideMotion store={store} slide={slides[at]} />
       <fieldset className="choices">
         <legend>
           Slide {at + 1} of {slides.length}

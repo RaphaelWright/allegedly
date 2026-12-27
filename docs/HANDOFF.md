@@ -15,6 +15,7 @@
 - Live updates: apps/api/src/live.ts, src/features/live.ts, src/lib/live.ts and src/components/workspace/Live.tsx.
 - Slide editor: src/features/editor at /desk/gists/:id/edit. Pure edit functions: packages/contracts/edit.ts. Saving: saver.ts, with unsaved edits kept in IndexedDB by recovery.ts.
 - Starting a gist: src/app/desk/(tabs)/spill/page.tsx, create in workspace.ts and blankStory in spill.ts.
+- Motion: src/features/editor/Motion.tsx, play in the editor store, and the entrances in story.css.
 - Drawing: src/features/editor/Draw.tsx, packages/contracts/draw.ts and src/features/story/Drawing.tsx.
 - Permanent crop and cover: edit() in apps/api/src/receipts.ts and src/components/workspace/MarkReceipt.tsx, opened from the editor, Receipts and the gistboard.
 - Voice notes: recording and conversion in src/components/workspace/VoiceRecorder.tsx and voice.ts, encoding in apps/api/src/voice.ts, playback in src/features/story/VoiceNote.tsx.
@@ -36,5 +37,5 @@ The API is live on Railway and the web app on Cloudflare. Production has its own
 
 ## Next, in order
 
-1. Rest of the Phase 07 editor: animation and transition settings. Gestures, drawing and microphone recording still need physical phones, iPhones above all.
+1. Launch readiness: error monitoring, speed, accessibility, a privacy review and account deletion. Gestures, drawing and microphone recording still need physical phones, iPhones above all.
 2. Rest of the social phase: reporting and blocking. The owner dropped predictions, see DECISIONS.md.

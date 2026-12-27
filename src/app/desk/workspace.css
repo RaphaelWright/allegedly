@@ -761,7 +761,9 @@
   background: var(--color-butter);
   box-shadow: 4px 5px 0 var(--color-ink);
 }
-.inbox h3 {
+.file-content .inbox h2 {
+  margin: 0;
+  font-style: normal;
   font-weight: 700;
   font-family: inherit;
   font-size: 18px;

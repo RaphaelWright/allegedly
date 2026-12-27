@@ -103,4 +103,10 @@ All 79 API tests passed on disposable PostgreSQL. The five new ones, in editor.t
 
 ### Start from scratch
 
-All 80 API tests passed on disposable PostgreSQL. The new one covers each look, renaming, bad input and drafts that use the gistboard. Headless Chrome passed 14 checks from the title to publishing, at 320, 390 and 1280px, with no axe problems. The drawing and slide editor suites passed on the same build. The other earlier browser suites have not been rerun since replies.
+All 80 API tests passed on disposable PostgreSQL. The new one covers each look, renaming, bad input and drafts that use the gistboard. Headless Chrome passed 14 checks from the title to publishing, at 320, 390 and 1280px, with no axe problems. The drawing and slide editor suites passed on the same build. See the next section for the earlier suites.
+
+### Animations and transitions
+
+Headless Chrome passed 18 motion checks: each choice playing in the editor, undo, the same motion in the player, motion off, reduced motion and 320px. axe found no problems. The API did not change, and its 80 tests passed on the previous commit.
+
+The drawing, start from scratch, replies, guest controls, Inbox, Shared With Me and live update suites passed on the same work, using stand-in pictures. Not rerun since replies, because they upload to R2 or were not restored after the test machine restarted: private links, gistboard, voice notes, crop and cover, two-tab conflicts, Desk and the page-width sweep.

@@ -54,7 +54,7 @@ export function Inbox({ inbox }: { inbox: Contents | null }) {
               key={item.gist}
               data-new={fresh.length > 0 || item.waiting > 0 || undefined}
             >
-              <h3>{item.title}</h3>
+              <h2>{item.title}</h2>
               <small>
                 {fresh.join(" · ") ||
                   (item.waiting ? "Someone’s at the door" : "Nothing new")}

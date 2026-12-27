@@ -11,3 +11,5 @@ The editor draws the slide with StoryCanvas, makes it inert and places labelled 
 Audio elements hold an asset, a title and an optional transcript. Lettering is sized from the card, so it scales with it. Leaving a slide stops its sound.
 
 Drawing elements hold strokes: a colour, a width and points measured from the drawing's own corner. packages/contracts/draw.ts simplifies them, makes circles and arrows, and caps the ink in a story so it stays under the API's 1 MB request limit. Drawing.tsx renders them as SVG and never takes taps, so a circled poll still works. In the editor, a press between the lines goes to the item below.
+
+The editor draws slides still. Play switches the canvas to the story's motion for a second without remounting it, so images do not reload.

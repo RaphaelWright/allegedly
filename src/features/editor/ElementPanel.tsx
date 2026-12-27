@@ -16,6 +16,8 @@ import {
 } from "@allegedly/contracts";
 import { MarkReceipt, type Marked } from "@/components/workspace/MarkReceipt";
 import type { LoadAsset } from "../story/StoryCanvas";
+import { Choices } from "./Choices";
+import { ElementMotion } from "./Motion";
 import { newId, type EditorStore } from "./store";
 
 const fonts = { display: "Loud", hand: "Notes", body: "Plain", mono: "Typed" };
@@ -56,34 +58,6 @@ export function Swatches({
     </fieldset>
   );
 }
-function Choices<T extends string>({
-  label,
-  options,
-  value,
-  onPick,
-}: {
-  label: string;
-  options: Record<T, string>;
-  value: T;
-  onPick: (value: T) => void;
-}) {
-  return (
-    <fieldset className="choices">
-      <legend>{label}</legend>
-      {(Object.keys(options) as T[]).map((key) => (
-        <button
-          key={key}
-          type="button"
-          aria-pressed={key === value}
-          onClick={() => onPick(key)}
-        >
-          {options[key]}
-        </button>
-      ))}
-    </fieldset>
-  );
-}
-
 /** Match the frame to a cropped image, keeping its centre and white border. */
 function reframe<E extends StoryElement>(e: E, { width, height }: Marked): E {
   const border = { x: 52, y: 91 };
@@ -436,6 +410,7 @@ export function ElementPanel({
           )}
         </>
       )}
+      <ElementMotion store={store} element={e} />
       <fieldset className="choices">
         <legend>Arrange</legend>
         <button type="button" onClick={() => adjust({ scale: 1.1 })}>

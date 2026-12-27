@@ -69,6 +69,7 @@ export function Stage({
   const slideId = useStore(store, (s) => s.slideId);
   const selected = useStore(store, (s) => s.selected);
   const guides = useStore(store, (s) => s.guides);
+  const playing = useStore(store, (s) => s.playing);
   const root = useRef<HTMLDivElement>(null);
   const gesture = useRef<Gesture | null>(null);
   const slide = story.slides.find((s) => s.id === slideId)!;
@@ -245,7 +246,7 @@ export function Stage({
             key={slide.id}
             slide={slide}
             template={story.template}
-            motion="calm"
+            motion={playing ? story.settings.motion : "calm"}
             load={load}
             answers={answers}
             onAnswers={() => {}}

@@ -19,6 +19,8 @@ export type Editor = {
    */
   pressing: boolean;
   guides: Guides;
+  /** The open slide is showing its motion once. */
+  playing: boolean;
   past: Step[];
   future: Step[];
   /** Consecutive changes with the same key are one undo step. */
@@ -32,11 +34,15 @@ export type Editor = {
   select: (id: string | null) => void;
   /** Close the current undo step, for example when a drag ends. */
   settle: () => void;
+  /** Play the open slide's motion from the start. */
+  play: () => void;
   undo: () => void;
   redo: () => void;
 };
 const noGuides: Guides = { x: null, y: null };
 const history = 100;
+/** Longer than the last item's delay and entrance together. */
+const playTime = 1000;
 
 /** Lowercase and short enough for the schema. Works without HTTPS too. */
 export const newId = () =>
@@ -46,6 +52,7 @@ export const newId = () =>
 
 export type EditorStore = ReturnType<typeof createEditor>;
 export function createEditor(story: StoryDocument) {
+  let ending: ReturnType<typeof setTimeout> | undefined;
   return createStore<Editor>()((set) => {
     const travel = (from: "past" | "future", to: "past" | "future") => () =>
       set((s) => {
@@ -66,6 +73,7 @@ export function createEditor(story: StoryDocument) {
       selected: null,
       pressing: false,
       guides: noGuides,
+      playing: false,
       past: [],
       future: [],
       key: null,
@@ -92,9 +100,22 @@ export function createEditor(story: StoryDocument) {
             future: [],
           };
         }),
-      open: (slideId) => set({ slideId, selected: null, key: null }),
+      open: (slideId) =>
+        set({ slideId, selected: null, key: null, playing: false }),
       select: (selected) => set({ selected, key: null }),
       settle: () => set({ key: null, guides: noGuides, pressing: false }),
+      play: () => {
+        clearTimeout(ending);
+        // Animations restart only after a frame without them.
+        set({ playing: false });
+        requestAnimationFrame(() =>
+          requestAnimationFrame(() => {
+            clearTimeout(ending);
+            set({ playing: true });
+            ending = setTimeout(() => set({ playing: false }), playTime);
+          }),
+        );
+      },
       undo: travel("past", "future"),
       redo: travel("future", "past"),
     };
