@@ -8,6 +8,7 @@ import {
 } from "@allegedly/contracts";
 import { Kiss } from "@/components/Brand";
 import { Scratch } from "../Scratch";
+import { VoiceNote } from "./VoiceNote";
 import "./story.css";
 
 /** Resolves a private asset ID to a short-lived URL for the current viewer. */
@@ -109,6 +110,15 @@ function Element({
       return <StoryImage id={e.assetId} alt={e.alt} load={load} />;
     case "sticker":
       return e.name === "kiss" ? <Kiss /> : <span>{e.text}</span>;
+    case "audio":
+      return (
+        <VoiceNote
+          key={e.assetId}
+          element={e}
+          load={load}
+          low={e.y + e.height / 2 > canvas.height / 2}
+        />
+      );
     case "shape":
       return null;
     case "character":
@@ -236,6 +246,9 @@ export function StoryCanvas({
               opacity: e.opacity,
               zIndex: e.layer,
               ...("size" in e && { fontSize: unit(e.size) }),
+              ...(e.type === "audio" && {
+                fontSize: unit(Math.min(e.height * 0.21, e.width * 0.07)),
+              }),
               ...(e.type === "sticker" && { fontSize: unit(lettering(e)) }),
               ...(e.type === "text" && {
                 color: `var(--color-${e.color})`,

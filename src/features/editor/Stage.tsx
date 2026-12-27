@@ -42,6 +42,8 @@ export function describe(e: StoryElement) {
       return "Person: " + e.name;
     case "reveal":
       return "Hidden text: " + e.text;
+    case "audio":
+      return "Voice note: " + e.title;
     case "poll":
       return "Poll";
   }

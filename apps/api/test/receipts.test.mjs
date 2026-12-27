@@ -233,6 +233,86 @@ test("marks outside the image, empty edits and slivers are refused", async () =>
   await service.remove(owner, id);
 });
 
+// A WAV file as the browser writes it. Overrides build broken ones.
+function wav(seconds, { rate = 16000, channels = 1, note = "" } = {}) {
+  const count = Math.round(seconds * rate) * channels;
+  const text = Buffer.from(note.padEnd(note.length + (note.length % 2)));
+  const file = Buffer.alloc(52 + text.length + count * 2);
+  file.write("RIFF", 0);
+  file.writeUInt32LE(file.length - 8, 4);
+  file.write("WAVEfmt ", 8);
+  file.writeUInt32LE(16, 16);
+  file.writeUInt16LE(1, 20);
+  file.writeUInt16LE(channels, 22);
+  file.writeUInt32LE(rate, 24);
+  file.writeUInt32LE(rate * channels * 2, 28);
+  file.writeUInt16LE(channels * 2, 32);
+  file.writeUInt16LE(16, 34);
+  file.write("LIST", 36);
+  file.writeUInt32LE(text.length, 40);
+  text.copy(file, 44);
+  file.write("data", 44 + text.length);
+  file.writeUInt32LE(count * 2, 48 + text.length);
+  for (let i = 0; i < count; i++)
+    file.writeInt16LE(
+      Math.round(Math.sin(i / 6) * 9000),
+      52 + text.length + i * 2,
+    );
+  return file;
+}
+async function sendVoice(body) {
+  const ticket = await service.reserve(owner, {
+    label: "note",
+    mime: "audio/wav",
+    bytes: body.length,
+  });
+  await put(ticket.url, body);
+  return ticket.id;
+}
+
+test("a voice note is filed as MP3 without anything but its sound", async () => {
+  const id = await sendVoice(wav(3, { note: "Ama at 5 Osu Avenue" }));
+  await service.finish(owner, id);
+  const file = await stored(id);
+  assert.equal(file[0], 0xff, "starts with an MP3 frame");
+  assert.equal(file[1] & 0xe0, 0xe0);
+  assert.equal(file.includes("Osu"), false);
+  // 40 kbit/s, so about 5000 bytes a second.
+  assert.ok(file.length > 14000 && file.length < 17000);
+  const [filed] = await service.list(owner);
+  assert.equal(filed.kind, "voice");
+  assert.equal(filed.bytes, file.length);
+  assert.equal((await service.open(id)).type, "audio/mpeg");
+
+  await assert.rejects(service.read(friend, id), { status: 404 });
+  const { version } = await service.read(owner, id);
+  await assert.rejects(
+    service.edit(owner, id, { version, covers: [all], crop: null }),
+    { status: 400 },
+  );
+  await service.remove(owner, id);
+  assert.equal(objects.size, 0);
+});
+
+test("voice notes that are too long, short or in another format are refused", async () => {
+  const liar = wav(2);
+  liar.writeUInt32LE(0xfffffff0, 48);
+  for (const body of [
+    wav(122),
+    wav(0.1),
+    wav(2, { rate: 44100 }),
+    wav(2, { channels: 2 }),
+    liar,
+    image,
+    Buffer.from("RIFF"),
+  ]) {
+    const id = await sendVoice(body);
+    await assert.rejects(service.finish(owner, id), { status: 400 });
+    await service.remove(owner, id);
+  }
+  assert.equal(objects.size, 0);
+});
+
 test("reservations count towards the vault limit", async () => {
   const user = await db.user.findUnique({ where: { subject: owner } });
   await db.asset.create({

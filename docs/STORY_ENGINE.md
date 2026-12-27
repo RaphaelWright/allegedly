@@ -7,3 +7,5 @@ To change the schema, raise storyVersion and add an upgrade for the previous ver
 Reveals are visual effects. Their hidden text is present in the document sent to the viewer and is not a privacy redaction.
 
 The editor draws the slide with StoryCanvas, makes it inert and places labelled buttons over each element for selecting and dragging. Changes go through packages/contracts/edit.ts, which keeps elements within schema limits. Slides contain buttons, so never place StoryCanvas inside one.
+
+Audio elements hold an asset, a title and an optional transcript. Lettering is sized from the card, so it scales with it. Leaving a slide stops its sound.

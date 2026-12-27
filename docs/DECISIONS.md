@@ -65,3 +65,13 @@ Covering or cropping replaces the image behind the receipt instead of making a c
 There is no undo and no kept original. Cropping works the same way, so cropped-out details are gone too.
 
 If storage refuses to delete the original, Asset.staleKey keeps its key. No route serves that file. Deletion is retried when the owner loads receipts, and the creator is told.
+
+## 2026-12-27 · Voice notes
+
+Phones record in different formats, and some browsers cannot play the others'. The browser converts every recording to 16 kHz mono WAV, and the API encodes that as 40 kbit/s MP3. Two minutes come to about 600 KB. Only the sound is carried over, so file metadata is dropped.
+
+@breezystack/lamejs does the encoding, because Node has no audio encoder and the alternative was shipping an ffmpeg binary. It is LGPL-3.0, runs only on the server and is used unmodified.
+
+Voice notes share the Asset table and vault limits with images. They never play by themselves. The written version is optional, and the creator types it.
+
+The guest route /images/:id became /media/:id, because it now serves both.

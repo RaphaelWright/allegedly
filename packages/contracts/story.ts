@@ -40,7 +40,7 @@ const base = {
 };
 const line = (max: number) => z.string().trim().min(1).max(max);
 
-// Editor elements such as drawings, audio and frames join this union with the
+// Editor elements such as drawings and frames join this union with the
 // editor that creates them.
 export const storyElement = z.discriminatedUnion("type", [
   z.strictObject({
@@ -91,6 +91,15 @@ export const storyElement = z.discriminatedUnion("type", [
       .array(z.strictObject({ id, label: line(60) }))
       .min(2)
       .max(4),
+  }),
+  z.strictObject({
+    ...base,
+    type: z.literal("audio"),
+    assetId: z.uuid(),
+    title: line(60),
+    // For friends who cannot listen. Empty until the creator writes it.
+    transcript: z.string().trim().max(1500),
+    fill: storyColor,
   }),
 ]);
 export const storySlide = z.strictObject({
@@ -154,6 +163,6 @@ export function readStory(input: unknown): StoryDocument {
 }
 export function storyAssets(story: StoryDocument) {
   return story.slides.flatMap((slide) =>
-    slide.elements.flatMap((e) => (e.type === "image" ? [e.assetId] : [])),
+    slide.elements.flatMap((e) => ("assetId" in e ? [e.assetId] : [])),
   );
 }

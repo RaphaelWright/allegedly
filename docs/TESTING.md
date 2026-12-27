@@ -62,3 +62,11 @@ Touch was simulated. Physical phones, Safari and the on-screen keyboard were not
 All 43 API tests passed on disposable PostgreSQL with seven migrations. The five new ones decode the stored file to check that no covered or cropped pixels remain, and cover ownership, simultaneous edits, refused deletions and invalid marks.
 
 Headless Chrome passed 126 checks, 23 of them new, using real R2 images. A friend's published story lost the covered pixels at once, and the original's signed address returned 404. The checks also cover touch, keyboard, two tabs, uploading inside the editor and opening from Quick Spill and Receipts. The screen fits at 320, 360, 390, 768 and 1024px and in phone landscape. Axe found no WCAG A/AA violations. Very tall screenshots appear small, because the screen has no zoom. Physical phones were not tested.
+
+### Voice notes
+
+All 45 API tests passed. The two new ones check the MP3 output, dropped metadata, access, and refusal of long, short, stereo, wrong-rate and corrupt files.
+
+Headless Chrome passed 148 checks, 22 of them new, with a simulated microphone and real R2 files. They cover recording, listening back, a blocked microphone, unreadable and long files, the microphone switching off, placing, publishing, a friend playing, pausing, seeking and reading, and the vault. Axe found no WCAG A/AA violations on the six screens scanned.
+
+Real microphones, iPhones, Safari and WhatsApp .opus files were not tested.

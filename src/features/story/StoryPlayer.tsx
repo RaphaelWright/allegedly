@@ -58,7 +58,12 @@ export function StoryPlayer({
       <div
         className="story-stage"
         onClick={(e) => {
-          if ((e.target as HTMLElement).closest("a,button,canvas")) return;
+          if (
+            (e.target as HTMLElement).closest(
+              "a,button,canvas,input,.voice-words",
+            )
+          )
+            return;
           const r = e.currentTarget.getBoundingClientRect();
           go(e.clientX < r.left + r.width * 0.28 ? -1 : 1);
         }}

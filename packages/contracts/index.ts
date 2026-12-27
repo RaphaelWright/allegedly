@@ -52,9 +52,16 @@ export const draftDetail = z.object({
 });
 
 export const imageMime = z.enum(["image/jpeg", "image/png", "image/webp"]);
+/** Browsers convert recordings to this before uploading. Times are seconds. */
+export const voice = {
+  mime: "audio/wav",
+  rate: 16000,
+  shortest: 0.5,
+  longest: 120,
+} as const;
 export const receiptInput = z.strictObject({
   label: z.string().trim().min(1).max(100),
-  mime: imageMime,
+  mime: z.enum([...imageMime.options, voice.mime]),
   bytes: z
     .number()
     .int()
@@ -64,6 +71,7 @@ export const receiptInput = z.strictObject({
 export const receipt = z.object({
   id: z.uuid(),
   label: z.string(),
+  kind: z.enum(["image", "voice"]),
   bytes: z.number().int(),
   createdAt: z.iso.datetime(),
 });

@@ -13,11 +13,11 @@
 
 Both agents share ownership. The previous design and backend assignments described the initial work split. Check HANDOFF.md before resuming any module.
 
-- [~] Private image receipts. Owner-scoped reservation, processing, metadata stripping, signed reads, search, usage and deletion are wired through the Desk. Receipts can be reused across gists and cannot be deleted while a gist uses them. Audio is outstanding.
+- [~] Private image receipts. Owner-scoped reservation, processing, metadata stripping, signed reads, search, usage and deletion are wired through the Desk. Receipts can be reused across gists and cannot be deleted while a gist uses them. Voice notes joined the vault in Phase 07.
 
 ## 2026-12-27 · Phases 05–06
 
-- [~] Story engine. Versioned document schema, upgrade path, 9:16 renderer and player. Classified, Hot Off The Press and Dear Diary are implemented. Elements: text, image, sticker, shape, character, reveal (scratch, envelope) and poll. Drawing, audio and frame elements wait for the editor. Auto-advance is in the schema but the player only advances on tap.
+- [~] Story engine. Versioned document schema, upgrade path, 9:16 renderer and player. Classified, Hot Off The Press and Dear Diary are implemented. Elements: text, image, sticker, shape, character, reveal (scratch, envelope) and poll. Audio came with the editor. Drawing and frame elements are still to come. Auto-advance is in the schema but the player only advances on tap.
 - [~] Quick Spill. Eight steps with a save after each, resume, review, deterministic slides and preview. Start from a template and start from scratch are not offered yet. Preview votes are not stored.
 - [x] Database migration 202612270003_story_documents. Tested on disposable PostgreSQL and applied to the Neon development branch.
 - [x] Checks are recorded in TESTING.md.
@@ -50,4 +50,5 @@ Both agents share ownership. The previous design and backend assignments describ
 - [x] Stamp and burst lettering scales with the sticker in every view.
 - [x] Migration 202612270006_editor. Tested on disposable PostgreSQL and applied to the Neon development branch.
 - [x] Permanent crop and cover for receipts. It replaces the image in every gist and published story and deletes the original file. Migration 202612270007_receipt_edits, tested on disposable PostgreSQL and applied to the Neon development branch.
-- [ ] Image annotation, drawing, voice notes, animation and transition settings, and starting from scratch. Person card and poll lettering has a fixed size.
+- [x] Voice notes up to two minutes. Record or choose a file, listen back, place it on a slide, and add a title and written version. They also live in the Receipts vault. No migration.
+- [ ] Image annotation, drawing, animation and transition settings, and starting from scratch. Person card and poll lettering has a fixed size.

@@ -1,0 +1,52 @@
+.recorder {
+  display: grid;
+  gap: 10px;
+}
+.recorder > button:not(.button) {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 52px;
+  padding: 6px 16px;
+  border: 2px solid var(--color-ink);
+  background: var(--color-white);
+  color: var(--color-ink);
+  box-shadow: 2px 3px 0 var(--color-ink);
+  font-weight: 700;
+}
+.recorder > button:disabled {
+  opacity: 0.5;
+}
+.recorder .recorder-stop {
+  background: var(--color-ink) !important;
+  color: var(--color-white) !important;
+}
+.recorder-stop span {
+  margin-left: auto;
+  font-family: var(--mono);
+}
+.recorder i {
+  width: 18px;
+  height: 18px;
+  border: 2px solid currentColor;
+  border-radius: 50%;
+  background: var(--color-cherry);
+}
+.recorder .recorder-stop i {
+  border-radius: 2px;
+  animation: recorder-on 1.2s infinite alternate;
+}
+.recorder audio {
+  width: 100%;
+  height: 44px;
+}
+@keyframes recorder-on {
+  to {
+    opacity: 0.35;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .recorder .recorder-stop i {
+    animation: none;
+  }
+}

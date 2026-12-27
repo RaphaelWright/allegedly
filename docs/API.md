@@ -30,7 +30,7 @@ Guest routes need no account. The link token goes in X-Invitation and the guest 
 | GET /v1/guest/invitation | Whether a PIN is needed |
 | POST /v1/guest/session | Check the PIN and start a session |
 | GET /v1/guest/story | The published document, its version and the social state |
-| GET /v1/guest/images/:id | Stream an image from the published document |
+| GET /v1/guest/media/:id | Stream an image or voice note from the published document |
 | PUT /v1/guest/vote | Save or change a vote |
 | PUT /v1/guest/reaction | Add or remove a sticker on a slide |
 | POST /v1/guest/comments | Post a comment |
@@ -42,6 +42,6 @@ A bad link returns 404, a missing session or wrong PIN 401 and a locked link 429
 
 Profile and draft payload schemas live in packages/contracts. Invalid input returns 400, missing credentials 401, unavailable usernames 409 and inaccessible draft IDs 404. The API serves Swagger UI at /v1/docs.
 
-Receipt endpoints under /v1/receipts require the creator session. GET lists available images. POST accepts label, MIME type and byte count and returns an upload ticket. After the browser PUT, POST /:id/finish validates and files the image. GET /:id/access returns a short-lived read ticket and the file version. POST /:id/edit permanently covers or crops that version, and returns 409 if the image has changed since. DELETE /:id removes the private object and row.
+Receipt endpoints under /v1/receipts require the creator session. GET lists available images. Each has a kind, image or voice. POST accepts label, MIME type (JPEG, PNG, WebP, or WAV for voice notes) and byte count and returns an upload ticket. After the browser PUT, POST /:id/finish validates and files it. GET /:id/access returns a short-lived read ticket and the file version. POST /:id/edit permanently covers or crops that version, and returns 409 if the image has changed since. DELETE /:id removes the private object and row.
 
 Brief and generate requests carry the draft revision and return the new one. A stale revision returns 409. Generation without background text, or with a receipt the creator does not own, returns 400. Deleting a receipt that a draft uses returns 409.

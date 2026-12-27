@@ -139,7 +139,7 @@ test("unpublishing stops guests and publishing again restores the link", async (
   await sharing.unpublish(owner, id);
   await assert.rejects(guests.arrive(token), { status: 404 });
   await assert.rejects(guests.story(token, session), { status: 404 });
-  await assert.rejects(guests.image(token, session, picture.id), {
+  await assert.rejects(guests.media(token, session, picture.id), {
     status: 404,
   });
   await publish(id);
@@ -154,7 +154,7 @@ test("turned-off and expired links stop the story and its images", async () => {
   const old = await link(id, { days: 1 });
   for (const { token, id: linkId } of [off, old]) {
     const { session } = await guests.open(token, { pin: null });
-    assert.equal((await guests.image(token, session, picture.id)).bytes, 5);
+    assert.equal((await guests.media(token, session, picture.id)).bytes, 5);
     if (linkId === off.id) await sharing.revokeLink(owner, id, linkId);
     else
       await db.invitation.update({
@@ -165,7 +165,7 @@ test("turned-off and expired links stop the story and its images", async () => {
       () => guests.arrive(token, session),
       () => guests.open(token, { pin: null }),
       () => guests.story(token, session),
-      () => guests.image(token, session, picture.id),
+      () => guests.media(token, session, picture.id),
     ])
       await assert.rejects(attempt(), { status: 404 });
   }
@@ -185,18 +185,18 @@ test("a guest session opens one story and only its published images", async () =
   const b = await link(second);
   const { session } = await guests.open(a.token, { pin: null });
   await assert.rejects(guests.story(b.token, session), { status: 401 });
-  await assert.rejects(guests.image(b.token, session, other.id), {
+  await assert.rejects(guests.media(b.token, session, other.id), {
     status: 401,
   });
-  await assert.rejects(guests.image(a.token, session, other.id), {
+  await assert.rejects(guests.media(a.token, session, other.id), {
     status: 404,
   });
   await write(first, "One.", [mine, draftOnly]);
-  await assert.rejects(guests.image(a.token, session, draftOnly.id), {
+  await assert.rejects(guests.media(a.token, session, draftOnly.id), {
     status: 404,
   });
-  await guests.image(a.token, session, mine.id);
-  await assert.rejects(guests.image(a.token, undefined, mine.id), {
+  await guests.media(a.token, session, mine.id);
+  await assert.rejects(guests.media(a.token, undefined, mine.id), {
     status: 401,
   });
   await db.guestSession.updateMany({

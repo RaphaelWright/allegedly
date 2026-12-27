@@ -5,3 +5,5 @@ Private receipts belong in Cloudflare R2. Pending flow: authorise owner and quot
 The implemented image flow reserves an owner-scoped database row, signs a 120-second PUT for incoming/{id}, validates and decodes the uploaded bytes, strips metadata, and writes a separate WebP object. Owner reads use 60-second URLs. Reservations cap the vault at 500 objects and 128 MiB, including recent pending uploads. Guests receive images as a stream after an access check, never as a signed URL. Confirm CORS, signed content length and lifecycle expiry on a real private bucket before enabling uploads for pilot users.
 
 Cropping or covering writes a new object, points the row at it, then deletes the old one. Any URL already signed for the old object stops working.
+
+Voice notes follow the same path. The upload must be 16 kHz mono 16-bit WAV lasting from half a second to two minutes. It is stored as receipts/{id}.mp3.

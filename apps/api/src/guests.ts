@@ -169,7 +169,7 @@ export class GuestService {
     };
   }
 
-  async image(token: unknown, session: unknown, assetId: string) {
+  async media(token: unknown, session: unknown, assetId: string) {
     const { story } = await this.enter(token, session);
     if (!storyAssets(story).includes(assetId)) throw new NotFoundException();
     return this.receipts.open(assetId);
@@ -213,15 +213,15 @@ export class GuestController {
   }
   // A stream, not a signed URL. A signed URL would keep working after the link
   // is turned off.
-  @Get("images/:id")
+  @Get("media/:id")
   @Header("Cache-Control", "no-store")
-  async image(
+  async media(
     @Param("id", ParseUUIDPipe) id: string,
     @Headers(link) token?: string,
     @Headers(guest) session?: string,
   ) {
-    const { body, bytes } = await this.guests.image(token, session, id);
-    return new StreamableFile(body, { type: "image/webp", length: bytes });
+    const { body, bytes, type } = await this.guests.media(token, session, id);
+    return new StreamableFile(body, { type, length: bytes });
   }
   @Put("vote")
   vote(

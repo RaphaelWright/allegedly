@@ -5,6 +5,7 @@ import type { receipt } from "@allegedly/contracts";
 import { removeReceipt, viewReceipt } from "@/app/desk/receipt-actions";
 import { MarkReceipt } from "./MarkReceipt";
 import { uploadReceipt } from "./upload";
+import { VoiceRecorder } from "./VoiceRecorder";
 
 export function Receipts({ items }: { items: z.infer<typeof receipt>[] }) {
   const [search, setSearch] = useState("");
@@ -46,6 +47,10 @@ export function Receipts({ items }: { items: z.infer<typeof receipt>[] }) {
           File receipt ↗
         </button>
       </form>
+      <details>
+        <summary>Add a voice note</summary>
+        <VoiceRecorder onFiled={() => setMessage("Voice note filed.")} />
+      </details>
       <p role="status">{message}</p>
       {items.length > 0 && (
         <label>
@@ -69,9 +74,11 @@ export function Receipts({ items }: { items: z.infer<typeof receipt>[] }) {
               }
             }}
           >
-            View image
+            {item.kind === "voice" ? "Listen" : "View image"}
           </button>{" "}
-          <button onClick={() => setMarking(item.id)}>Crop or cover</button>
+          {item.kind === "image" && (
+            <button onClick={() => setMarking(item.id)}>Crop or cover</button>
+          )}
           {marking === item.id && (
             <MarkReceipt
               id={item.id}
@@ -84,7 +91,10 @@ export function Receipts({ items }: { items: z.infer<typeof receipt>[] }) {
               }}
             />
           )}
-          {selected?.id === item.id && (
+          {selected?.id === item.id && item.kind === "voice" && (
+            <audio controls src={selected.url} aria-label={item.label} />
+          )}
+          {selected?.id === item.id && item.kind === "image" && (
             <picture>
               <img
                 src={selected.url}
@@ -122,7 +132,7 @@ export function Receipts({ items }: { items: z.infer<typeof receipt>[] }) {
         <p>
           {search
             ? "No matching receipts."
-            : "Your filed screenshots and photos will appear here."}
+            : "Your filed screenshots, photos and voice notes will appear here."}
         </p>
       )}
     </>

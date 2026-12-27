@@ -12,6 +12,7 @@ import {
   ReceiptPanel,
   SlidePanel,
   StickerPanel,
+  VoicePanel,
   type Receipt,
 } from "./ToolPanels";
 import "./editor.css";
@@ -27,6 +28,7 @@ const statuses: Record<SaveStatus, string> = {
 const panels = {
   receipts: "Receipts",
   stickers: "Stickers",
+  voice: "Voice",
   slide: "Slide",
 } as const;
 type Panel = keyof typeof panels;
@@ -208,6 +210,7 @@ export function Editor({
         <ElementPanel
           key={selected}
           store={store}
+          load={load}
           onMarked={(message) => {
             // Forget links to the deleted file, so every slide loads the new one.
             setLoad(receiptLoader);
@@ -227,6 +230,13 @@ export function Editor({
               <p>This slide is full. Delete something or add a slide.</p>
             ) : panel === "receipts" ? (
               <ReceiptPanel
+                store={store}
+                files={files}
+                onFiles={setFiles}
+                done={() => setPanel(null)}
+              />
+            ) : panel === "voice" ? (
+              <VoicePanel
                 store={store}
                 files={files}
                 onFiles={setFiles}
@@ -271,6 +281,12 @@ export function Editor({
           onClick={() => toggle("stickers")}
         >
           Stickers
+        </button>
+        <button
+          aria-pressed={panel === "voice" && !selected}
+          onClick={() => toggle("voice")}
+        >
+          Voice
         </button>
         <button
           disabled={full}

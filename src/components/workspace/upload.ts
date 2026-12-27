@@ -1,7 +1,7 @@
 import { receiptInput } from "@allegedly/contracts";
 import { finishReceipt, reserveReceipt } from "@/app/desk/receipt-actions";
 
-/** Send an image straight to private storage, then have the API file it. */
+/** Send an image or converted voice note straight to private storage, then have the API file it. */
 export async function uploadReceipt(file: File) {
   const input = receiptInput.safeParse({
     label: file.name.slice(-100),
@@ -24,7 +24,7 @@ export async function uploadReceipt(file: File) {
   } catch {
     return {
       error:
-        "Couldn’t file that image. Check the file and connection, then try again.",
+        "Couldn’t file that. Check the file and connection, then try again.",
     };
   }
 }

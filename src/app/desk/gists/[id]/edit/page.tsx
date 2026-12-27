@@ -19,7 +19,7 @@ export default async function Page({
       title={draft.title}
       story={readStory(draft.document)}
       revision={draft.revision}
-      receipts={receipts.map(({ id, label }) => ({ id, label }))}
+      receipts={receipts.map(({ id, label, kind }) => ({ id, label, kind }))}
     />
   );
 }

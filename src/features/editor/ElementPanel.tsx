@@ -1,5 +1,5 @@
 "use client";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useStore } from "zustand";
 import {
   addElement,
@@ -14,6 +14,7 @@ import {
   type StoryElement,
 } from "@allegedly/contracts";
 import { MarkReceipt, type Marked } from "@/components/workspace/MarkReceipt";
+import type { LoadAsset } from "../story/StoryCanvas";
 import { newId, type EditorStore } from "./store";
 
 const fonts = { display: "Loud", hand: "Notes", body: "Plain", mono: "Typed" };
@@ -25,6 +26,7 @@ const names = {
   character: "Person",
   reveal: "Hidden text",
   poll: "Poll",
+  audio: "Voice note",
 };
 
 export function Swatches({
@@ -102,12 +104,39 @@ function reframe<E extends StoryElement>(e: E, { width, height }: Marked): E {
   );
 }
 
+/** Slides are inert while editing, so listening happens here. */
+function Listen({ id, load }: { id: string; load: LoadAsset }) {
+  const [url, setUrl] = useState("");
+  const [failed, setFailed] = useState(false);
+  useEffect(() => {
+    let current = true;
+    load(id).then(
+      (ticket) => current && setUrl(ticket.url),
+      () => current && setFailed(true),
+    );
+    return () => {
+      current = false;
+    };
+  }, [id, load]);
+  if (failed) return <p role="alert">This voice note won’t open.</p>;
+  return (
+    <audio
+      controls
+      preload="auto"
+      src={url || undefined}
+      aria-label="Listen to this voice note"
+    />
+  );
+}
+
 /** Settings for the selected element. */
 export function ElementPanel({
   store,
+  load,
   onMarked,
 }: {
   store: EditorStore;
+  load: LoadAsset;
   /** The image behind a receipt was replaced. */
   onMarked: (message: string) => void;
 }) {
@@ -232,6 +261,30 @@ export function ElementPanel({
               maxLength={200}
               value={e.alt}
               onChange={(event) => set({ alt: event.target.value }, "alt")}
+            />
+          </label>
+        </>
+      )}
+      {e.type === "audio" && (
+        <>
+          <Listen id={e.assetId} load={load} />
+          <label>
+            Title
+            <input
+              maxLength={60}
+              value={e.title}
+              onChange={(event) => set({ title: event.target.value }, "title")}
+            />
+          </label>
+          <label>
+            Write it out, for friends who can’t listen
+            <textarea
+              rows={4}
+              maxLength={1500}
+              value={e.transcript}
+              onChange={(event) =>
+                set({ transcript: event.target.value }, "transcript")
+              }
             />
           </label>
         </>

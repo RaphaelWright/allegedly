@@ -9,10 +9,59 @@ import {
   removeSlide,
 } from "@allegedly/contracts";
 import { uploadReceipt } from "@/components/workspace/upload";
+import { VoiceRecorder } from "@/components/workspace/VoiceRecorder";
 import { Swatches } from "./ElementPanel";
 import { newId, place, type EditorStore } from "./store";
 
-export type Receipt = { id: string; label: string };
+export type Receipt = { id: string; label: string; kind: "image" | "voice" };
+
+export function VoicePanel({
+  store,
+  files,
+  onFiles,
+  done,
+}: {
+  store: EditorStore;
+  files: Receipt[];
+  onFiles: (files: Receipt[]) => void;
+  done: () => void;
+}) {
+  const notes = files.filter((file) => file.kind === "voice");
+  function add(file: { id: string }) {
+    place(store, {
+      type: "audio",
+      assetId: file.id,
+      title: "Listen to this",
+      transcript: "",
+      fill: "lilac",
+      x: 90,
+      y: 820,
+      width: 900,
+      height: 280,
+    });
+    done();
+  }
+  return (
+    <>
+      <VoiceRecorder
+        onFiled={(note) => {
+          onFiles([{ ...note, kind: "voice" }, ...files]);
+          add(note);
+        }}
+      />
+      {notes.length > 0 && (
+        <fieldset className="choices panel-files">
+          <legend>From your receipts</legend>
+          {notes.map((file) => (
+            <button key={file.id} type="button" onClick={() => add(file)}>
+              {file.label}
+            </button>
+          ))}
+        </fieldset>
+      )}
+    </>
+  );
+}
 
 export function ReceiptPanel({
   store,
@@ -27,7 +76,8 @@ export function ReceiptPanel({
 }) {
   const [message, setMessage] = useState("");
   const [busy, setBusy] = useState(false);
-  function add(file: Receipt) {
+  const images = files.filter((file) => file.kind === "image");
+  function add(file: { id: string; label: string }) {
     place(store, {
       type: "image",
       assetId: file.id,
@@ -47,7 +97,7 @@ export function ReceiptPanel({
     setBusy(false);
     if ("error" in result) return setMessage(result.error ?? "");
     setMessage("");
-    onFiles([result, ...files]);
+    onFiles([{ ...result, kind: "image" }, ...files]);
     add(result);
   }
   return (
@@ -66,10 +116,10 @@ export function ReceiptPanel({
         />
       </label>
       <p role="status">{message}</p>
-      {files.length > 0 && (
+      {images.length > 0 && (
         <fieldset className="choices panel-files">
           <legend>From your receipts</legend>
-          {files.map((file) => (
+          {images.map((file) => (
             <button key={file.id} type="button" onClick={() => add(file)}>
               {file.label}
             </button>

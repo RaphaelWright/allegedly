@@ -10,6 +10,7 @@
 - Votes, reactions and comments: apps/api/src/social.ts. Web: GuestStory.tsx, Stickers.tsx, Comments.tsx and /desk/gists/:id/responses.
 - Slide editor: src/features/editor at /desk/gists/:id/edit. Pure edit functions: packages/contracts/edit.ts. Saving: saver.ts, with unsaved edits kept in IndexedDB by recovery.ts.
 - Permanent crop and cover: edit() in apps/api/src/receipts.ts and src/components/workspace/MarkReceipt.tsx, opened from the editor, Receipts and Quick Spill.
+- Voice notes: recording and conversion in src/components/workspace/VoiceRecorder.tsx and voice.ts, encoding in apps/api/src/voice.ts, playback in src/features/story/VoiceNote.tsx.
 - Shared renderer and player: src/features/story. Guided flow: src/components/workspace/Spill.tsx. Routes: /desk/gists/:id and /desk/gists/:id/spill.
 
 ## Before running locally
@@ -24,6 +25,6 @@ WorkOS is configured and the custom account pages in src/app/(auth) work against
 
 ## Next, in order
 
-1. Rest of the Phase 07 editor: voice notes, drawing and image annotation. Gestures still need a physical phone.
+1. Rest of the Phase 07 editor: drawing and image annotation. Gestures and microphone recording still need physical phones, iPhones above all.
 2. Rest of the social phase: notifications in the Inbox, live updates, replies, predictions, reporting, and per-link switches for reactions and comments. New answers appear when a guest reloads or answers something.
 3. Phase 08 leftovers: creator approval, removing one guest, saved viewing progress and Shared With Me.

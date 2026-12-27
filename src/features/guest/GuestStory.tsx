@@ -5,7 +5,7 @@ import { react, vote, type Answered } from "@/app/g/[token]/actions";
 import { Kiss } from "@/components/Brand";
 import { StoryPlayer } from "../story/StoryPlayer";
 import { Comments } from "./Comments";
-import { guestImages } from "./images";
+import { guestMedia } from "./media";
 import { Stickers } from "./Stickers";
 
 const errors = {
@@ -34,12 +34,12 @@ export function GuestStory({
   const [index, setIndex] = useState(0);
   const [error, setError] = useState("");
   const [busy, start] = useTransition();
-  const [load] = useState(() => guestImages(token));
+  const [load] = useState(() => guestMedia(token));
   const show = useCallback(
     (next: number) => {
       setIndex(next);
       for (const e of story.slides[next + 1]?.elements ?? [])
-        if (e.type === "image") load(e.assetId).catch(() => {});
+        if ("assetId" in e) load(e.assetId).catch(() => {});
     },
     [story, load],
   );

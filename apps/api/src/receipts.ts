@@ -28,9 +28,11 @@ import sharp from "sharp";
 import {
   receiptEdit,
   receiptInput,
+  voice,
   type Area,
   type ReceiptEdit,
 } from "@allegedly/contracts";
+import { sanitiseVoice } from "./voice.js";
 import { WorkOSGuard, Subject } from "./auth.js";
 import { Database, WorkspaceService } from "./workspace.js";
 
@@ -111,9 +113,15 @@ export async function markImage(
   return covered.webp({ quality: 90 }).toBuffer({ resolveWithObject: true });
 }
 
+/** What storage holds after processing, by the type that was uploaded. */
+const filed = (mime: string) =>
+  mime === voice.mime
+    ? { kind: "voice" as const, type: "audio/mpeg", ending: ".mp3" }
+    : { kind: "image" as const, type: "image/webp", ending: ".webp" };
+
 /** Names the exact file. Changes whenever the image does. */
 const versionOf = (key: string) =>
-  key.replace(/^receipts\//, "").replace(/\.webp$/, "");
+  key.replace(/^receipts\//, "").replace(/\.\w+$/, "");
 
 @Injectable()
 export class ReceiptService {
@@ -168,18 +176,30 @@ export class ReceiptService {
     });
     for (const { id, staleKey } of left) await this.discard(id, staleKey!);
   }
-  list(subject: string) {
+  async list(subject: string) {
     this.sweep(subject).catch(() => {});
-    return this.db.asset.findMany({
+    const assets = await this.db.asset.findMany({
       where: { owner: { subject }, readyKey: { not: null } },
       orderBy: { createdAt: "desc" },
-      select: { id: true, label: true, bytes: true, createdAt: true },
+      select: {
+        id: true,
+        label: true,
+        mime: true,
+        bytes: true,
+        createdAt: true,
+      },
     });
+    return assets.map(({ mime, ...asset }) => ({
+      ...asset,
+      kind: filed(mime).kind,
+    }));
   }
   async reserve(subject: string, body: unknown) {
     const parsed = receiptInput.safeParse(body);
     if (!parsed.success)
-      throw new BadRequestException("Select a supported image up to 8 MiB.");
+      throw new BadRequestException(
+        "Select a supported image or voice note up to 8 MiB.",
+      );
     const { client, bucket } = this.storage();
     const owner = await this.users.user(subject);
     const id = randomUUID();
@@ -244,21 +264,23 @@ export class ReceiptService {
         "Upload size does not match the reservation.",
       );
     }
-    const clean = await sanitiseImage(
-      await source.Body.transformToByteArray(),
-      asset.mime,
-    );
+    const { type, ending } = filed(asset.mime);
+    const bytes = await source.Body.transformToByteArray();
+    const clean =
+      asset.mime === voice.mime
+        ? await sanitiseVoice(bytes)
+        : await sanitiseImage(bytes, asset.mime);
     if (clean.length > 8 * 1024 * 1024)
       throw new BadRequestException(
-        "The processed image exceeds the size limit.",
+        "The processed file exceeds the size limit.",
       );
-    const key = "receipts/" + randomUUID() + ".webp";
+    const key = "receipts/" + randomUUID() + ending;
     await client.send(
       new PutObjectCommand({
         Bucket: bucket,
         Key: key,
         Body: clean,
-        ContentType: "image/webp",
+        ContentType: type,
         CacheControl: "private, no-store",
       }),
     );
@@ -325,6 +347,8 @@ export class ReceiptService {
     const asset = await this.owned(subject, id);
     const old = asset.readyKey;
     if (!old) throw new NotFoundException();
+    if (filed(asset.mime).kind !== "image")
+      throw new BadRequestException("Only images can be cropped or covered.");
     const changed = new ConflictException(
       "This receipt has changed. Mark it again.",
     );
@@ -373,7 +397,7 @@ export class ReceiptService {
     );
     return { width: info.width, height: info.height, originalDeleted };
   }
-  /** Stream a filed image. Callers must authorise the viewer first. */
+  /** Stream a filed image or voice note. Callers must authorise the viewer first. */
   async open(id: string) {
     const asset = await this.db.asset.findUnique({ where: { id } });
     if (!asset?.readyKey) throw new NotFoundException();
@@ -382,7 +406,11 @@ export class ReceiptService {
       new GetObjectCommand({ Bucket: bucket, Key: asset.readyKey }),
     );
     if (!(file.Body instanceof Readable)) throw new NotFoundException();
-    return { body: file.Body, bytes: file.ContentLength };
+    return {
+      body: file.Body,
+      bytes: file.ContentLength,
+      type: filed(asset.mime).type,
+    };
   }
   async remove(subject: string, id: string) {
     const { client, bucket } = this.storage();
