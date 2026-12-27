@@ -558,6 +558,33 @@ export function generateStory(input: {
   });
 }
 
+/** A cover and one empty slide, for starting without the gistboard. */
+export function blankStory(input: {
+  id: string;
+  title: string;
+  template: SpillBoard["template"];
+}): StoryDocument {
+  const story = generateStory({
+    ...input,
+    brief: { template: input.template, moments: [] },
+  });
+  return {
+    ...story,
+    slides: [
+      story.slides[0],
+      {
+        id: "slide-2",
+        type: "context",
+        background: themes[input.template].pages[0],
+        elements: [],
+        transition: "slide",
+        duration: 6000,
+        advance: "tap",
+      },
+    ],
+  };
+}
+
 /** Rename a story and any cover line that still shows its old title. */
 export function retitleStory(story: StoryDocument, title: string) {
   return readStory({

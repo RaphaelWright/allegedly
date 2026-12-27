@@ -3,7 +3,7 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { cookies } from "next/headers";
 import { withAuth } from "@workos-inc/authkit-nextjs";
-import { draft, draftInput, profileInput } from "@allegedly/contracts";
+import { draft, newDraftInput, profileInput } from "@allegedly/contracts";
 import { accounts } from "@/lib/auth-flow";
 import { workspace, WorkspaceError } from "@/lib/workspace";
 import { z } from "zod";
@@ -28,8 +28,12 @@ export async function completeProfile(_: string, form: FormData) {
   return "saved";
 }
 export async function saveDraft(form: FormData) {
-  const data = draftInput.parse({ title: form.get("title") });
   const id = form.get("id");
+  const scratch = !id && form.get("start") === "scratch";
+  const data = newDraftInput.parse({
+    title: form.get("title"),
+    ...(scratch && { template: form.get("template") }),
+  });
   const response = await workspace(
     id ? "drafts/" + z.uuid().parse(id) : "drafts",
     id ? "PATCH" : "POST",
@@ -38,7 +42,7 @@ export async function saveDraft(form: FormData) {
   revalidatePath("/desk", "layout");
   const saved = draft.parse(await response.json());
   if (id) redirect("/desk/" + (saved.published ? "gists" : "drafts"));
-  redirect("/desk/gists/" + saved.id + "/spill");
+  redirect("/desk/gists/" + saved.id + (scratch ? "/edit" : "/spill"));
 }
 export async function deleteDraft(form: FormData) {
   await workspace("drafts/" + z.uuid().parse(form.get("id")), "DELETE");

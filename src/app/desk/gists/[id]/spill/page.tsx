@@ -1,4 +1,4 @@
-import { aesthetics } from "@allegedly/contracts";
+import { aesthetics, readStory } from "@allegedly/contracts";
 import { Wordmark } from "@/components/Brand";
 import { Gistboard } from "@/features/gistboard/Gistboard";
 import { getDraft, getProfile, getReceipts } from "@/lib/workspace";
@@ -30,9 +30,10 @@ export default async function Page({
         files={receipts.map(({ id, label, kind }) => ({ id, label, kind }))}
         initial={
           draft.brief ?? {
-            template:
-              aesthetics.find((name) => name === user.aesthetic) ??
-              aesthetics[0],
+            template: draft.document
+              ? readStory(draft.document).template
+              : (aesthetics.find((name) => name === user.aesthetic) ??
+                aesthetics[0]),
             moments: [],
           }
         }

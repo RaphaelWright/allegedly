@@ -8,7 +8,7 @@ The Nest API uses /v1. The web server forwards a verified session access token a
 | GET /v1/me | Create or load the signed-in creator profile |
 | PATCH /v1/me | Save displayName, lowercase username and aesthetic |
 | GET /v1/drafts | Current creator’s drafts ordered by latest change |
-| POST /v1/drafts | Create a titled draft |
+| POST /v1/drafts | Create a titled draft. With a template, it starts with a cover and an empty slide |
 | PATCH /v1/drafts/:id | Rename an owned draft |
 | DELETE /v1/drafts/:id | Remove an owned draft |
 | GET /v1/drafts/:id | Title, revision, gistboard and story document |

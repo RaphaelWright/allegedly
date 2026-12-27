@@ -99,4 +99,8 @@ All 74 API tests passed on disposable PostgreSQL with eleven migrations. The fou
 
 ### Drawing and screenshot markup
 
-All 79 API tests passed on disposable PostgreSQL. The five new ones, in editor.test.mjs, cover where strokes land, long scribbles, presses between lines, the size limit, saving and malformed strokes. Headless Chrome passed 25 checks with simulated touch and mouse, from drawing to a friend's view, at 320, 360, 390 and 1280px. axe found no problems. The receipt picture was a stand-in, not a file from R2. The earlier browser suites have not been rerun. Not tested: real phones, styluses, Safari and in-app browsers.
+All 79 API tests passed on disposable PostgreSQL. The five new ones, in editor.test.mjs, cover where strokes land, long scribbles, presses between lines, the size limit, saving and malformed strokes. Headless Chrome passed 25 checks with simulated touch and mouse, from drawing to a friend's view, at 320, 360, 390 and 1280px. axe found no problems. The receipt picture was a stand-in, not a file from R2. The slide editor suite was rerun and passed all 21 checks. Not tested: real phones, styluses, Safari and in-app browsers.
+
+### Start from scratch
+
+All 80 API tests passed on disposable PostgreSQL. The new one covers each look, renaming, bad input and drafts that use the gistboard. Headless Chrome passed 14 checks from the title to publishing, at 320, 390 and 1280px, with no axe problems. The drawing and slide editor suites passed on the same build. The other earlier browser suites have not been rerun since replies.

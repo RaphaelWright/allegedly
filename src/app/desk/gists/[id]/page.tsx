@@ -39,7 +39,7 @@ export default async function Page({
       </p>
       <p className="preview-note">
         <a className="text-link" href={edit}>
-          Back to my gistboard
+          {draft.brief ? "Back to my gistboard" : "Use the gistboard instead"}
         </a>
       </p>
     </main>

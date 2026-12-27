@@ -24,6 +24,10 @@ export const profile = z.object({
 export const draftInput = z.strictObject({
   title: z.string().trim().min(1).max(120),
 });
+/** With a template, the draft skips the gistboard and starts with blank slides. */
+export const newDraftInput = draftInput.extend({
+  template: z.enum(aesthetics).optional(),
+});
 export const draft = z.object({
   id: z.uuid(),
   title: z.string(),

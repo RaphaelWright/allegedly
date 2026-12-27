@@ -304,3 +304,34 @@ test("old saved answers still open and build", async () => {
   assert.equal(board.moments[0].type, "cast");
   await stories.generate(owner, id, { revision });
 });
+
+test("a gist started from scratch opens with a cover and an empty slide", async () => {
+  for (const template of aesthetics) {
+    const made = await users.save(owner, { title: "No board", template });
+    assert.equal(made.slideCount, 2);
+    const { document, brief, edited, revision } = await stories.detail(
+      owner,
+      made.id,
+    );
+    const story = readStory(document);
+    assert.deepEqual([story.id, story.template], [made.id, template]);
+    assert.ok(story.slides[0].elements.some((e) => e.text === "No board"));
+    assert.deepEqual(story.slides[1].elements, []);
+    // Edited, so the gistboard asks before it replaces the slides.
+    assert.deepEqual([brief, edited, revision], [null, true, 1]);
+    await stories.saveDocument(owner, made.id, { revision, document: story });
+    const renamed = await users.save(owner, { title: "Renamed" }, made.id);
+    assert.equal(renamed.title, "Renamed");
+  }
+  const board = await users.save(owner, { title: "With a board" });
+  assert.equal(board.slideCount, 0);
+  assert.equal((await stories.detail(owner, board.id)).document, null);
+  await assert.rejects(users.save(owner, { title: "x", template: "Nope" }), {
+    status: 400,
+  });
+  // A rename cannot reset the slides.
+  await assert.rejects(
+    users.save(owner, { title: "x", template: "Classified" }, board.id),
+    { status: 400 },
+  );
+});

@@ -13,10 +13,13 @@ import {
   Post,
   UseGuards,
 } from "@nestjs/common";
+import { randomUUID } from "node:crypto";
 import { ApiBearerAuth } from "@nestjs/swagger";
 import { Prisma, PrismaClient } from "@prisma/client";
 import {
+  blankStory,
   draftInput,
+  newDraftInput,
   profileInput,
   readStory,
   retitleStory,
@@ -110,18 +113,36 @@ export class WorkspaceService {
       waiting: invitations.reduce((sum, link) => sum + link._count.sessions, 0),
     }));
   }
+  private async create(subject: string, body: unknown) {
+    const parsed = newDraftInput.safeParse(body);
+    if (!parsed.success)
+      throw new BadRequestException("Check the title and look.");
+    const { title, template } = parsed.data;
+    const owner = await this.user(subject);
+    const id = randomUUID();
+    const document = template && blankStory({ id, title, template });
+    return listed(
+      await this.db.gist.create({
+        data: {
+          id,
+          ownerId: owner.id,
+          title,
+          // Counts as edited, so the gistboard asks before replacing it.
+          ...(document && {
+            document,
+            edited: true,
+            slideCount: document.slides.length,
+          }),
+        },
+        select: draftFields,
+      }),
+    );
+  }
   async save(subject: string, body: unknown, id?: string) {
+    if (!id) return this.create(subject, body);
     const parsed = draftInput.safeParse(body);
     if (!parsed.success)
       throw new BadRequestException("A title of 1–120 characters is required.");
-    const owner = await this.user(subject);
-    if (!id)
-      return listed(
-        await this.db.gist.create({
-          data: { ownerId: owner.id, ...parsed.data },
-          select: draftFields,
-        }),
-      );
     const { title } = parsed.data;
     return this.db.$transaction(async (tx) => {
       const gist = await lockGist(tx, subject, id);

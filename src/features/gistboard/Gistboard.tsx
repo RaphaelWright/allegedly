@@ -15,15 +15,11 @@ import { generateGist } from "@/app/desk/story-actions";
 import { newId } from "@/features/editor/store";
 import { AddMoment } from "./AddMoment";
 import { blank, kindOrder, kinds, type BoardFile, type Kind } from "./kinds";
+import { looks } from "./looks";
 import { MomentCard } from "./MomentCard";
 import { createBoardSaver, type BoardStatus } from "./saver";
 import "./gistboard.css";
 
-const looks: Record<SpillBoard["template"], string> = {
-  Classified: "Manila folders, stamps and evidence.",
-  "Hot Off The Press": "Tabloid headlines and flash photography.",
-  "Dear Diary": "Lined paper, tape and a sealed envelope.",
-};
 const statuses: Record<BoardStatus, string> = {
   saved: "Saved",
   waiting: "Saving…",
