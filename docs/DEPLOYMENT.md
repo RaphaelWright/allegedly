@@ -1,15 +1,15 @@
 # Test deployment
 
-Status: the API is live on Railway since 2026-12-27. The web app is not deployed.
+Status: both are live since 2026-12-27 with development data. The API runs on Railway and the web app on Cloudflare Workers at https://allegedly.0xt00thlesss.workers.dev.
 
-- Address: https://api-development-267b9be9.up.railway.app
+- API address: https://api-development-267b9be9.up.railway.app
 - Railway project allegedly, environment development, service api. The production environment is empty.
 
-The web app will go to a Vercel preview. Both run in US East beside Neon. vercel.json and .railway/railway.ts hold the build settings. railway.json is gone because Railway does not accept it for new services.
+The API runs in US East beside Neon. wrangler.jsonc and .railway/railway.ts hold the settings. vercel.json is unused for now. railway.json is gone because Railway does not accept it for new services.
 
 ## Deploying the API
 
-The service builds from main on GitHub, and Railway is set to deploy each push. That was turned on 2026-12-27 and has not yet been seen working. Apply migrations before pushing code that needs them.
+The service builds from main on GitHub, and Railway deploys each push, as does Cloudflare. Seen working on 2026-12-27. Apply migrations before pushing code that needs them.
 
 To deploy by hand, link the Railway CLI to the development environment and run from the repository root:
 
@@ -23,13 +23,16 @@ It uses the Neon development branch, WorkOS staging and the development R2 bucke
 ## Settings
 
 - Railway: DATABASE_URL, DATABASE_URL_UNPOOLED, WORKOS_CLIENT_ID, R2_ACCOUNT_ID, R2_ACCESS_KEY_ID, R2_SECRET_ACCESS_KEY and R2_BUCKET. WORKOS_ISSUER is optional and unset. Do not set NODE_ENV as a variable, because the install would skip the build tools.
-- Vercel, preview only: the names in .env.local. API_BASE_URL is the Railway address. SITE_URL and NEXT_PUBLIC_WORKOS_REDIRECT_URI use the fixed test address and are read at build time.
-- WorkOS staging: add the test address with /callback, and the logout return address.
-- R2 CORS: add the test origin for GET and PUT.
+- Cloudflare: the names in .env.local. API_BASE_URL is the Railway address. SITE_URL and NEXT_PUBLIC_WORKOS_REDIRECT_URI use the web address.
+- WorkOS staging: add the web address with /callback.
+- R2 CORS: allow PUT with Content-Type from the web address, with no slash at the end.
+
+## Web app on Cloudflare
+
+- Set runtime values as secrets, because a deploy deletes plain text variables added in the dashboard. Set NEXT_PUBLIC_WORKSPACE_ENABLED, NEXT_PUBLIC_WORKOS_REDIRECT_URI and SITE_URL as build variables too.
+- Workers rejects some fetch options that Node accepts, such as redirect "error". Test server changes with `npm run preview`.
 
 ## Before inviting anyone
 
-- The owner also connected the web app to Cloudflare Workers Builds, from main. Request logging is off in wrangler.jsonc because invitation paths contain tokens. Keep it off.
-- Keep Vercel Authentication on. Friends without access need a shareable link from Vercel.
-- Vercel request logs include paths, and an invitation path contains its token. The app cannot turn this off. Use test stories only, and settle it before launch.
+- Request logging is off in wrangler.jsonc because invitation paths contain tokens. Keep it off.
 - The API address is public. Every route except health checks for a signed-in creator or an invitation. The API docs page is off there.

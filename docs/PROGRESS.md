@@ -58,4 +58,4 @@ Both agents share ownership. The previous design and backend assignments describ
 - [x] API live on Railway in US East, using development data. Settings are in .railway/railway.ts, with the railway package added for it.
 - [x] Checked from outside: health, hidden API docs, refused signed-out requests, a database lookup, and no secrets in the service log.
 - [ ] A signed-in request, an upload and a voice note on Railway.
-- [ ] Web app on Vercel.
+- [x] Web app live on Cloudflare Workers. Backend calls no longer use a redirect option that Workers rejects.

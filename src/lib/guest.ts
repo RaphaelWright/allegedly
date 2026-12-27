@@ -17,7 +17,8 @@ export async function guestApi(
   return fetch(new URL("/v1/guest/" + path, process.env.API_BASE_URL), {
     method,
     cache: "no-store",
-    redirect: "error",
+    // Never follow. Cloudflare Workers rejects "error".
+    redirect: "manual",
     headers: {
       "Content-Type": "application/json",
       "X-Invitation": token,

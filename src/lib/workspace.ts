@@ -23,7 +23,8 @@ export async function workspace(path: string, method = "GET", body?: unknown) {
     {
       method,
       cache: "no-store",
-      redirect: "error",
+      // Never follow. Cloudflare Workers rejects "error".
+      redirect: "manual",
       headers: {
         Authorization: "Bearer " + accessToken,
         "Content-Type": "application/json",
