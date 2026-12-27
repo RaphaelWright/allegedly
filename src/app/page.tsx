@@ -6,6 +6,7 @@ import StoryDeck from "@/features/Deck";
 import Desk from "@/features/Desk";
 import { faq } from "@/features/content";
 import Observer from "@/components/Observer";
+import { legal } from "./(legal)/legal";
 function Problem() {
   return (
     <section className="section split problem">
@@ -97,22 +98,22 @@ function Privacy() {
             Choose who gets the link, who gets to watch and when the story
             disappears.
           </p>
-          <small>PLANNED PRIVACY CONTROLS</small>
+          <small>WHAT YOU CONTROL</small>
           <ul>
             {[
-              "Private invitations",
-              "Guest access controls",
-              "Expiring links",
-              "Optional PIN protection",
-              "Personal information redaction",
-              "Revocable access",
+              "Private links",
+              "Who gets let in",
+              "Links that expire",
+              "A PIN, if you want one",
+              "Covering names in screenshots",
+              "Taking it all back",
             ].map((t) => (
               <li key={t}>{t}</li>
             ))}
           </ul>
           <p className="fine">
             Share responsibly. Ask before including someone else’s personal
-            details.
+            details. <a href="/privacy">Read the privacy notice</a>
           </p>
         </div>
       </div>
@@ -218,9 +219,9 @@ export default function Home() {
             <a href="#how">How it works</a>
             <a href="#templates">Templates</a>
             <Launch kind="demo">Watch a demo</Launch>
-            <a href="#privacy">Privacy</a>
-            <Launch kind="terms">Terms</Launch>
-            <Launch kind="contact">Contact</Launch>
+            <a href="/privacy">Privacy</a>
+            <a href="/terms">Terms</a>
+            <a href={"mailto:" + legal.contact}>Contact</a>
           </nav>
         </div>
         <Wordmark />

@@ -59,38 +59,38 @@ export const faq = [
   ],
   [
     "Do my friends need to download anything?",
-    "The demo opens right in their browser. That’s the plan for shared stories too.",
+    "No. Your private link opens right in their browser.",
   ],
   [
     "Do my friends need an account?",
-    "We’re designing guest viewing for invited friends. You can already try the demo without signing in.",
+    "No. They can watch, vote, react and comment without one.",
   ],
   [
     "Can I share a gist through WhatsApp or Snapchat?",
-    "The plan is one link you can drop into your favourite chat, including WhatsApp and Snapchat.",
+    "Yes. It’s one link, so drop it into whichever chat you like.",
   ],
   [
     "Can I control who sees my story?",
-    "Guest controls and invitations are planned. We’ll explain exactly how they work when sharing launches.",
+    "Anyone with the link can open it, so choose who gets it. You can add a PIN, approve each person, set it to expire, remove someone or turn the link off.",
   ],
   [
     "Can I update a story after sharing it?",
-    "Story updates are on the roadmap. The plot deserves a follow-up.",
+    "Yes. Edit it, publish the changes, and the same link shows the new version.",
   ],
   [
     "Can I make more than one episode?",
-    "Episodes are planned for the stories that need a second sitting.",
+    "Not yet. Episodes are planned for the stories that need a second sitting.",
   ],
   [
     "Is Allegedly free?",
-    "The preview is free to explore. Pricing for the full product hasn’t been announced.",
+    "Right now, yes. Pricing for extras hasn’t been announced.",
   ],
   [
     "Can people screenshot my stories?",
-    "Assume anyone who can view a story can save or share what they see. Get permission before including someone else’s details.",
+    "Yes. Assume anyone who can view a story can save or share what they see. Get permission before including someone else’s details.",
   ],
   [
     "When can I start using it?",
-    "You can explore the demo and templates today. The story creator is in development, with a launch date still to come.",
+    "Now, if you’re 18 or over. Make an account and start spilling.",
   ],
 ];

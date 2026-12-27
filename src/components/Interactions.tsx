@@ -7,7 +7,7 @@ import { Icon } from "./Icon";
 const Story = dynamic(() => import("@/features/Story"), {
   loading: () => <p>Gathering the facts…</p>,
 });
-type Kind = "menu" | "launch" | "demo" | "terms" | "contact" | "template";
+type Kind = "menu" | "launch" | "demo" | "template";
 type Panel = { kind: Kind; index?: number };
 const Panels = createContext<(p: Panel) => void>(() => {});
 export function Launch({
@@ -160,23 +160,13 @@ export function Experience({ children }: { children: React.ReactNode }) {
                 <Icon name="out" />
               </button>
             </>
-          ) : panel.kind === "template" ? (
+          ) : (
             <div className={"preview theme-" + panel.index}>
               <small>{sample.label}</small>
               <h2>{sample.title}</h2>
               <p>{sample.sample}</p>
               <b>{sample.name} · Sample page</b>
             </div>
-          ) : (
-            <>
-              <small>ISSUE 001</small>
-              <h2>{panel.kind === "terms" ? "Terms" : "Contact"}</h2>
-              <p>
-                {panel.kind === "terms"
-                  ? "Product terms will be published here when the story platform launches."
-                  : "Our public contact channel will be listed here when it opens."}
-              </p>
-            </>
           )}
         </dialog>
       )}

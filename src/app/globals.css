@@ -871,6 +871,9 @@ em {
   columns: 2;
   font-size: 14px;
 }
+.privacy .fine a {
+  text-decoration: underline;
+}
 .privacy .fine {
   margin-top: 15px;
   font-size: 14px;

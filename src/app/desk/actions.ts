@@ -14,14 +14,17 @@ import { workspace, WorkspaceError } from "@/lib/workspace";
 import { z } from "zod";
 
 export async function completeProfile(_: string, form: FormData) {
-  const result = profileInput.safeParse(
-    Object.fromEntries(
+  if (!form.has("agreed"))
+    return "Allegedly is for people aged 18 and over who accept the terms.";
+  const result = profileInput.safeParse({
+    ...Object.fromEntries(
       ["displayName", "username", "aesthetic"].map((key) => [
         key,
         form.get(key),
       ]),
     ),
-  );
+    agreed: true,
+  });
   if (!result.success) return "Check your name, username and template.";
   try {
     await workspace("me", "PATCH", result.data);

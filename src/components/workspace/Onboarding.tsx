@@ -86,6 +86,20 @@ export function Onboarding() {
                 </label>
               ))}
             </fieldset>
+            <label className="agree">
+              <input type="checkbox" name="agreed" required />
+              <span>
+                I’m 18 or over, I agree to the{" "}
+                <a href="/terms" target="_blank">
+                  terms
+                </a>{" "}
+                and I’ve read the{" "}
+                <a href="/privacy" target="_blank">
+                  privacy notice
+                </a>
+                .
+              </span>
+            </label>
             {result && <p role="alert">{result}</p>}
             <button type="button" onClick={() => setStep(2)}>
               Edit my name

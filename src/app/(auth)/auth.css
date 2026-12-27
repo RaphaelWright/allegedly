@@ -119,3 +119,11 @@
     right: auto;
   }
 }
+.auth-page footer p {
+  margin-top: 10px;
+  font-size: 15px;
+}
+.auth-page footer p a {
+  display: inline;
+  text-decoration: underline;
+}

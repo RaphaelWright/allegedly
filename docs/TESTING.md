@@ -114,3 +114,7 @@ The drawing, start from scratch, replies, guest controls, Inbox, Shared With Me 
 ### Account deletion
 
 All 85 API tests passed on disposable PostgreSQL with twelve migrations. The five new ones cover what is deleted, stale sign-ins, answers left elsewhere, refused files and deletions racing with new work. Headless Chrome passed 17 checks at 320, 390 and 1280px: the warning, the typed username, a friend's open story, a second device, and a sign-in that could not be deleted at first. WorkOS was a stand-in and storage was switched off, so neither has been tried for real.
+
+### Privacy, terms and age
+
+All 85 API tests passed on disposable PostgreSQL with thirteen migrations, now including the age rule. Headless Chrome passed 25 checks: both pages at 320, 390 and 1280px, the links to them, setting up an account with and without agreeing, and the framing rules on four pages. axe found no problems.

@@ -139,3 +139,9 @@ Everything drawn before Done is one item, which keeps a busy slide within its 40
 Deletion is immediate, with no waiting period. The warning lists what goes and the username must be typed. The owner chose to leave a person's answers on other people's stories.
 
 The web app deletes the WorkOS user, not Nest, because only the web app holds the WorkOS key. The database goes first: if a step fails, a leftover sign-in is harmless, but a leftover story is not.
+
+## 2026-12-27 · 18 and over, and who runs it
+
+The owner set the minimum age at 18 and named Allegedly Inc. as the operator, with one contact address for privacy questions and reports. That person reads reports, which reporting and blocking were waiting for.
+
+Age is stated, not checked. New accounts must tick a box, and private links say 18 and over. Accounts made before this were not asked.

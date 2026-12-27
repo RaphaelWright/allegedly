@@ -13,6 +13,8 @@ model User {
   username String? @unique
   displayName String?
   aesthetic String?
+  // When they said they are 18 or over and accepted the terms.
+  agreedAt DateTime?
   drafts Gist[]
   assets Asset[]
   kept GuestSession[]

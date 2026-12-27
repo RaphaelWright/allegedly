@@ -49,6 +49,7 @@ async function person() {
     username,
     displayName: "Jess",
     aesthetic: "Classified",
+    agreed: true,
   });
   const { id } = await users.user(subject);
   return { subject, username, id };
@@ -152,6 +153,7 @@ test("a deleted account cannot come back through an open device", async () => {
       username: jess.username,
       displayName: "Jess",
       aesthetic: "Classified",
+      agreed: true,
     }),
     gone,
   );
@@ -165,6 +167,7 @@ test("a deleted account cannot come back through an open device", async () => {
     username: jess.username,
     displayName: "New",
     aesthetic: "Classified",
+    agreed: true,
   });
   // Only a hash of the sign-in is kept.
   const row = await db.closedAccount.findUnique({

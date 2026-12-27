@@ -9,3 +9,5 @@ Migration 202612270002_receipts adds Asset. Migration 202612270003_story_documen
 Migration 202612270011_replies adds Comment.parentId, which deletes replies with their comment, and makes Comment.sessionId optional. A comment without a session was written by the creator.
 
 Migration 202612270012_close_account adds ClosedAccount, a hash of each deleted sign-in, and Leftover, files of deleted accounts that storage has not confirmed deleting.
+
+Migration 202612270013_agreement adds User.agreedAt, when the person said they are 18 or over and accepted the terms.

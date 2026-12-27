@@ -1,0 +1,94 @@
+.fine-print {
+  max-width: 760px;
+  margin: 0 auto;
+  padding: 20px 20px 48px;
+}
+.fine-print > header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 24px;
+  padding-bottom: 12px;
+  border-bottom: 2px solid;
+}
+.fine-print > header .wordmark {
+  display: block;
+  width: 170px;
+  height: auto;
+}
+.fine-print > header nav {
+  display: flex;
+  gap: 20px;
+}
+.fine-print > header nav a {
+  min-height: 44px;
+  display: grid;
+  place-items: center;
+  font-weight: 700;
+}
+.fine-print main {
+  position: relative;
+  margin: 44px 0 32px;
+  padding: 36px clamp(18px, 6vw, 52px) 44px;
+  border: 2px solid var(--color-ink);
+  background: var(--color-white);
+  box-shadow: 6px 7px 0 var(--color-ink);
+  overflow-wrap: anywhere;
+}
+.fine-print main > .kiss {
+  position: absolute;
+  top: -26px;
+  right: 24px;
+  width: 76px;
+  height: auto;
+  rotate: 10deg;
+}
+.fine-print h1 {
+  font: italic 400 clamp(46px, 12vw, 84px) / 0.95 var(--display);
+  text-transform: uppercase;
+}
+.fine-print .short {
+  margin: 20px 0 24px;
+  padding: 18px 20px;
+  border: 2px solid var(--color-ink);
+  background: var(--color-butter);
+  rotate: -0.6deg;
+}
+.fine-print h2 {
+  margin: 38px 0 10px;
+  font: italic 400 clamp(26px, 6vw, 34px) / 1.05 var(--display);
+  text-transform: uppercase;
+  scroll-margin-top: 20px;
+}
+.fine-print :is(main, footer) :is(p, li) {
+  max-width: none;
+  font-size: 17px;
+  line-height: 1.55;
+}
+.fine-print main p + p {
+  margin-top: 12px;
+}
+.fine-print ul {
+  margin: 10px 0;
+  padding-left: 1.2rem;
+  list-style: disc;
+}
+.fine-print li + li {
+  margin-top: 8px;
+}
+.fine-print :is(main, footer) a {
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.fine-print > footer {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 6px 24px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+}

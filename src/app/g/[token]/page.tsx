@@ -38,6 +38,19 @@ export default async function Page({
         friend={friend}
         spill={friend ? "/desk/spill" : signUp ? "/sign-up" : "/"}
       />
+      {/* New tabs, so nobody loses their place in the story. */}
+      <footer className="guest-print">
+        <span>For people aged 18 and over.</span>{" "}
+        <a href="/privacy" target="_blank">
+          Privacy
+        </a>
+        <a href="/terms" target="_blank">
+          Terms
+        </a>
+        <a href="/terms#report" target="_blank">
+          Report this story
+        </a>
+      </footer>
     </main>
   );
 }

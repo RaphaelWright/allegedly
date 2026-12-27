@@ -28,7 +28,7 @@ Run `npm run build -w @allegedly/contracts`, `npm run generate -w @allegedly/api
 
 ## Blocked on the owner
 
-Neon project lucky-smoke-97599233 is linked and both connections were checked from this machine. Local work uses the non-expiring development branch, which has all twelve migrations. Production has the same twelve and holds real accounts. Apply new migrations there before pushing code that needs them, and never migrate it without the owner’s approval.
+Neon project lucky-smoke-97599233 is linked and both connections were checked from this machine. Local work uses the non-expiring development branch, which has all thirteen migrations. Production has the first twelve, still needs 202612270013_agreement, and holds real accounts. Apply new migrations there before pushing code that needs them, and never migrate it without the owner’s approval.
 
 WorkOS is configured and the custom account pages in src/app/(auth) work against staging. Account emails go through Resend. The owner still needs to set RESEND_API_KEY, turn off the default WorkOS emails and verify a sending domain. See AUTHENTICATION.md. R2 is configured and upload, processing, signed reads and deletion were checked against the real bucket. Its CORS rule allows uploads from http://localhost:3000, and browser uploads were checked. Add the production origin before launch. See ENVIRONMENT.md.
 
@@ -38,5 +38,5 @@ The API is live on Railway and the web app on Cloudflare. Production has its own
 
 ## Next, in order
 
-1. Launch readiness: error monitoring, speed, accessibility, and a privacy review with Privacy and Terms pages. Gestures, drawing and microphone recording still need physical phones, iPhones above all.
-2. Rest of the social phase: reporting and blocking. The owner dropped predictions, see DECISIONS.md.
+1. Launch readiness: error monitoring, speed and accessibility. Gestures, drawing and microphone recording still need physical phones, iPhones above all.
+2. Rest of the social phase: reporting and blocking. Reports go to the address in src/app/(legal)/legal.ts. The owner dropped predictions, see DECISIONS.md.

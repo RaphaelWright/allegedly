@@ -13,9 +13,24 @@ test("profiles and drafts are isolated across users", async () => {
   try {
     const first = await service.user(owner);
     assert.equal((await service.user(owner)).id, first.id);
-    const input = { username, displayName: "Jess", aesthetic: "Classified" };
+    const input = {
+      username,
+      displayName: "Jess",
+      aesthetic: "Classified",
+      agreed: true,
+    };
     await service.profile(owner, input);
     await assert.rejects(service.profile(friend, input), { status: 409 });
+    // Nobody gets a profile without saying they are 18 and accept the terms.
+    const { agreed: _agreed, ...silent } = input;
+    for (const body of [silent, { ...silent, agreed: false }])
+      await assert.rejects(service.profile(friend, body), { status: 400 });
+    const when = async () =>
+      (await db.user.findUnique({ where: { subject: owner } })).agreedAt;
+    const agreedAt = await when();
+    assert.ok(agreedAt);
+    await service.profile(owner, { ...input, displayName: "Jessica" });
+    assert.deepEqual(await when(), agreedAt);
     await assert.rejects(
       service.profile(owner, { ...input, subject: friend }),
       { status: 400 },

@@ -6,7 +6,7 @@ The Nest API uses /v1. The web server forwards a verified session access token a
 | --- | --- |
 | GET /v1/health | Process liveness |
 | GET /v1/me | Create or load the signed-in creator profile |
-| PATCH /v1/me | Save displayName, lowercase username and aesthetic |
+| PATCH /v1/me | Save displayName, lowercase username and aesthetic. Needs agreed: true, for being 18 or over and accepting the terms |
 | POST /v1/me/close | Delete the account and all it owns. Needs the username typed out |
 | GET /v1/drafts | Current creator’s drafts ordered by latest change |
 | POST /v1/drafts | Create a titled draft. With a template, it starts with a cover and an empty slide |

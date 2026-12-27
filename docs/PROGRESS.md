@@ -145,3 +145,14 @@ Both agents share ownership. The previous design and backend assignments describ
 - [x] Files and sign-ins that cannot be deleted at once are finished later.
 - [x] Migration 202612270012_close_account. Tested on disposable PostgreSQL and applied to Neon development and production.
 - [ ] Not yet tried against real WorkOS or R2. No confirmation email is sent.
+
+## 2026-12-27 · Privacy, terms and age
+
+- [x] Plain-language /privacy and /terms pages, written from the code. Linked from the front page, sign-up and every private link.
+- [x] New accounts confirm they are 18 or over and accept the terms. The time is stored.
+- [x] Private links have Report this story, which leads to the contact address.
+- [x] The front page and its questions describe what exists instead of what was planned.
+- [x] No page can be framed by another site.
+- [x] Migration 202612270013_agreement. Tested on disposable PostgreSQL and applied to Neon development.
+- [ ] Production needs that migration before this code is pushed.
+- [ ] Both pages need a qualified review. The terms do not name a country yet.

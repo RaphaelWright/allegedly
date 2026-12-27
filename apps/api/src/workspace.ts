@@ -99,10 +99,16 @@ export class WorkspaceService {
     if (!parsed.success)
       throw new BadRequestException("Check the profile fields.");
     try {
-      const { displayName, username, aesthetic } = await this.db.$transaction(
-        (tx) => enrol(tx, subject, parsed.data),
-      );
-      return { displayName, username, aesthetic };
+      const { agreed: _agreed, ...data } = parsed.data;
+      return await this.db.$transaction(async (tx) => {
+        const { id, ...saved } = await enrol(tx, subject, data);
+        // Later edits keep the first date.
+        await tx.user.updateMany({
+          where: { id, agreedAt: null },
+          data: { agreedAt: new Date() },
+        });
+        return saved;
+      });
     } catch (err) {
       if (
         err instanceof Prisma.PrismaClientKnownRequestError &&

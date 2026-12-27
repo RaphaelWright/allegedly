@@ -306,3 +306,25 @@
   display: flex;
   gap: 18px;
 }
+.guest .guest-print {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0 18px;
+  margin: 28px 0 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--color-ink);
+  font-size: 14px;
+  text-align: center;
+}
+.guest .guest-print span {
+  flex: 1 0 100%;
+}
+.guest .guest-print a {
+  min-height: 44px;
+  align-content: center;
+  text-decoration: underline;
+}

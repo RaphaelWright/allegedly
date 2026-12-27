@@ -15,6 +15,8 @@ export const profileInput = z.strictObject({
     .toLowerCase()
     .regex(/^[a-z0-9_]{3,24}$/),
   aesthetic: z.enum(aesthetics),
+  /** Aged 18 or over, and accepts the terms. */
+  agreed: z.literal(true),
 });
 export const profile = z.object({
   displayName: z.string().nullable(),

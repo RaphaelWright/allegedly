@@ -43,3 +43,9 @@ Tickets are 32 random bytes, stored as hashes, valid for 30 seconds and used onc
 Everything the account owns goes in one transaction, so its links return 404 at once and open stories close. A device that is still signed in cannot bring the account back: ClosedAccount keeps a hash of the WorkOS user ID, and nothing else about the person. Files are deleted moments later, see STORAGE.md. Neon's restore history can hold deleted rows until its retention period ends, so the privacy notice must say so.
 
 Comments, votes and stickers left as a guest on other people's stories stay, because they were made without the account. Only the tie to it is removed.
+
+## Privacy notice
+
+/privacy and /terms describe what the code does. When something it says changes, such as a new provider, cookie or field, change the page and its date in the same commit. The owner, contact address and date are in src/app/(legal)/legal.ts.
+
+Every page refuses to be framed by another site, so nobody can be tricked into a click on their Desk or Profile.

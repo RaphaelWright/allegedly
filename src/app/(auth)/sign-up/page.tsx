@@ -13,9 +13,15 @@ export default async function Page() {
       note="Make an account and start spilling."
       google
       footer={
-        <a className="text-link" href="/sign-in">
-          I already have an account
-        </a>
+        <>
+          <a className="text-link" href="/sign-in">
+            I already have an account
+          </a>
+          <p>
+            For people aged 18 and over. <a href="/terms">Terms</a> ·{" "}
+            <a href="/privacy">Privacy</a>
+          </p>
+        </>
       }
     >
       <AuthForm

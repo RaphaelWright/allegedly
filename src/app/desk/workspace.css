@@ -836,3 +836,16 @@
 .leave [role="alert"]:empty {
   display: none;
 }
+.workstation .agree {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+}
+.workstation .agree input {
+  width: 24px;
+  height: 24px;
+  flex: none;
+}
+.agree a {
+  text-decoration: underline;
+}
