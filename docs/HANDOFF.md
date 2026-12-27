@@ -25,7 +25,7 @@ WorkOS is configured and the custom account pages in src/app/(auth) work against
 
 ## Test deployment
 
-Prepared but not deployed. See DEPLOYMENT.md. The owner must sign in to Vercel and Railway first.
+The API is live on Railway with development data. The web app is not deployed. Not yet tried there: a signed-in request, an upload or a voice note. See DEPLOYMENT.md.
 
 ## Next, in order
 

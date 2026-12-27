@@ -52,3 +52,10 @@ Both agents share ownership. The previous design and backend assignments describ
 - [x] Permanent crop and cover for receipts. It replaces the image in every gist and published story and deletes the original file. Migration 202612270007_receipt_edits, tested on disposable PostgreSQL and applied to the Neon development branch.
 - [x] Voice notes up to two minutes. Record or choose a file, listen back, place it on a slide, and add a title and written version. They also live in the Receipts vault. No migration.
 - [ ] Image annotation, drawing, animation and transition settings, and starting from scratch. Person card and poll lettering has a fixed size.
+
+## 2026-12-27 · Test hosting
+
+- [x] API live on Railway in US East, using development data. Settings are in .railway/railway.ts, with the railway package added for it.
+- [x] Checked from outside: health, hidden API docs, refused signed-out requests, a database lookup, and no secrets in the service log.
+- [ ] A signed-in request, an upload and a voice note on Railway.
+- [ ] Web app on Vercel.
