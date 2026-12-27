@@ -1,5 +1,6 @@
 import { redirect } from "next/navigation";
 import { Wordmark } from "@/components/Brand";
+import { Live } from "@/components/workspace/Live";
 import { Share } from "@/components/workspace/Share";
 import { getSharing } from "@/lib/workspace";
 import "../../../workspace.css";
@@ -17,6 +18,7 @@ export default async function Page({
   if (!sharing.built) redirect("/desk/gists/" + id + "/spill");
   return (
     <main className="workstation intake">
+      <Live />
       <header className="station-head">
         <a href="/desk" aria-label="Back to my Desk">
           <Wordmark />

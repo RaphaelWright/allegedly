@@ -1,10 +1,11 @@
 "use client";
-import { useCallback, useEffect, useState, useTransition } from "react";
+import { useCallback, useState, useTransition } from "react";
 import type { z } from "zod";
 import type { guestInvitation } from "@allegedly/contracts";
 import type { Opened } from "@/app/g/[token]/actions";
 import { checkInvitation, openInvitation } from "@/app/g/[token]/actions";
 import { Kiss, Spark, Wordmark } from "@/components/Brand";
+import { useLive } from "../live";
 import { GuestStory } from "./GuestStory";
 
 const errors = {
@@ -39,12 +40,7 @@ function Waiting({
     },
     [token, onAnswer],
   );
-  useEffect(() => {
-    const timer = setInterval(() => {
-      if (document.visibilityState === "visible") void check(false);
-    }, recheck);
-    return () => clearInterval(timer);
-  }, [check]);
+  useLive("/g/" + token + "/live", () => void check(false), recheck);
   return (
     <>
       <p className="seal-stamp">Pending approval</p>

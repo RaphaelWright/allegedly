@@ -30,6 +30,7 @@ import {
   storyAssets,
 } from "@allegedly/contracts";
 import { z } from "zod";
+import { LiveHub, room } from "./live.js";
 import { ReceiptService } from "./receipts.js";
 import { checkPin, hashToken, newToken } from "./secrets.js";
 import { type AuthRequest, Subject, WorkOSGuard } from "./auth.js";
@@ -49,6 +50,7 @@ export const openLink = () => ({
   OR: [{ expiresAt: null }, { expiresAt: { gt: new Date() } }],
   gist: { publishedId: { not: null } },
 });
+const creator = { gist: { select: { ownerId: true } } } as const;
 /** A story on someone's Desk, named by its session and their account. */
 export class Kept {
   constructor(
@@ -70,6 +72,7 @@ export class GuestService {
     private readonly db: Database,
     private readonly receipts: ReceiptService,
     private readonly social: SocialService,
+    private readonly live: LiveHub = new LiveHub(),
   ) {}
 
   /** A kept story opens with the account that kept it, not the link. */
@@ -81,7 +84,7 @@ export class GuestService {
         expiresAt: { gt: new Date() },
         invitation: openLink(),
       },
-      include: { invitation: true },
+      include: { invitation: { include: creator } },
     });
     if (!found) throw new NotFoundException();
     const { invitation, ...guest } = found;
@@ -97,6 +100,7 @@ export class GuestService {
         tokenHash: hashToken(parsed.data),
         ...openLink(),
       },
+      include: creator,
     });
     if (!found) throw new NotFoundException();
     return found;
@@ -122,14 +126,20 @@ export class GuestService {
     return { invitation, guest };
   }
 
-  /** Admit a guest and load the version they are allowed to see. */
-  private async enter(token: unknown, session: unknown): Promise<Visit> {
-    const { invitation, guest } =
+  /** A guest who has not been removed, though they may still be waiting. */
+  private async known(token: unknown, session: unknown) {
+    const found =
       token instanceof Kept
         ? await this.keptBy(token)
         : await this.byLink(token, session);
+    if (found.guest.removedAt) throw refuse("removed");
+    return found;
+  }
+
+  /** Admit a guest and load the version they are allowed to see. */
+  private async enter(token: unknown, session: unknown): Promise<Visit> {
+    const { invitation, guest } = await this.known(token, session);
     const { gistId, reactions, comments } = invitation;
-    if (guest.removedAt) throw refuse("removed");
     if (guest.waiting) throw refuse("waiting");
     const version = await this.db.storyVersion.findFirst({
       where: { publishedFor: { id: gistId } },
@@ -138,6 +148,7 @@ export class GuestService {
     return {
       guest,
       gistId,
+      ownerId: invitation.gist.ownerId,
       can: { react: reactions, comment: comments },
       version: version.number,
       story: readStory(version.document),
@@ -191,6 +202,7 @@ export class GuestService {
         expiresAt,
       },
     });
+    this.live.ping(room.owner(invitation.gist.ownerId));
     return { session: ticket, expiresAt };
   }
 
@@ -249,6 +261,24 @@ export class GuestService {
           ?.id ?? null,
       kept: token instanceof Kept,
     };
+  }
+
+  /** The parts of a story that change while it is open. */
+  async current(token: unknown, session: unknown) {
+    const visit = await this.enter(token, session);
+    return { version: visit.version, social: await this.social.view(visit) };
+  }
+
+  /** Waiting guests only hear about their own place at the door. */
+  async listen(token: unknown, session: unknown) {
+    const { guest, invitation } = await this.known(token, session);
+    return this.live.issue([
+      room.guest(guest.id),
+      room.door(invitation.id),
+      ...(guest.waiting
+        ? []
+        : [room.link(invitation.id), room.gist(invitation.gistId)]),
+    ]);
   }
 
   /** Put this story on the Desk of the person signed in. */
@@ -356,6 +386,16 @@ export class GuestController {
   ) {
     const { body, bytes, type } = await this.guests.media(token, session, id);
     return new StreamableFile(body, { type, length: bytes });
+  }
+  @Get("social")
+  @Header("Cache-Control", "no-store")
+  current(@Link() token: unknown, @Headers(guest) session?: string) {
+    return this.guests.current(token, session);
+  }
+  @Post("live")
+  @Header("Cache-Control", "no-store")
+  listen(@Link() token: unknown, @Headers(guest) session?: string) {
+    return this.guests.listen(token, session);
   }
   @Put("progress")
   progress(

@@ -88,3 +88,7 @@ All 60 API tests passed on disposable PostgreSQL with nine migrations. The five 
 ### Shared With Me and saved place
 
 All 66 API tests passed on disposable PostgreSQL with ten migrations. The six new ones cover resuming, stale pages, other accounts, closed links, removal, duplicate links and deleted accounts. Headless Chrome passed 16 new checks and all twelve earlier suites. Some suites change the same test gists, so inbox and mark needed fresh data.
+
+### Live updates
+
+All 70 API tests passed. The four new ones use a real socket server and cover tickets, who hears about what, waiting guests and hanging up. Headless Chrome passed 13 live checks with up to eight pages open, including blocked sockets and going offline while typing, and all thirteen earlier suites. Changes reached other pages in under a second on one computer. Not tested: real phone networks and in-app browsers.

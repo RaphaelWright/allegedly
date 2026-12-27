@@ -9,6 +9,7 @@ import type {
 } from "@allegedly/contracts";
 import { deleteDraft, logout, saveDraft } from "@/app/desk/actions";
 import { Inbox } from "./Inbox";
+import { Live } from "./Live";
 import { Receipts } from "./Receipts";
 import { Shared } from "./Shared";
 import { StationIcon } from "./StationIcon";
@@ -107,6 +108,7 @@ export function Desk({
   const selected = folders.find(([key]) => key === folder);
   return (
     <main className="workstation">
+      <Live />
       <header className="station-head">
         <a href="/desk">
           <Wordmark />

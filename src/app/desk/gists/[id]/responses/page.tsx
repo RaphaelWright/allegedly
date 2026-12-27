@@ -1,5 +1,6 @@
 import { deleteComment, removeCommenter } from "@/app/desk/share-actions";
 import { Wordmark } from "@/components/Brand";
+import { Live } from "@/components/workspace/Live";
 import { Seen } from "@/components/workspace/Inbox";
 import { getResponses } from "@/lib/workspace";
 import "../../../workspace.css";
@@ -14,6 +15,7 @@ export default async function Page({
     await getResponses(id);
   return (
     <main className="workstation intake">
+      <Live />
       <header className="station-head">
         <a href="/desk" aria-label="Back to my Desk">
           <Wordmark />

@@ -105,3 +105,13 @@ Keeping is a button, never automatic, because it ties an account to an anonymous
 Link tokens are stored only as hashes, so the Desk cannot rebuild a link. A kept story opens with its guest session ID and the account that kept it. The session stays the same guest, so removal, approval and link rules apply unchanged.
 
 The saved place is the slide's content fingerprint, like votes. If a republish drops that slide, the story starts from the beginning.
+
+## 2026-12-27 · Live updates
+
+The socket only says that something changed. Pages then fetch through the same checked routes as before, so there is one place that decides who may see what.
+
+Browsers connect to the API directly, because holding sockets open through Workers needs Durable Objects. They cannot send headers with a socket, so the web app fetches a single-use ticket first. It goes in the first message, never in the address, which hosts may log.
+
+Rooms and tickets live in the memory of one API process. Before adding a second Railway replica, move pings to a shared channel. Postgres LISTEN was avoided because it keeps Neon awake.
+
+Creator pages check that the site and API answer before refreshing. A failed Next.js refresh replaces the page and loses what is being typed.

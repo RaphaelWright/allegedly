@@ -24,6 +24,7 @@ import {
   readStory,
 } from "@allegedly/contracts";
 import { Subject, WorkOSGuard } from "./auth.js";
+import { LiveHub, room } from "./live.js";
 import { hashPin, hashToken, newToken } from "./secrets.js";
 import { keepReceipts } from "./stories.js";
 import { Database, lockGist } from "./workspace.js";
@@ -35,7 +36,10 @@ const shownGuests = 100;
 /** What a creator does to publish a gist and hand out links to it. */
 @Injectable()
 export class SharingService {
-  constructor(private readonly db: Database) {}
+  constructor(
+    private readonly db: Database,
+    private readonly live: LiveHub = new LiveHub(),
+  ) {}
 
   async detail(subject: string, id: string) {
     const gist = await this.db.gist.findFirst({
@@ -130,6 +134,7 @@ export class SharingService {
       });
       await keepReceipts(tx, { ...gist, publishedId: version.id });
     });
+    this.live.ping(room.gist(id));
   }
 
   async unpublish(subject: string, id: string) {
@@ -138,6 +143,7 @@ export class SharingService {
       await tx.gist.update({ where: { id }, data: { publishedId: null } });
       await keepReceipts(tx, { ...gist, publishedId: null });
     });
+    this.live.end(room.gist(id));
   }
 
   async createLink(subject: string, id: string, body: unknown) {
@@ -195,6 +201,7 @@ export class SharingService {
           data: { waiting: false },
         });
     });
+    this.live.ping(room.door(linkId));
   }
 
   /**
@@ -226,6 +233,9 @@ export class SharingService {
       await tx.reaction.deleteMany(theirs);
       await tx.comment.deleteMany(theirs);
     });
+    // Hanging up makes them ask again, now with the right rooms.
+    this.live.end(room.guest(guestId));
+    this.live.ping(room.gist(id));
   }
 
   /**
@@ -238,6 +248,7 @@ export class SharingService {
       data: { revokedAt: new Date() },
     });
     if (!count) throw new NotFoundException();
+    this.live.end(room.door(linkId));
   }
 }
 

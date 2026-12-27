@@ -258,3 +258,25 @@
     justify-content: center;
   }
 }
+.guest-closed {
+  width: min(100%, 560px);
+  min-height: 60svh;
+  margin: auto;
+  display: grid;
+  gap: 16px;
+  justify-items: center;
+  align-content: center;
+  outline: none;
+  text-align: center;
+}
+.guest-closed .kiss {
+  width: 90px;
+  height: auto;
+}
+.guest-stale {
+  margin: 0 auto 12px;
+  padding: 10px 14px;
+  border: 2px solid var(--color-ink);
+  background: var(--color-yellow);
+  text-align: center;
+}

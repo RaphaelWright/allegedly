@@ -20,6 +20,7 @@ The Nest API uses /v1. The web server forwards a verified session access token a
 | DELETE /v1/drafts/:id/publish | Unpublish and end guest sessions |
 | POST /v1/drafts/:id/links | Create a link. The only response with its token |
 | PATCH /v1/drafts/:id/links/:linkId | Change approval, reactions or comments on a link |
+| POST /v1/live | A single-use ticket for the creator's live connection |
 | GET /v1/shared | Kept stories that still open, with the saved place |
 | DELETE /v1/shared/:id | Take a story off the Desk |
 | GET /v1/inbox | New comments, votes, stickers and waiting guests, one entry per gist |
@@ -37,6 +38,8 @@ Guest routes need no account. The link token goes in X-Invitation and the guest 
 | POST /v1/guest/session | Check the PIN and start a session. On an approval link the guest gives a name and waits |
 | GET /v1/guest/story | The published document, its version and the social state |
 | GET /v1/guest/media/:id | Stream an image or voice note from the published document |
+| GET /v1/guest/social | The version and social state, without the slides |
+| POST /v1/guest/live | A single-use ticket for the live connection. Waiting guests may ask |
 | PUT /v1/guest/progress | Save the slide on screen, or the end |
 | POST /v1/guest/keep | Put the story on the signed-in friend's Desk. Needs a bearer token too |
 | PUT /v1/guest/vote | Save or change a vote |
@@ -53,3 +56,7 @@ Profile and draft payload schemas live in packages/contracts. Invalid input retu
 Receipt endpoints under /v1/receipts require the creator session. GET lists available images. Each has a kind, image or voice. POST accepts label, MIME type (JPEG, PNG, WebP, or WAV for voice notes) and byte count and returns an upload ticket. After the browser PUT, POST /:id/finish validates and files it. GET /:id/access returns a short-lived read ticket and the file version. POST /:id/edit permanently covers or crops that version, and returns 409 if the image has changed since. DELETE /:id removes the private object and row.
 
 Brief and generate requests carry the draft revision and return the new one. A stale revision returns 409. Generation without background text, or with a receipt the creator does not own, returns 400. Deleting a receipt that a draft uses returns 409.
+
+## Live connection
+
+WebSocket at /v1/live. Send the ticket as the first and only message. The server answers `ready`, then sends `changed` whenever something the holder may see has changed. It never says what. Fetch it through the routes above. Tickets last 30 seconds and work once.

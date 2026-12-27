@@ -31,3 +31,7 @@ Answers lock the guest's session row, so nothing can be saved while they are bei
 A kept story's ID is not a secret. The API accepts it only with a valid access token for the account that kept it. Kept stories return 404 once the link is off, expired or unpublished, and the list drops their titles too. Deleting an account clears the tie and leaves the guest's answers.
 
 The sign-in proxy now also runs on /g/:token, but only for visitors who carry a sign-in cookie. Guests without one skip it.
+
+## Live connection
+
+Tickets are 32 random bytes, stored as hashes, valid for 30 seconds and used once. A socket without one is closed after 5 seconds. Waiting guests hear only about their own place and the link's rules, not activity. Removing a guest, turning off a link or unpublishing hangs up. An open story then hides itself, though anything already loaded can still have been copied.

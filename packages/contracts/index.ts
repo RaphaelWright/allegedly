@@ -245,6 +245,10 @@ export const guestStory = z.object({
   /** On a signed-in friend's Desk. */
   kept: z.boolean().default(false),
 });
+/** What a ping tells an open story to fetch again. */
+export const guestSocial = z.object({ version, social });
+/** A pass for one live connection. */
+export const liveTicket = z.object({ url: z.url(), ticket: secretToken });
 /** The slide on screen, or null at the end. */
 export const progressInput = z.strictObject({
   version,

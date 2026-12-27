@@ -92,3 +92,11 @@ Both agents share ownership. The previous design and backend assignments describ
 - [x] Stories leave the folder when their link closes or the guest is removed.
 - [x] Migration 202612270010_shared. Tested on disposable PostgreSQL and applied to Neon development and production.
 - [ ] Signing in from a friend's link does not lead back to the story yet.
+
+## 2026-12-27 · Live updates
+
+- [x] Comments, votes and stickers appear on open stories, the results page and the Inbox without reloading.
+- [x] Waiting guests show up at once, and are let in at once.
+- [x] An open story closes when its guest is removed, its link goes off or it is unpublished. A republish offers the new version.
+- [x] Pages check on a timer when sockets are blocked: 8 seconds while waiting, 30 on a story, 60 for creators.
+- [ ] Works with one API replica only. No database change.

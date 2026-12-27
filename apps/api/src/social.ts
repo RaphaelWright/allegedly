@@ -28,12 +28,14 @@ import {
   type StorySlide,
 } from "@allegedly/contracts";
 import { Subject, WorkOSGuard } from "./auth.js";
+import { LiveHub, room } from "./live.js";
 import { Database } from "./workspace.js";
 
 /** A guest who has been let in, and the published story they may see. */
 export type Visit = {
   guest: GuestSession;
   gistId: string;
+  ownerId: string;
   can: { react: boolean; comment: boolean };
   version: number;
   story: StoryDocument;
@@ -98,7 +100,10 @@ export const stepOf = (story: StoryDocument, slideKey: string | null) =>
 
 @Injectable()
 export class SocialService {
-  constructor(private readonly db: Database) {}
+  constructor(
+    private readonly db: Database,
+    private readonly live: LiveHub = new LiveHub(),
+  ) {}
 
   private async tallies(gistId: string) {
     const [votes, reactions] = await Promise.all([
@@ -196,6 +201,17 @@ export class SocialService {
     });
   }
 
+  /** Votes and stickers are counted across links. Comments stay on one. */
+  private tell(
+    { guest, gistId, ownerId }: Visit,
+    about: "totals" | "comments",
+  ) {
+    this.live.ping(
+      about === "totals" ? room.gist(gistId) : room.link(guest.invitationId),
+      room.owner(ownerId),
+    );
+  }
+
   private current(visit: Visit, version: number) {
     if (visit.version !== version)
       throw new ConflictException("This story was updated.");
@@ -236,6 +252,7 @@ export class SocialService {
         update: { optionId },
       }),
     );
+    this.tell(visit, "totals");
     return this.view(visit);
   }
 
@@ -256,6 +273,7 @@ export class SocialService {
           })
         : tx.reaction.deleteMany({ where: row }),
     );
+    this.tell(visit, "totals");
     return this.view(visit);
   }
 
@@ -284,6 +302,7 @@ export class SocialService {
         data: { sessionId, gistId: visit.gistId, name, text },
       });
     });
+    this.tell(visit, "comments");
     return this.view(visit);
   }
 
@@ -292,6 +311,7 @@ export class SocialService {
       where: { id, sessionId: visit.guest.id },
     });
     if (!count) throw new NotFoundException();
+    this.tell(visit, "comments");
     return this.view(visit);
   }
 
@@ -355,6 +375,7 @@ export class SocialService {
       where: { id: commentId, gist: { id, owner: { subject } } },
     });
     if (!count) throw new NotFoundException();
+    this.live.ping(room.gist(id));
   }
 }
 

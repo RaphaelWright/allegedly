@@ -1,7 +1,11 @@
 "use client";
 import { Icon } from "@/components/Icon";
-import { useCallback, useEffect, useState, useTransition } from "react";
-import { type Social, type StoryDocument } from "@allegedly/contracts";
+import { useCallback, useEffect, useRef, useState, useTransition } from "react";
+import {
+  guestSocial,
+  type Social,
+  type StoryDocument,
+} from "@allegedly/contracts";
 import {
   keepStory,
   react,
@@ -10,6 +14,7 @@ import {
   type Answered,
 } from "@/app/g/[token]/actions";
 import { Kiss } from "@/components/Brand";
+import { useLive } from "../live";
 import { StoryPlayer } from "../story/StoryPlayer";
 import { Comments } from "./Comments";
 import { guestMedia } from "./media";
@@ -54,9 +59,26 @@ export function GuestStory({
   const [index, setIndex] = useState(start);
   const [error, setError] = useState("");
   const [busy, run] = useTransition();
-  const [load] = useState(() =>
-    guestMedia((kept ? "/desk/shared/" : "/g/") + token),
-  );
+  const base = (kept ? "/desk/shared/" : "/g/") + token;
+  const [load] = useState(() => guestMedia(base));
+  const [closed, setClosed] = useState(false);
+  const [stale, setStale] = useState(false);
+  // Counts starts and ends of saves, so an older fetch never undoes one.
+  const saves = useRef(0);
+  useLive(closed ? null : base + "/live", async () => {
+    const before = saves.current;
+    try {
+      const response = await fetch(base + "/social", { cache: "no-store" });
+      if (response.status === 403 || response.status === 404)
+        return setClosed(true);
+      if (!response.ok) return;
+      const now = guestSocial.parse(await response.json());
+      if (now.version !== version) setStale(true);
+      else if (before === saves.current) setSocial(now.social);
+    } catch {
+      // Offline. The next change or check catches up.
+    }
+  });
   const show = useCallback(
     (next: number) => {
       setIndex(next);
@@ -68,6 +90,7 @@ export function GuestStory({
   const save = (work: () => Promise<Answered>, done?: () => void) =>
     run(async () => {
       setError("");
+      saves.current++;
       try {
         const result = await work();
         if ("error" in result) return setError(errors[result.error]);
@@ -75,6 +98,8 @@ export function GuestStory({
         done?.();
       } catch {
         setError(errors.failed);
+      } finally {
+        saves.current++;
       }
     });
   const slide = story.slides.at(index);
@@ -93,6 +118,17 @@ export function GuestStory({
       if (await keepStory(token).catch(() => false)) setDesk(true);
       else setError(errors.failed);
     });
+  if (closed)
+    return (
+      <div className="guest-closed" ref={focus} tabIndex={-1} role="status">
+        <Kiss />
+        <h1>This one’s been taken back.</h1>
+        <p>
+          Whoever sent it has closed it. If that’s a mix-up, take it up with
+          them.
+        </p>
+      </div>
+    );
   const polls = Object.entries(social.polls);
   return (
     <div className="guest-story" ref={focus} tabIndex={-1}>
@@ -145,6 +181,14 @@ export function GuestStory({
             save(() => react(token, { version, slide: slide.id, sticker, on }))
           }
         />
+      )}
+      {stale && (
+        <p className="guest-stale" role="status">
+          Unfortunately, there’s more. This story was just updated.{" "}
+          <button className="text-link" onClick={() => location.reload()}>
+            See the new version
+          </button>
+        </p>
       )}
       <p className="guest-error" role="alert">
         {error}
