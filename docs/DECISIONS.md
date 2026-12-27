@@ -27,3 +27,51 @@ The owner asked for Allegedly pages in place of the hosted WorkOS pages. WorkOS 
 ## 2026-12-27 · Resend for account emails
 
 The owner chose Resend so account emails match the brand and link to our own pages. The REST API is called directly, so there is no new package.
+
+## 2026-12-27 · Publishing before the editor
+
+The owner moved Phase 08 ahead of the Phase 07 editor. Saved votes, reactions and comments follow it.
+
+## 2026-12-27 · Private links and guest images
+
+Only hashes of link tokens and PINs are stored, so a link is shown once and cannot be copied again later. The creator makes a new one instead. Turning a link off is permanent. Unpublishing blocks every link, and publishing again restores the ones still on.
+
+Guest images are streamed through Next.js and Nest rather than given signed R2 URLs. A signed URL keeps working until it expires, even after the link is turned off. This costs server bandwidth and buys immediate revocation. Owners still use signed URLs.
+
+Old StoryVersion rows are kept until the gist or account is deleted. Only the published version's receipts are protected from deletion.
+
+## 2026-12-27 · Votes, reactions and comments
+
+The owner chose to remember a friend's browser for as long as the link works. GuestSession therefore doubles as the participant record, and sessions are kept when a link is turned off because answers belong to them. Clearing cookies or changing device allows a second vote.
+
+Polls and slides exist only in the story document, so there are no Poll or PollOption tables. Votes and reactions are stored against a fingerprint of the poll or slide wording. A republish keeps them where the wording is unchanged, even if slides move. Styling does not count as a change.
+
+Comments are visible only within one link, so separate friend groups do not see each other. Vote and reaction totals cover all links. The creator sees totals without names.
+
+## 2026-12-27 · Slide editor
+
+Edits are pure functions in the contracts package, and the API validates the whole document on every save. Zustand holds editor state, as the approved stack specifies.
+
+A save names the revision it was based on. When another tab or device saved first, the creator picks one version. Merging was left out because it could combine two slides in ways nobody chose.
+
+Unsaved edits are stored in IndexedDB without encryption and removed once the API has them. Anyone using that browser profile could read them.
+
+Gist.edited records that slides were changed by hand, so Quick Spill can ask before replacing them. The API does not enforce this.
+
+## 2026-12-27 · Permanent crop and cover
+
+Covering or cropping replaces the image behind the receipt instead of making a copy. Every gist and published story changes at once, because a copy would leave the uncovered image on links friends already have. This is the one exception to published versions staying fixed.
+
+There is no undo and no kept original. Cropping works the same way, so cropped-out details are gone too.
+
+If storage refuses to delete the original, Asset.staleKey keeps its key. No route serves that file. Deletion is retried when the owner loads receipts, and the creator is told.
+
+## 2026-12-27 · Voice notes
+
+Phones record in different formats, and some browsers cannot play the others'. The browser converts every recording to 16 kHz mono WAV, and the API encodes that as 40 kbit/s MP3. Two minutes come to about 600 KB. Only the sound is carried over, so file metadata is dropped.
+
+@breezystack/lamejs does the encoding, because Node has no audio encoder and the alternative was shipping an ffmpeg binary. It is LGPL-3.0, runs only on the server and is used unmodified.
+
+Voice notes share the Asset table and vault limits with images. They never play by themselves. The written version is optional, and the creator types it.
+
+The guest route /images/:id became /media/:id, because it now serves both.

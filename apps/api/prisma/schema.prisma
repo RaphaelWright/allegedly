@@ -24,9 +24,17 @@ model Gist {
   title String
   brief Json?
   document Json?
+  edited Boolean @default(false)
   slideCount Int @default(0)
   revision Int @default(1)
   references AssetReference[]
+  versions StoryVersion[] @relation("history")
+  publishedId String? @unique @db.Uuid
+  published StoryVersion? @relation("published", fields: [publishedId], references: [id], onDelete: SetNull)
+  invitations Invitation[]
+  votes PollVote[]
+  reactions Reaction[]
+  comments Comment[]
   updatedAt DateTime @updatedAt
   @@index([ownerId, updatedAt])
   @@schema("allegedly")
@@ -40,6 +48,8 @@ model Asset {
   mime String
   bytes Int
   readyKey String? @unique
+  // The file an edit replaced, until storage confirms its deletion.
+  staleKey String?
   references AssetReference[]
   createdAt DateTime @default(now())
   @@index([ownerId, createdAt])
@@ -55,5 +65,91 @@ model AssetReference {
   asset Asset @relation(fields: [assetId], references: [id], onDelete: NoAction, onUpdate: NoAction)
   @@id([gistId, assetId])
   @@index([assetId])
+  @@schema("allegedly")
+}
+
+// A fixed copy of the slides, written once when the creator publishes.
+model StoryVersion {
+  id String @id @default(uuid()) @db.Uuid
+  gistId String @db.Uuid
+  gist Gist @relation("history", fields: [gistId], references: [id], onDelete: Cascade)
+  publishedFor Gist? @relation("published")
+  number Int
+  document Json
+  createdAt DateTime @default(now())
+  @@unique([gistId, number])
+  @@schema("allegedly")
+}
+
+// Holds hashes only. The link token and PIN cannot be read back.
+model Invitation {
+  id String @id @default(uuid()) @db.Uuid
+  gistId String @db.Uuid
+  gist Gist @relation(fields: [gistId], references: [id], onDelete: Cascade)
+  tokenHash String @unique
+  label String
+  pinHash String?
+  failedPins Int @default(0)
+  lockedUntil DateTime?
+  expiresAt DateTime?
+  revokedAt DateTime?
+  sessions GuestSession[]
+  createdAt DateTime @default(now())
+  @@index([gistId, createdAt])
+  @@schema("allegedly")
+}
+
+model GuestSession {
+  id String @id @default(uuid()) @db.Uuid
+  invitationId String @db.Uuid
+  invitation Invitation @relation(fields: [invitationId], references: [id], onDelete: Cascade)
+  tokenHash String @unique
+  name String?
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+  votes PollVote[]
+  reactions Reaction[]
+  comments Comment[]
+  @@index([invitationId, createdAt])
+  @@schema("allegedly")
+}
+
+// Polls and slides live in the story document. Their keys are fingerprints of
+// what they say, so answers survive a republish that leaves them unchanged.
+model PollVote {
+  sessionId String @db.Uuid
+  session GuestSession @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+  gistId String @db.Uuid
+  gist Gist @relation(fields: [gistId], references: [id], onDelete: Cascade)
+  pollKey String
+  optionId String
+  @@id([sessionId, pollKey])
+  @@index([gistId, pollKey])
+  @@schema("allegedly")
+}
+
+model Reaction {
+  sessionId String @db.Uuid
+  session GuestSession @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+  gistId String @db.Uuid
+  gist Gist @relation(fields: [gistId], references: [id], onDelete: Cascade)
+  slideKey String
+  sticker String
+  @@id([sessionId, slideKey, sticker])
+  @@index([gistId, slideKey])
+  @@schema("allegedly")
+}
+
+model Comment {
+  id String @id @default(uuid()) @db.Uuid
+  sessionId String @db.Uuid
+  session GuestSession @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+  gistId String @db.Uuid
+  gist Gist @relation(fields: [gistId], references: [id], onDelete: Cascade)
+  name String
+  text String
+  createdAt DateTime @default(now())
+  @@index([gistId, createdAt])
+  @@index([sessionId])
   @@schema("allegedly")
 }

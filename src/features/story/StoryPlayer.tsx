@@ -1,22 +1,51 @@
 "use client";
-import { useState } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import type { StoryDocument } from "@allegedly/contracts";
-import { noAnswers, StoryCanvas, type LoadAsset } from "./StoryCanvas";
+import {
+  noAnswers,
+  StoryCanvas,
+  type LoadAsset,
+  type PollCounts,
+} from "./StoryCanvas";
 
-/** Tap-through playback. Votes and reveals stay in this browser session. */
+/**
+ * Tap-through playback. Reveals stay in this browser session, and so do votes
+ * unless the caller passes polls to save them.
+ */
 export function StoryPlayer({
   story,
   load,
+  onSlide,
+  ending,
+  polls,
 }: {
   story: StoryDocument;
   load: LoadAsset;
+  /** Told which slide is showing, so the caller can fetch the next images. */
+  onSlide?: (index: number) => void;
+  /** An extra page after the last slide. */
+  ending?: ReactNode;
+  polls?: {
+    votes: Record<string, string>;
+    counts: PollCounts;
+    onVote: (poll: string, option: string) => void;
+  };
 }) {
   const [step, setStep] = useState(0);
   const [answers, setAnswers] = useState(noAnswers);
-  const last = story.slides.length - 1;
+  const count = story.slides.length;
+  const last = ending ? count : count - 1;
+  const shown = polls ? { ...answers, votes: polls.votes } : answers;
+  const change = (next: typeof answers) => {
+    if (polls && next.votes !== shown.votes)
+      for (const [poll, option] of Object.entries(next.votes))
+        if (option !== shown.votes[poll]) polls.onVote(poll, option);
+    setAnswers(next);
+  };
   const go = (change: number) =>
     setStep((s) => Math.min(last, Math.max(0, s + change)));
-  const slide = story.slides[step];
+  const slide = story.slides.at(step);
+  useEffect(() => onSlide?.(step), [onSlide, step]);
   return (
     <section
       className="story-player"
@@ -29,7 +58,12 @@ export function StoryPlayer({
       <div
         className="story-stage"
         onClick={(e) => {
-          if ((e.target as HTMLElement).closest("button,canvas")) return;
+          if (
+            (e.target as HTMLElement).closest(
+              "a,button,canvas,input,.voice-words",
+            )
+          )
+            return;
           const r = e.currentTarget.getBoundingClientRect();
           go(e.clientX < r.left + r.width * 0.28 ? -1 : 1);
         }}
@@ -39,22 +73,27 @@ export function StoryPlayer({
             <i key={s.id} className={i <= step ? "filled" : ""} />
           ))}
         </div>
-        <StoryCanvas
-          key={slide.id}
-          slide={slide}
-          template={story.template}
-          motion={story.settings.motion}
-          load={load}
-          answers={answers}
-          onAnswers={setAnswers}
-        />
+        {slide ? (
+          <StoryCanvas
+            key={slide.id}
+            slide={slide}
+            template={story.template}
+            motion={story.settings.motion}
+            load={load}
+            answers={shown}
+            onAnswers={change}
+            counts={polls?.counts}
+          />
+        ) : (
+          <div className="story-ending">{ending}</div>
+        )}
       </div>
       <div className="story-controls">
         <button disabled={!step} onClick={() => go(-1)}>
           ← Back
         </button>
         <span role="status">
-          {step + 1} of {last + 1}
+          {slide ? step + 1 + " of " + count : "The end"}
         </span>
         {step < last ? (
           <button onClick={() => go(1)}>Next →</button>

@@ -1,0 +1,41 @@
+import type { Metadata } from "next";
+import { notFound } from "next/navigation";
+import { guestInvitation } from "@allegedly/contracts";
+import { Invitation } from "@/features/guest/Invitation";
+import { guestApi } from "@/lib/guest";
+import "../guest.css";
+
+// The same words for every link. Nothing here may describe the story.
+const title = "You’ve been summoned.";
+// Set here because a page's own openGraph drops the inherited image.
+const images = ["/opengraph-image.jpg"];
+const description = "Someone sent you a private gist on Allegedly.";
+export const metadata: Metadata = {
+  title,
+  description,
+  openGraph: { title, description, type: "website", images },
+  twitter: { card: "summary_large_image", title, description, images },
+  robots: { index: false, follow: false, noarchive: true },
+  referrer: "no-referrer",
+};
+export default async function Page({
+  params,
+}: {
+  params: Promise<{ token: string }>;
+}) {
+  const { token } = await params;
+  const response = await guestApi(token, "invitation");
+  if (response.status === 404) notFound();
+  if (!response.ok) throw new Error("Invitation service unavailable");
+  const { needsPin } = guestInvitation.parse(await response.json());
+  const signUp = process.env.NEXT_PUBLIC_WORKSPACE_ENABLED === "true";
+  return (
+    <main className="guest">
+      <Invitation
+        token={token}
+        needsPin={needsPin}
+        spill={signUp ? "/sign-up" : "/"}
+      />
+    </main>
+  );
+}

@@ -11,9 +11,64 @@ const folders = [
   ["shared", "Shared With Me"],
   ["receipts", "Receipts"],
 ] as const;
+function GistCard({ gist }: { gist: z.infer<typeof draft> }) {
+  return (
+    <article className="draft-card">
+      <a href={"/desk/gists/" + gist.id + (gist.slideCount ? "" : "/spill")}>
+        <strong>{gist.title}</strong>
+        <small>
+          {gist.published ? "PUBLISHED" : "DRAFT"} ·{" "}
+          {gist.slideCount ? gist.slideCount + " SLIDES" : "NOT BUILT YET"}
+        </small>
+        <span aria-hidden="true">→</span>
+      </a>
+      {gist.published && (
+        <a className="button" href={"/desk/gists/" + gist.id + "/share"}>
+          Links and sharing ↗
+        </a>
+      )}
+      {gist.published && (
+        <a
+          className="text-link card-link"
+          href={"/desk/gists/" + gist.id + "/responses"}
+        >
+          What the girls said
+        </a>
+      )}
+      <details>
+        <summary>Rename or delete</summary>
+        <form action={saveDraft}>
+          <input type="hidden" name="id" value={gist.id} />
+          <label>
+            Title
+            <input
+              name="title"
+              defaultValue={gist.title}
+              required
+              maxLength={120}
+            />
+          </label>
+          {gist.published && (
+            <small>Friends see the new title when you republish.</small>
+          )}
+          <button className="text-link">Save title</button>
+        </form>
+        <details>
+          <summary>Delete gist</summary>
+          {gist.published && <p>Its links stop working too.</p>}
+          <form action={deleteDraft}>
+            <input type="hidden" name="id" value={gist.id} />
+            <button>Confirm deletion</button>
+          </form>
+        </details>
+      </details>
+    </article>
+  );
+}
+
 export function Desk({
   user,
-  drafts,
+  drafts: all,
   folder,
   receipts,
 }: {
@@ -22,6 +77,8 @@ export function Desk({
   folder: string;
   receipts: z.infer<typeof receipt>[];
 }) {
+  const drafts = all.filter((gist) => !gist.published);
+  const published = all.filter((gist) => gist.published);
   const selected = folders.find(([key]) => key === folder);
   return (
     <main className="workstation">
@@ -65,6 +122,7 @@ export function Desk({
             <span className="fastener" aria-hidden="true" />
             <strong>{label}</strong>
             {key === "receipts" && <small>{receipts.length}</small>}
+            {key === "gists" && <small>{published.length}</small>}
             {key === "drafts" && <small>{drafts.length}</small>}
           </a>
         ))}
@@ -99,58 +157,36 @@ export function Desk({
           </>
         ) : folder === "receipts" ? (
           <Receipts items={receipts} />
-        ) : ["inbox", "shared", "gists"].includes(folder) ? (
+        ) : folder === "gists" ? (
+          <>
+            {published.map((d) => (
+              <GistCard key={d.id} gist={d} />
+            ))}
+            {!published.length && (
+              <p>
+                Nothing published yet. Open a draft and summon the girls when
+                it’s ready.{" "}
+                <a className="text-link" href="?folder=drafts#file">
+                  See my drafts ↗
+                </a>
+              </p>
+            )}
+          </>
+        ) : ["inbox", "shared"].includes(folder) ? (
           <p>
             {
               {
                 inbox:
                   "Notifications will appear here when the inbox launches.",
                 shared:
-                  "Private invitations are coming in the sharing milestone.",
-                receipts: "The receipts vault is awaiting private uploads.",
-                gists:
-                  "Your published stories will live here once publishing opens.",
+                  "Gists your friends send you open from their link. Keeping them here comes later.",
               }[folder]
             }
           </p>
         ) : (
           <>
             {(folder === "drafts" ? drafts : drafts.slice(0, 3)).map((d) => (
-              <article className="draft-card" key={d.id}>
-                <a
-                  href={"/desk/gists/" + d.id + (d.slideCount ? "" : "/spill")}
-                >
-                  <strong>{d.title}</strong>
-                  <small>
-                    DRAFT ·{" "}
-                    {d.slideCount ? d.slideCount + " SLIDES" : "NOT BUILT YET"}
-                  </small>
-                  <span aria-hidden="true">→</span>
-                </a>
-                <details>
-                  <summary>Rename or delete</summary>
-                  <form action={saveDraft}>
-                    <input type="hidden" name="id" value={d.id} />
-                    <label>
-                      Title
-                      <input
-                        name="title"
-                        defaultValue={d.title}
-                        required
-                        maxLength={120}
-                      />
-                    </label>
-                    <button className="text-link">Save title</button>
-                  </form>
-                  <details>
-                    <summary>Delete draft</summary>
-                    <form action={deleteDraft}>
-                      <input type="hidden" name="id" value={d.id} />
-                      <button>Confirm deletion</button>
-                    </form>
-                  </details>
-                </details>
-              </article>
+              <GistCard key={d.id} gist={d} />
             ))}
             {!drafts.length && (
               <p>

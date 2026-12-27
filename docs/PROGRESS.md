@@ -7,17 +7,48 @@
 - [x] Foundation implementation. npm workspaces, Nest /v1 API, OpenAPI, Prisma schema and initial migration, WorkOS server routes and shared validation.
 - [~] Authentication. Custom account pages, Google, email codes, password reset, sign-out and API user sync are implemented and checked against WorkOS staging. A completed Google sign-in and account deletion remain outstanding.
 - [~] Onboarding and Desk. Four onboarding stages, profile persistence, name greeting, layered folders, navigation and owned draft listing. Avatar selection, shared invitations, receipt counts and notifications remain open.
-- [~] Gist management. Drafts can be created, listed, renamed, deleted, built and previewed. Slide editing, duplication, publishing and archiving are pending.
-- [x] WorkOS staging and the Neon development branch are configured locally. R2 is not.
-- [ ] Visual editor, private invitations, guest playback, social and production readiness. See ROADMAP.md.
+- [~] Gist management. Drafts can be created, listed, renamed, deleted, built and previewed. Publishing works. Slides can be edited. Duplicating and archiving a gist are pending.
+- [x] WorkOS staging and the Neon development branch are configured locally. R2 works from the server and from the browser at http://localhost:3000.
+- [ ] Rest of the editor and social phases, and production readiness. See ROADMAP.md.
 
 Both agents share ownership. The previous design and backend assignments described the initial work split. Check HANDOFF.md before resuming any module.
 
-- [~] Private image receipts. Owner-scoped reservation, processing, metadata stripping, signed reads, search, usage and deletion are wired through the Desk. Receipts can be reused across gists and cannot be deleted while a gist uses them. Live R2 checks, audio and guest access are outstanding.
+- [~] Private image receipts. Owner-scoped reservation, processing, metadata stripping, signed reads, search, usage and deletion are wired through the Desk. Receipts can be reused across gists and cannot be deleted while a gist uses them. Voice notes joined the vault in Phase 07.
 
 ## 2026-12-27 · Phases 05–06
 
-- [~] Story engine. Versioned document schema, upgrade path, 9:16 renderer and player. Classified, Hot Off The Press and Dear Diary are implemented. Elements: text, image, sticker, shape, character, reveal (scratch, envelope) and poll. Drawing, audio and frame elements wait for the editor. Auto-advance is in the schema but the player only advances on tap.
+- [~] Story engine. Versioned document schema, upgrade path, 9:16 renderer and player. Classified, Hot Off The Press and Dear Diary are implemented. Elements: text, image, sticker, shape, character, reveal (scratch, envelope) and poll. Audio came with the editor. Drawing and frame elements are still to come. Auto-advance is in the schema but the player only advances on tap.
 - [~] Quick Spill. Eight steps with a save after each, resume, review, deterministic slides and preview. Start from a template and start from scratch are not offered yet. Preview votes are not stored.
 - [x] Database migration 202612270003_story_documents. Tested on disposable PostgreSQL and applied to the Neon development branch.
 - [x] Checks are recorded in TESTING.md.
+
+## 2026-12-27 · Phase 08
+
+- [x] Publish, republish and unpublish. Friends see a fixed StoryVersion until the creator publishes again.
+- [x] Private links at /g/{token} with a name, optional PIN, optional expiry, turn off, copy and native share.
+- [x] Guest viewing without an account: sealed envelope, scoped session, story, authorised images and the closing invitation.
+- [x] My Gists lists published stories with sharing controls. Drafts lists the rest.
+- [x] Generic link previews and no indexing.
+- [x] Migration 202612270004_private_sharing. Tested on disposable PostgreSQL and applied to the Neon development branch.
+- [ ] Creator approval, removing one guest, saved viewing progress, and Shared With Me.
+
+## 2026-12-27 · Phase 09, first part
+
+- [x] Saved votes, one per browser and changeable. Totals show after voting.
+- [x] Nine branded reaction stickers per slide.
+- [x] Comments at the end of the story, shared within one link. Authors delete their own and the creator deletes any.
+- [x] Creator results page with vote totals, reactions by slide and comments.
+- [x] Migration 202612270005_social. Tested on disposable PostgreSQL and applied to the Neon development branch.
+- [ ] Inbox notifications, live updates, replies, predictions, reporting and blocking.
+
+## 2026-12-27 · Phase 07, first part
+
+- [x] Slide editor for every element type: move, resize, rotate, pinch, snapping, layers, copy, delete, and settings for text, colour, lettering, polls and reveals. Buttons and keys cover each gesture.
+- [x] Add, copy, reorder, recolour and delete slides. Add images from the vault or upload new ones.
+- [x] Undo and redo, autosave, offline recovery on the same device, and a choice between versions when two tabs disagree.
+- [x] Quick Spill asks before replacing slides edited by hand.
+- [x] Stamp and burst lettering scales with the sticker in every view.
+- [x] Migration 202612270006_editor. Tested on disposable PostgreSQL and applied to the Neon development branch.
+- [x] Permanent crop and cover for receipts. It replaces the image in every gist and published story and deletes the original file. Migration 202612270007_receipt_edits, tested on disposable PostgreSQL and applied to the Neon development branch.
+- [x] Voice notes up to two minutes. Record or choose a file, listen back, place it on a slide, and add a title and written version. They also live in the Receipts vault. No migration.
+- [ ] Image annotation, drawing, animation and transition settings, and starting from scratch. Person card and poll lettering has a fixed size.

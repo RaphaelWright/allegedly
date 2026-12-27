@@ -545,3 +545,148 @@
   -webkit-line-clamp: 3;
   overflow: hidden;
 }
+.draft-card > .button {
+  display: flex;
+  margin: 0 16px 16px;
+  padding: 12px 22px;
+}
+.share h1 {
+  margin-top: 2rem;
+  font-size: clamp(42px, 10vw, 80px);
+  font-style: italic;
+}
+.share h2 {
+  font-size: clamp(28px, 6vw, 44px);
+  font-style: italic;
+}
+.share-title {
+  font: 30px/1.1 var(--hand);
+  overflow-wrap: anywhere;
+}
+.share .paper-sheet {
+  margin: 1.6rem 0;
+  max-width: none;
+  justify-items: start;
+}
+.share .paper-sheet .approved {
+  position: absolute;
+  right: 14px;
+  top: -32px;
+  font-size: 24px;
+  background: var(--color-paper);
+}
+.workstation .share-new {
+  background: var(--color-lilac);
+}
+.share label {
+  width: 100%;
+}
+.share select {
+  width: 100%;
+  min-height: 48px;
+  padding: 10px;
+  border: 2px solid;
+  border-radius: 0;
+  background: white;
+  font: inherit;
+}
+.share summary {
+  min-height: 44px;
+  align-content: center;
+}
+.share .share-error {
+  font-weight: 700;
+  color: #9b143a;
+}
+.share-ticket {
+  position: relative;
+  display: grid;
+  gap: 12px;
+  margin: 1.6rem 0;
+  padding: 20px;
+  border: 3px dashed;
+  background: var(--color-yellow);
+}
+.share-ticket .kiss {
+  position: absolute;
+  right: 14px;
+  top: -16px;
+  width: 58px;
+  height: auto;
+}
+.share-ticket strong {
+  overflow-wrap: anywhere;
+}
+.share-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+}
+.share .share-alt {
+  background: var(--color-white);
+}
+.share-links {
+  list-style: none;
+  padding: 0;
+}
+.share-links li {
+  padding: 14px 0;
+  border-top: 2px solid;
+  overflow-wrap: anywhere;
+}
+.share-links small {
+  display: block;
+  font: 700 13px/1.5 var(--mono);
+}
+.share-links li:is([data-status="off"], [data-status="expired"]) strong {
+  text-decoration: line-through;
+}
+.draft-card > .card-link {
+  display: inline-flex;
+  margin: 0 16px 10px;
+  padding: 0;
+}
+.tally {
+  width: 100%;
+  list-style: none;
+  padding: 0;
+}
+.tally li {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 10px;
+  padding: 11px 14px;
+  border: 2px solid;
+  background: white;
+  overflow-wrap: anywhere;
+}
+.tally i {
+  position: absolute;
+  z-index: -1;
+  inset: 0 auto 0 0;
+  background: var(--color-bubblegum);
+}
+.responses > section {
+  margin-top: 2rem;
+}
+.responses > section > :is(ul, p) {
+  margin-top: 10px;
+}
+.reaction-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 6px;
+}
+.reaction-row > span {
+  padding: 5px 10px;
+  border: 2px solid;
+  background: var(--color-yellow);
+  font: 17px/1.2 var(--display);
+}
+.reaction-row b {
+  font: 700 14px var(--mono);
+}

@@ -8,6 +8,7 @@ import {
 } from "@allegedly/contracts";
 import { Kiss } from "@/components/Brand";
 import { Scratch } from "../Scratch";
+import { VoiceNote } from "./VoiceNote";
 import "./story.css";
 
 /** Resolves a private asset ID to a short-lived URL for the current viewer. */
@@ -16,6 +17,8 @@ type Answers = {
   votes: Record<string, string>;
   revealed: Record<string, boolean>;
 };
+/** Vote totals by poll, then option. Absent until the viewer may see them. */
+export type PollCounts = Record<string, Record<string, number>>;
 export const noAnswers: Answers = { votes: {}, revealed: {} };
 
 // Canvas units become container units, so one document scales to any width.
@@ -77,13 +80,25 @@ function StoryImage({
   );
 }
 
+/** Lettering that fits its sticker, so it grows and shrinks with it. */
+function lettering(e: Extract<StoryElement, { type: "sticker" }>) {
+  const text = e.text ?? "";
+  if (e.name === "burst") {
+    const longest = Math.max(1, ...text.split(/\s+/).map((w) => w.length));
+    return Math.min(e.height * 0.14, (e.width * 1.3) / longest);
+  }
+  return Math.min(e.height * 0.534, (e.width * 1.7) / (text.length || 1));
+}
+
 function Element({
   element: e,
   load,
   answers,
   onAnswers,
+  counts,
 }: {
   element: StoryElement;
+  counts?: PollCounts;
   load: LoadAsset;
   answers: Answers;
   onAnswers: (next: Answers) => void;
@@ -95,6 +110,15 @@ function Element({
       return <StoryImage id={e.assetId} alt={e.alt} load={load} />;
     case "sticker":
       return e.name === "kiss" ? <Kiss /> : <span>{e.text}</span>;
+    case "audio":
+      return (
+        <VoiceNote
+          key={e.assetId}
+          element={e}
+          load={load}
+          low={e.y + e.height / 2 > canvas.height / 2}
+        />
+      );
     case "shape":
       return null;
     case "character":
@@ -136,13 +160,22 @@ function Element({
         </>
       );
     }
-    case "poll":
+    case "poll": {
+      const votes = counts?.[e.id];
+      const total = Object.values(votes ?? {}).reduce((a, b) => a + b, 0);
       return e.options.map((option) => {
         const chosen = answers.votes[e.id] === option.id;
+        const share = votes?.[option.id] ?? 0;
         return (
           <button
             key={option.id}
             aria-pressed={chosen}
+            data-counted={votes ? "" : undefined}
+            style={
+              votes && {
+                backgroundSize: (total ? (share / total) * 100 : 0) + "% 100%",
+              }
+            }
             onClick={() =>
               onAnswers({
                 ...answers,
@@ -150,11 +183,22 @@ function Element({
               })
             }
           >
-            {option.label}
-            {chosen && " ✓"}
+            <span>
+              {option.label}
+              {chosen && " ✓"}
+            </span>
+            {votes && (
+              <b>
+                {share}
+                <span className="sr-only">
+                  {share === 1 ? " vote" : " votes"}
+                </span>
+              </b>
+            )}
           </button>
         );
       });
+    }
   }
 }
 
@@ -166,8 +210,10 @@ export function StoryCanvas({
   load,
   answers,
   onAnswers,
+  counts,
 }: {
   slide: StorySlide;
+  counts?: PollCounts;
   template: StoryDocument["template"];
   motion: StoryDocument["settings"]["motion"];
   load: LoadAsset;
@@ -200,6 +246,10 @@ export function StoryCanvas({
               opacity: e.opacity,
               zIndex: e.layer,
               ...("size" in e && { fontSize: unit(e.size) }),
+              ...(e.type === "audio" && {
+                fontSize: unit(Math.min(e.height * 0.21, e.width * 0.07)),
+              }),
+              ...(e.type === "sticker" && { fontSize: unit(lettering(e)) }),
               ...(e.type === "text" && {
                 color: `var(--color-${e.color})`,
                 textAlign: e.align,
@@ -216,6 +266,7 @@ export function StoryCanvas({
                 load={load}
                 answers={answers}
                 onAnswers={onAnswers}
+                counts={counts}
               />
             </div>
           </div>

@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { aesthetics, type SpillBrief } from "@allegedly/contracts";
 import { generateGist, saveBrief } from "@/app/desk/story-actions";
+import { MarkReceipt } from "./MarkReceipt";
 import { uploadReceipt } from "./upload";
 
 const headings = [
@@ -35,6 +36,7 @@ export function Spill({
   startAt,
   receipts,
   hasStory,
+  edited,
 }: {
   id: string;
   title: string;
@@ -43,6 +45,8 @@ export function Spill({
   startAt: "template" | "cast" | "review";
   receipts: { id: string; label: string }[];
   hasStory: boolean;
+  /** Slides were changed in the editor since they were last built. */
+  edited: boolean;
 }) {
   const router = useRouter();
   const [step, setStep] = useState({ template: 0, cast: 1, review }[startAt]);
@@ -51,6 +55,9 @@ export function Spill({
   const [brief, setBrief] = useState(initial);
   const [revision, setRevision] = useState(saved);
   const [files, setFiles] = useState(receipts);
+  const [marking, setMarking] = useState<string | null>(null);
+  const [marked, setMarked] = useState("");
+  const [replace, setReplace] = useState(false);
   const [busy, setBusy] = useState(false);
   const [dirty, setDirty] = useState(false);
   const [error, setError] = useState("");
@@ -221,7 +228,8 @@ export function Spill({
       )}
       {step === 3 && (
         <>
-          <p>Up to six images. Cover names and numbers before you upload.</p>
+          <p>Up to six images. Cover names and numbers once they’re added.</p>
+          <p role="status">{marked}</p>
           <label>
             Add an image
             <input
@@ -274,6 +282,26 @@ export function Spill({
                         }
                       />
                     </label>
+                  )}
+                  {used && (
+                    <button
+                      type="button"
+                      className="text-link"
+                      onClick={() => setMarking(file.id)}
+                    >
+                      Crop or cover {file.label}
+                    </button>
+                  )}
+                  {marking === file.id && (
+                    <MarkReceipt
+                      id={file.id}
+                      label={file.label}
+                      onClose={() => setMarking(null)}
+                      onDone={(_, done) => {
+                        setMarking(null);
+                        setMarked(done);
+                      }}
+                    />
                   )}
                 </div>
               );
@@ -346,6 +374,19 @@ export function Spill({
           ))}
         </dl>
       )}
+      {step === review && edited && (
+        <label className="spill-check">
+          <input
+            type="checkbox"
+            checked={replace}
+            onChange={(e) => setReplace(e.target.checked)}
+          />
+          <span>
+            Rebuilding makes new slides from these answers. Replace the ones I
+            edited by hand.
+          </span>
+        </label>
+      )}
       <p role="alert">{error}</p>
       <div className="spill-actions">
         {step > 0 && (
@@ -363,7 +404,10 @@ export function Spill({
         )}
         <button
           className="button"
-          disabled={busy || (step === review && !brief.background)}
+          disabled={
+            busy ||
+            (step === review && (!brief.background || (edited && !replace)))
+          }
         >
           {busy
             ? "Filing…"

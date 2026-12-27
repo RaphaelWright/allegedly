@@ -1,5 +1,6 @@
 import { Cover, Navigation, Ticker } from "@/components/Cover";
 import { Wordmark, Kiss } from "@/components/Brand";
+import { Icon } from "@/components/Icon";
 import { Experience, Launch } from "@/components/Interactions";
 import StoryDeck from "@/features/Deck";
 import Desk from "@/features/Desk";
@@ -72,7 +73,8 @@ function How() {
           ))}
         </div>
         <a className="text-link" href="#demo">
-          Okay, I’m listening ↗
+          Okay, I’m listening
+          <Icon name="out" />
         </a>
       </div>
     </section>
@@ -139,7 +141,8 @@ export default function Home() {
               </h2>
               <p>Actually, you didn’t. Here’s the whole story.</p>
               <Launch kind="demo" className="button">
-                Watch a demo ▷
+                Watch a demo
+                <Icon name="play" />
               </Launch>
             </div>
             <Launch kind="demo" className="demo-cover">
@@ -151,7 +154,10 @@ export default function Home() {
                 <br />
                 <i>cousin.</i>
               </strong>
-              <span>Open the story　▷</span>
+              <span>
+                Open the story
+                <Icon name="play" />
+              </span>
             </Launch>
           </div>
         </section>
@@ -199,7 +205,8 @@ export default function Home() {
             </h2>
             <p>The girls are waiting.</p>
             <Launch kind="launch" className="button">
-              Spill the tea ↗
+              Spill the tea
+              <Icon name="out" />
             </Launch>
           </div>
         </section>

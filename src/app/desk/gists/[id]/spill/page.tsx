@@ -30,7 +30,8 @@ export default async function Page({
         title={draft.title}
         saved={draft.revision}
         hasStory={Boolean(draft.document)}
-        receipts={receipts.map(({ id, label }) => ({ id, label }))}
+        edited={draft.edited}
+        receipts={receipts.filter((r) => r.kind === "image")}
         startAt={
           draft.brief?.background ? "review" : draft.brief ? "cast" : "template"
         }

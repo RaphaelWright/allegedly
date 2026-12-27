@@ -13,6 +13,7 @@
     "@allegedly/contracts": "*",
     "@aws-sdk/client-s3": "^3.984.0",
     "@aws-sdk/s3-request-presigner": "^3.1197.0",
+    "@breezystack/lamejs": "^1.2.7",
     "@nestjs/common": "^11.2.15",
     "@nestjs/core": "^11.2.15",
     "@nestjs/platform-express": "^11.2.15",

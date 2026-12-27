@@ -1,4 +1,5 @@
 "use client";
+import { Icon } from "@/components/Icon";
 import { useEffect, useRef, useState } from "react";
 const tools = [
   "Screenshot annotations",
@@ -72,7 +73,8 @@ export default function Desk() {
       <div className="tools">
         {tools.map((t, i) => (
           <button key={t} aria-pressed={i === item} onClick={() => select(i)}>
-            {t} <span>↗</span>
+            {t}
+            <Icon name="out" />
           </button>
         ))}
       </div>
@@ -82,7 +84,14 @@ export default function Desk() {
           {active ? after[item] : before[item]}
         </strong>
         <button className="button" onClick={interact}>
-          {active ? "Reset ↺" : action[item]}
+          {active ? (
+            <>
+              Reset
+              <Icon name="restart" />
+            </>
+          ) : (
+            action[item]
+          )}
         </button>
       </div>
     </div>

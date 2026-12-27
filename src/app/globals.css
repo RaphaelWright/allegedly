@@ -243,6 +243,22 @@ h1 svg path {
   max-width: 30ch;
   margin: 22px 0 19px;
 }
+.icon {
+  display: inline-block;
+  flex: none;
+  width: 0.85em;
+  height: 0.85em;
+  margin-left: 0.45em;
+  vertical-align: -0.06em;
+}
+.icon-lead {
+  margin: 0 0.45em 0 0;
+}
+/* Icons with no words beside them. */
+.watch .icon,
+.deck-bar > div .icon {
+  margin: 0;
+}
 .button {
   font-weight: 700;
   padding: 12px 22px;
@@ -786,8 +802,9 @@ em {
   background: var(--color-ink);
   color: white;
 }
-.tools span {
+.tools .icon {
   float: right;
+  margin-top: 0.35em;
 }
 .desk-sample {
   position: relative;

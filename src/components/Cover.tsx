@@ -1,6 +1,7 @@
 import Image from "next/image";
 import { Arrow, Kiss, Spark, Wordmark } from "./Brand";
 import { Launch } from "./Interactions";
+import { Icon } from "./Icon";
 export function Navigation() {
   return (
     <header className="nav">
@@ -13,11 +14,12 @@ export function Navigation() {
         <a href="#templates">Templates</a>
       </nav>
       <div>
-        <Launch kind="launch" className="login">
+        <Launch kind="launch" signIn className="login">
           Log in
         </Launch>
         <Launch kind="launch" className="pill">
-          Get started ↗
+          Get started
+          <Icon name="out" />
         </Launch>
         <Launch kind="menu" className="hamb" label="Open contents">
           <i />
@@ -80,10 +82,14 @@ export function Cover() {
           </p>
           <div className="actions">
             <Launch kind="launch" className="button">
-              Spill the tea ↗
+              Spill the tea
+              <Icon name="out" />
             </Launch>
             <Launch kind="demo" className="watch">
-              <b aria-hidden="true">▶</b> Watch a demo
+              <b aria-hidden="true">
+                <Icon name="play" />
+              </b>{" "}
+              Watch a demo
             </Launch>
           </div>
         </div>

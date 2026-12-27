@@ -35,7 +35,13 @@ const draftFields = {
   title: true,
   slideCount: true,
   updatedAt: true,
+  publishedId: true,
 };
+type DraftRow = Prisma.GistGetPayload<{ select: typeof draftFields }>;
+const listed = ({ publishedId, ...draft }: DraftRow) => ({
+  ...draft,
+  published: publishedId !== null,
+});
 
 /** Hold an owned draft for the rest of the transaction. */
 export async function lockGist(
@@ -80,12 +86,13 @@ export class WorkspaceService {
       throw err;
     }
   }
-  list(subject: string) {
-    return this.db.gist.findMany({
+  async list(subject: string) {
+    const gists = await this.db.gist.findMany({
       where: { owner: { subject } },
       orderBy: [{ updatedAt: "desc" }, { id: "asc" }],
       select: draftFields,
     });
+    return gists.map(listed);
   }
   async save(subject: string, body: unknown, id?: string) {
     const parsed = draftInput.safeParse(body);
@@ -93,24 +100,28 @@ export class WorkspaceService {
       throw new BadRequestException("A title of 1–120 characters is required.");
     const owner = await this.user(subject);
     if (!id)
-      return this.db.gist.create({
-        data: { ownerId: owner.id, ...parsed.data },
-        select: draftFields,
-      });
+      return listed(
+        await this.db.gist.create({
+          data: { ownerId: owner.id, ...parsed.data },
+          select: draftFields,
+        }),
+      );
     const { title } = parsed.data;
     return this.db.$transaction(async (tx) => {
       const gist = await lockGist(tx, subject, id);
-      return tx.gist.update({
-        where: { id },
-        data: {
-          title,
-          revision: { increment: 1 },
-          ...(gist.document !== null && {
-            document: retitleStory(readStory(gist.document), title),
-          }),
-        },
-        select: draftFields,
-      });
+      return listed(
+        await tx.gist.update({
+          where: { id },
+          data: {
+            title,
+            revision: { increment: 1 },
+            ...(gist.document !== null && {
+              document: retitleStory(readStory(gist.document), title),
+            }),
+          },
+          select: draftFields,
+        }),
+      );
     });
   }
   async remove(subject: string, id: string) {

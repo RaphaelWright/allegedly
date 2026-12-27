@@ -25,7 +25,14 @@ import { getSignedUrl } from "@aws-sdk/s3-request-presigner";
 import { randomUUID } from "node:crypto";
 import { Readable } from "node:stream";
 import sharp from "sharp";
-import { receiptInput } from "@allegedly/contracts";
+import {
+  receiptEdit,
+  receiptInput,
+  voice,
+  type Area,
+  type ReceiptEdit,
+} from "@allegedly/contracts";
+import { sanitiseVoice } from "./voice.js";
 import { WorkOSGuard, Subject } from "./auth.js";
 import { Database, WorkspaceService } from "./workspace.js";
 
@@ -58,6 +65,63 @@ export async function sanitiseImage(bytes: Uint8Array, mime: string) {
     );
   }
 }
+
+/**
+ * Burn covers into the pixels and drop everything outside the crop. Covers
+ * round outwards and the crop rounds inwards, so no marked edge survives.
+ */
+export async function markImage(
+  bytes: Uint8Array,
+  { covers, crop }: Pick<ReceiptEdit, "covers" | "crop">,
+) {
+  const { width, height } = await sharp(bytes).metadata();
+  const spill = 2;
+  const box = (a: Area) => {
+    const left = Math.max(0, Math.floor(a.x * width) - spill);
+    const top = Math.max(0, Math.floor(a.y * height) - spill);
+    return {
+      left,
+      top,
+      width: Math.min(width, Math.ceil((a.x + a.width) * width) + spill) - left,
+      height:
+        Math.min(height, Math.ceil((a.y + a.height) * height) + spill) - top,
+    };
+  };
+  // Raw pixels between the steps: sharp would otherwise crop before covering.
+  const { data, info } = await sharp(bytes)
+    .composite(
+      covers.map(box).map(({ left, top, ...size }) => ({
+        input: { create: { ...size, channels: 3, background: "#191719" } },
+        left,
+        top,
+      })),
+    )
+    .raw()
+    .toBuffer({ resolveWithObject: true });
+  const covered = sharp(data, { raw: info });
+  if (crop) {
+    const left = Math.min(width - 1, Math.ceil(crop.x * width - 0.001));
+    const top = Math.min(height - 1, Math.ceil(crop.y * height - 0.001));
+    const kept = {
+      width: Math.floor((crop.x + crop.width) * width + 0.001) - left,
+      height: Math.floor((crop.y + crop.height) * height + 0.001) - top,
+    };
+    if (kept.width < 16 || kept.height < 16)
+      throw new BadRequestException("Keep a bigger part of the image.");
+    covered.extract({ left, top, ...kept });
+  }
+  return covered.webp({ quality: 90 }).toBuffer({ resolveWithObject: true });
+}
+
+/** What storage holds after processing, by the type that was uploaded. */
+const filed = (mime: string) =>
+  mime === voice.mime
+    ? { kind: "voice" as const, type: "audio/mpeg", ending: ".mp3" }
+    : { kind: "image" as const, type: "image/webp", ending: ".webp" };
+
+/** Names the exact file. Changes whenever the image does. */
+const versionOf = (key: string) =>
+  key.replace(/^receipts\//, "").replace(/\.\w+$/, "");
 
 @Injectable()
 export class ReceiptService {
@@ -93,17 +157,49 @@ export class ReceiptService {
     if (!asset) throw new NotFoundException();
     return asset;
   }
-  list(subject: string) {
-    return this.db.asset.findMany({
+  /** Delete a replaced file, then forget it. Throws if storage refuses. */
+  private async discard(id: string, staleKey: string) {
+    const { client, bucket } = this.storage();
+    await client.send(
+      new DeleteObjectCommand({ Bucket: bucket, Key: staleKey }),
+    );
+    await this.db.asset.updateMany({
+      where: { id, staleKey },
+      data: { staleKey: null },
+    });
+  }
+  /** Try again to delete files that storage refused to delete earlier. */
+  private async sweep(subject: string) {
+    const left = await this.db.asset.findMany({
+      where: { owner: { subject }, staleKey: { not: null } },
+      select: { id: true, staleKey: true },
+    });
+    for (const { id, staleKey } of left) await this.discard(id, staleKey!);
+  }
+  async list(subject: string) {
+    this.sweep(subject).catch(() => {});
+    const assets = await this.db.asset.findMany({
       where: { owner: { subject }, readyKey: { not: null } },
       orderBy: { createdAt: "desc" },
-      select: { id: true, label: true, bytes: true, createdAt: true },
+      select: {
+        id: true,
+        label: true,
+        mime: true,
+        bytes: true,
+        createdAt: true,
+      },
     });
+    return assets.map(({ mime, ...asset }) => ({
+      ...asset,
+      kind: filed(mime).kind,
+    }));
   }
   async reserve(subject: string, body: unknown) {
     const parsed = receiptInput.safeParse(body);
     if (!parsed.success)
-      throw new BadRequestException("Select a supported image up to 8 MiB.");
+      throw new BadRequestException(
+        "Select a supported image or voice note up to 8 MiB.",
+      );
     const { client, bucket } = this.storage();
     const owner = await this.users.user(subject);
     const id = randomUUID();
@@ -168,21 +264,23 @@ export class ReceiptService {
         "Upload size does not match the reservation.",
       );
     }
-    const clean = await sanitiseImage(
-      await source.Body.transformToByteArray(),
-      asset.mime,
-    );
+    const { type, ending } = filed(asset.mime);
+    const bytes = await source.Body.transformToByteArray();
+    const clean =
+      asset.mime === voice.mime
+        ? await sanitiseVoice(bytes)
+        : await sanitiseImage(bytes, asset.mime);
     if (clean.length > 8 * 1024 * 1024)
       throw new BadRequestException(
-        "The processed image exceeds the size limit.",
+        "The processed file exceeds the size limit.",
       );
-    const key = "receipts/" + randomUUID() + ".webp";
+    const key = "receipts/" + randomUUID() + ending;
     await client.send(
       new PutObjectCommand({
         Bucket: bucket,
         Key: key,
         Body: clean,
-        ContentType: "image/webp",
+        ContentType: type,
         CacheControl: "private, no-store",
       }),
     );
@@ -235,6 +333,83 @@ export class ReceiptService {
         new GetObjectCommand({ Bucket: bucket, Key: asset.readyKey }),
         { expiresIn: 60 },
       ),
+      version: versionOf(asset.readyKey),
+    };
+  }
+  /**
+   * Cover or crop a receipt for good. Every gist and published story reads
+   * the image through this row, so all of them change at once.
+   */
+  async edit(subject: string, id: string, body: unknown) {
+    const parsed = receiptEdit.safeParse(body);
+    if (!parsed.success)
+      throw new BadRequestException("Mark what to cover or crop first.");
+    const asset = await this.owned(subject, id);
+    const old = asset.readyKey;
+    if (!old) throw new NotFoundException();
+    if (filed(asset.mime).kind !== "image")
+      throw new BadRequestException("Only images can be cropped or covered.");
+    const changed = new ConflictException(
+      "This receipt has changed. Mark it again.",
+    );
+    if (versionOf(old) !== parsed.data.version) throw changed;
+    // Only one replaced file is tracked, so finish the last one first.
+    if (asset.staleKey) await this.discard(id, asset.staleKey);
+    const { client, bucket } = this.storage();
+    const source = await client.send(
+      new GetObjectCommand({ Bucket: bucket, Key: old }),
+    );
+    if (!source.Body) throw new NotFoundException();
+    const { data, info } = await markImage(
+      await source.Body.transformToByteArray(),
+      parsed.data,
+    );
+    const key = "receipts/" + randomUUID() + ".webp";
+    await client.send(
+      new PutObjectCommand({
+        Bucket: bucket,
+        Key: key,
+        Body: data,
+        ContentType: "image/webp",
+        CacheControl: "private, no-store",
+      }),
+    );
+    try {
+      const saved = await this.db.asset.updateMany({
+        where: { id, readyKey: old, staleKey: null },
+        data: { readyKey: key, staleKey: old, bytes: data.length },
+      });
+      if (!saved.count) throw changed;
+    } catch (error) {
+      // A database connection can fail after commit. Check before discarding the file.
+      const linked = await this.db.asset.findUnique({
+        where: { readyKey: key },
+      });
+      if (!linked)
+        await client.send(
+          new DeleteObjectCommand({ Bucket: bucket, Key: key }),
+        );
+      throw error;
+    }
+    const originalDeleted = await this.discard(id, old).then(
+      () => true,
+      () => false,
+    );
+    return { width: info.width, height: info.height, originalDeleted };
+  }
+  /** Stream a filed image or voice note. Callers must authorise the viewer first. */
+  async open(id: string) {
+    const asset = await this.db.asset.findUnique({ where: { id } });
+    if (!asset?.readyKey) throw new NotFoundException();
+    const { client, bucket } = this.storage();
+    const file = await client.send(
+      new GetObjectCommand({ Bucket: bucket, Key: asset.readyKey }),
+    );
+    if (!(file.Body instanceof Readable)) throw new NotFoundException();
+    return {
+      body: file.Body,
+      bytes: file.ContentLength,
+      type: filed(asset.mime).type,
     };
   }
   async remove(subject: string, id: string) {
@@ -250,7 +425,7 @@ export class ReceiptService {
         if (!asset) throw new NotFoundException();
         if (asset._count.references)
           throw new ConflictException("This receipt is used in a gist.");
-        for (const Key of [asset.readyKey, "incoming/" + id])
+        for (const Key of [asset.readyKey, asset.staleKey, "incoming/" + id])
           if (Key)
             await client.send(new DeleteObjectCommand({ Bucket: bucket, Key }));
         await tx.asset.delete({ where: { id } });
@@ -282,6 +457,13 @@ export class ReceiptController {
     @Param("id", ParseUUIDPipe) id: string,
   ) {
     return this.receipts.read(subject, id);
+  }
+  @Post(":id/edit") edit(
+    @Subject() subject: string,
+    @Param("id", ParseUUIDPipe) id: string,
+    @Body() body: unknown,
+  ) {
+    return this.receipts.edit(subject, id, body);
   }
   @Delete(":id") remove(
     @Subject() subject: string,

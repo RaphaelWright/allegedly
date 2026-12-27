@@ -13,10 +13,35 @@ The Nest API uses /v1. The web server forwards a verified session access token a
 | DELETE /v1/drafts/:id | Remove an owned draft |
 | GET /v1/drafts/:id | Title, revision, Quick Spill answers and story document |
 | PUT /v1/drafts/:id/brief | Save Quick Spill answers against a revision |
+| PUT /v1/drafts/:id/document | Save edited slides against a revision. Returns 409 if stale |
 | POST /v1/drafts/:id/generate | Replace the slides using the saved answers |
+| GET /v1/drafts/:id/sharing | Publishing state and links, without tokens |
+| POST /v1/drafts/:id/publish | Publish a draft revision |
+| DELETE /v1/drafts/:id/publish | Unpublish and end guest sessions |
+| POST /v1/drafts/:id/links | Create a link. The only response with its token |
+| DELETE /v1/drafts/:id/links/:linkId | Turn a link off permanently |
+| GET /v1/drafts/:id/responses | Vote totals, reactions and comments |
+| DELETE /v1/drafts/:id/comments/:commentId | Delete any comment on an owned gist |
+
+Guest routes need no account. The link token goes in X-Invitation and the guest session in X-Guest-Session, never in the path.
+
+| Method and path | Result |
+| --- | --- |
+| GET /v1/guest/invitation | Whether a PIN is needed |
+| POST /v1/guest/session | Check the PIN and start a session |
+| GET /v1/guest/story | The published document, its version and the social state |
+| GET /v1/guest/media/:id | Stream an image or voice note from the published document |
+| PUT /v1/guest/vote | Save or change a vote |
+| PUT /v1/guest/reaction | Add or remove a sticker on a slide |
+| POST /v1/guest/comments | Post a comment |
+| DELETE /v1/guest/comments/:id | Delete the guest's own comment |
+
+The last four return the refreshed social state. Votes and reactions name the version on screen, and a republish in between returns 409. Too many comments return 429.
+
+A bad link returns 404, a missing session or wrong PIN 401 and a locked link 429.
 
 Profile and draft payload schemas live in packages/contracts. Invalid input returns 400, missing credentials 401, unavailable usernames 409 and inaccessible draft IDs 404. The API serves Swagger UI at /v1/docs.
 
-Receipt endpoints under /v1/receipts require the creator session. GET lists available images. POST accepts label, MIME type and byte count and returns an upload ticket. After the browser PUT, POST /:id/finish validates and files the image. GET /:id/access returns a short-lived read ticket. DELETE /:id removes the private object and row.
+Receipt endpoints under /v1/receipts require the creator session. GET lists available images. Each has a kind, image or voice. POST accepts label, MIME type (JPEG, PNG, WebP, or WAV for voice notes) and byte count and returns an upload ticket. After the browser PUT, POST /:id/finish validates and files it. GET /:id/access returns a short-lived read ticket and the file version. POST /:id/edit permanently covers or crops that version, and returns 409 if the image has changed since. DELETE /:id removes the private object and row.
 
 Brief and generate requests carry the draft revision and return the new one. A stale revision returns 409. Generation without background text, or with a receipt the creator does not own, returns 400. Deleting a receipt that a draft uses returns 409.

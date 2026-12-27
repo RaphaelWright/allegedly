@@ -3,7 +3,9 @@ import { useState } from "react";
 import type { z } from "zod";
 import type { receipt } from "@allegedly/contracts";
 import { removeReceipt, viewReceipt } from "@/app/desk/receipt-actions";
+import { MarkReceipt } from "./MarkReceipt";
 import { uploadReceipt } from "./upload";
+import { VoiceRecorder } from "./VoiceRecorder";
 
 export function Receipts({ items }: { items: z.infer<typeof receipt>[] }) {
   const [search, setSearch] = useState("");
@@ -12,6 +14,7 @@ export function Receipts({ items }: { items: z.infer<typeof receipt>[] }) {
   const [selected, setSelected] = useState<{ id: string; url: string } | null>(
     null,
   );
+  const [marking, setMarking] = useState<string | null>(null);
   async function upload(form: FormData) {
     const file = form.get("file");
     if (!(file instanceof File)) return;
@@ -44,6 +47,10 @@ export function Receipts({ items }: { items: z.infer<typeof receipt>[] }) {
           File receipt ↗
         </button>
       </form>
+      <details>
+        <summary>Add a voice note</summary>
+        <VoiceRecorder onFiled={() => setMessage("Voice note filed.")} />
+      </details>
       <p role="status">{message}</p>
       {items.length > 0 && (
         <label>
@@ -67,9 +74,27 @@ export function Receipts({ items }: { items: z.infer<typeof receipt>[] }) {
               }
             }}
           >
-            View image
-          </button>
-          {selected?.id === item.id && (
+            {item.kind === "voice" ? "Listen" : "View image"}
+          </button>{" "}
+          {item.kind === "image" && (
+            <button onClick={() => setMarking(item.id)}>Crop or cover</button>
+          )}
+          {marking === item.id && (
+            <MarkReceipt
+              id={item.id}
+              label={item.label}
+              onClose={() => setMarking(null)}
+              onDone={(_, done) => {
+                setMarking(null);
+                setSelected(null);
+                setMessage(done);
+              }}
+            />
+          )}
+          {selected?.id === item.id && item.kind === "voice" && (
+            <audio controls src={selected.url} aria-label={item.label} />
+          )}
+          {selected?.id === item.id && item.kind === "image" && (
             <picture>
               <img
                 src={selected.url}
@@ -87,7 +112,7 @@ export function Receipts({ items }: { items: z.infer<typeof receipt>[] }) {
                   const { inUse } = await removeReceipt(item.id);
                   if (inUse) {
                     setMessage(
-                      "This receipt is used in a gist. Take it out of the gist and rebuild its slides first.",
+                      "This receipt is used in a gist. Take it out, rebuild the slides, then publish again or unpublish.",
                     );
                     return;
                   }
@@ -107,7 +132,7 @@ export function Receipts({ items }: { items: z.infer<typeof receipt>[] }) {
         <p>
           {search
             ? "No matching receipts."
-            : "Your filed screenshots and photos will appear here."}
+            : "Your filed screenshots, photos and voice notes will appear here."}
         </p>
       )}
     </>

@@ -3,6 +3,7 @@ import { createContext, useContext, useEffect, useRef, useState } from "react";
 import dynamic from "next/dynamic";
 import { templates } from "@/features/content";
 import { Kiss } from "./Brand";
+import { Icon } from "./Icon";
 const Story = dynamic(() => import("@/features/Story"), {
   loading: () => <p>Gathering the facts…</p>,
 });
@@ -15,24 +16,20 @@ export function Launch({
   children,
   label,
   index,
+  signIn,
 }: {
   kind: Kind;
   className?: string;
   children: React.ReactNode;
   label?: string;
   index?: number;
+  /** Open sign-in rather than sign-up. */
+  signIn?: boolean;
 }) {
   const open = useContext(Panels);
   if (kind === "launch" && process.env.NEXT_PUBLIC_WORKSPACE_ENABLED === "true")
     return (
-      <a
-        className={className}
-        href={
-          className === "login" || children === "Log in ↗"
-            ? "/sign-in"
-            : "/sign-up"
-        }
-      >
+      <a className={className} href={signIn ? "/sign-in" : "/sign-up"}>
         {children}
       </a>
     );
@@ -124,10 +121,14 @@ export function Experience({ children }: { children: React.ReactNode }) {
                   onClick={() => jump(id)}
                 >
                   <i>0{i + 1}</i>
-                  {label} ↗
+                  {label}
+                  <Icon name="out" />
                 </button>
               ))}
-              <Launch kind="launch">Log in ↗</Launch>
+              <Launch kind="launch" signIn>
+                Log in
+                <Icon name="out" />
+              </Launch>
             </>
           ) : panel.kind === "demo" ? (
             <Story
@@ -151,10 +152,12 @@ export function Experience({ children }: { children: React.ReactNode }) {
                 here’s a little preview.
               </p>
               <Launch kind="demo" className="button">
-                Watch a demo ▷
+                Watch a demo
+                <Icon name="play" />
               </Launch>
               <button className="text-link" onClick={() => jump("templates")}>
-                Explore templates ↗
+                Explore templates
+                <Icon name="out" />
               </button>
             </>
           ) : panel.kind === "template" ? (

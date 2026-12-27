@@ -7,3 +7,5 @@ Desktop overlays an isolated photograph on the masthead. Below 701px the photo m
 The private Desk uses a fine paper grid, cream masking-tape labels, insert prints, independently moving folder fronts and a fixed bottom navigation. Empty accounts use decorative prints and a profile initial. Compare mobile proportions, tab heights, placement and type against references/desk-mobile.png. Use reduced-motion and keyboard alternatives for all new interactions.
 
 Story templates set their palette, labels, body font and reveal in packages/contracts/spill.ts. Shared slide styling lives in src/features/story/story.css.
+
+Use Icon in src/components/Icon.tsx for arrows and play symbols. Typed characters such as ↗ can turn into emoji on phones. The landing page is converted. App pages still use typed arrows.

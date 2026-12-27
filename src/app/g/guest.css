@@ -1,0 +1,238 @@
+.guest {
+  min-height: 100svh;
+  padding: 20px clamp(16px, 5vw, 40px) calc(20px + env(safe-area-inset-bottom));
+  display: grid;
+  /* Without a zero minimum the sticker strip widens the whole page. */
+  grid-template-columns: minmax(0, 1fr);
+  justify-items: center;
+  align-content: start;
+  background: url(/assets/textures/grain.png) var(--color-lilac);
+}
+.guest > .wordmark {
+  width: 170px;
+  height: auto;
+}
+.guest h1 {
+  font-size: clamp(44px, 13vw, 84px);
+  font-style: italic;
+  line-height: 1;
+  text-align: center;
+}
+.guest-gone {
+  align-content: center;
+  gap: 20px;
+  text-align: center;
+}
+.seal {
+  position: relative;
+  width: min(100%, 460px);
+  margin-top: clamp(16px, 4svh, 48px);
+  display: grid;
+  gap: 16px;
+  justify-items: center;
+}
+.seal-envelope {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 1.5;
+  border: 2px solid var(--color-ink);
+  border-radius: 6px;
+  box-shadow: 6px 7px 0 var(--color-ink);
+  transform: rotate(-3deg);
+  background: url(/assets/textures/grain.png), var(--color-pink);
+}
+.seal-flap {
+  position: absolute;
+  inset: 0 0 38%;
+  background: var(--color-ink);
+  clip-path: polygon(0 0, 100% 0, 50% 100%);
+  transform-origin: top;
+  transition: transform 0.4s ease-in;
+}
+.seal-flap:before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: #ff75b9;
+  clip-path: polygon(1% 0, 99% 0, 50% 97.5%);
+}
+.seal-envelope .kiss {
+  position: absolute;
+  left: 50%;
+  top: 48%;
+  width: 27%;
+  height: auto;
+  transform: translateX(-50%) rotate(-8deg);
+  transition: opacity 0.2s;
+}
+.seal[data-open] .seal-flap {
+  transform: rotateX(180deg);
+}
+.seal[data-open] .kiss {
+  opacity: 0;
+}
+.seal > .spark {
+  position: absolute;
+  width: 46px;
+  right: -4px;
+  top: -18px;
+}
+.seal-stamp {
+  margin-top: 14px;
+  padding: 4px 12px;
+  background: var(--color-paper);
+  font: 700 13px/1.4 var(--mono);
+  text-transform: uppercase;
+  transform: rotate(-2deg);
+}
+.seal label {
+  display: grid;
+  gap: 5px;
+  width: min(100%, 220px);
+  font-weight: 700;
+  text-align: center;
+}
+.seal input {
+  width: 100%;
+  min-height: 52px;
+  padding: 8px;
+  border: 2px solid var(--color-ink);
+  background: var(--color-white);
+  font: 700 26px/1 var(--mono);
+  letter-spacing: 6px;
+  text-align: center;
+}
+.seal [role="alert"] {
+  font-weight: 700;
+  text-align: center;
+}
+.seal [role="alert"]:empty {
+  display: none;
+}
+.seal .button {
+  background: var(--color-yellow);
+  min-width: min(100%, 260px);
+  min-height: 54px;
+  font-size: 18px;
+}
+.guest-story {
+  width: 100%;
+  outline: none;
+  animation: guest-out 0.4s ease-out;
+}
+@keyframes guest-out {
+  from {
+    opacity: 0;
+    transform: translateY(60px);
+  }
+}
+.guest-note {
+  margin: 0 auto;
+  text-align: center;
+  font-size: 14px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .guest * {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+/* Leave room for the sticker strip on short screens. */
+.guest .story-player {
+  width: min(100%, 430px, calc((100svh - 250px) * 9 / 16));
+  margin-top: 0;
+}
+.stickers {
+  display: flex;
+  gap: 10px;
+  max-width: 760px;
+  margin: 0 auto;
+  padding: 6px 4px 12px;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+}
+.stickers button {
+  flex: none;
+  min-height: 44px;
+  padding: 6px 14px;
+  border: 2px solid var(--color-ink);
+  background: var(--color-white);
+  color: var(--color-ink);
+  box-shadow: 2px 3px 0 var(--color-ink);
+  font: 18px/1 var(--display);
+}
+.stickers button:nth-child(odd) {
+  rotate: -2deg;
+}
+.stickers button[aria-pressed="true"] {
+  background: var(--color-yellow);
+}
+.stickers b {
+  margin-left: 8px;
+  font: 700 14px var(--mono);
+}
+.guest-error {
+  margin: 0 auto;
+  font-weight: 700;
+  text-align: center;
+}
+.guest-error:empty {
+  display: none;
+}
+.comments {
+  width: min(100%, 520px);
+  margin: 12px auto 40px;
+  padding: 20px;
+  border: 2px solid var(--color-ink);
+  background: var(--color-paper);
+  box-shadow: 5px 6px 0 var(--color-ink);
+}
+.comments h2 {
+  font-size: clamp(32px, 9vw, 46px);
+  font-style: italic;
+}
+.comments ul {
+  list-style: none;
+  margin: 18px 0;
+  padding: 0;
+  display: grid;
+  gap: 14px;
+}
+.comments li {
+  padding: 12px 14px;
+  border: 2px solid var(--color-ink);
+  background: var(--color-white);
+  overflow-wrap: anywhere;
+}
+.comments li[data-mine] {
+  background: var(--color-butter);
+}
+.comments li strong {
+  font: 700 26px/1 var(--hand);
+}
+.comments li p {
+  max-width: none;
+  white-space: pre-line;
+}
+.comments form,
+.comments label {
+  display: grid;
+  gap: 6px;
+}
+.comments form {
+  gap: 14px;
+  margin-top: 18px;
+}
+.comments :is(input, textarea) {
+  width: 100%;
+  padding: 10px;
+  border: 2px solid var(--color-ink);
+  background: var(--color-white);
+  font: inherit;
+}
+@media (min-width: 800px) {
+  .stickers {
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+}

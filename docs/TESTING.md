@@ -32,3 +32,41 @@ The browser session was signed with a local test key. Hosted WorkOS sign-in, Neo
 ### Account pages
 
 Checked in headless Chrome against WorkOS staging and the Neon development branch with throwaway accounts that were deleted afterwards: weak password, sign-up, wrong, resent and correct codes, onboarding, sign-out with revocation, wrong password, duplicate email, reset request, bad and valid reset tokens, and sign-in with the new password. Axe found no WCAG A/AA violations at 390px. Google was checked up to its own sign-in page. The code, reset and password changed emails were captured from a production build and used to finish each flow. A failed send shows a message. Real Resend delivery and rendering in Gmail, Apple Mail and Outlook were not checked.
+
+### Publishing and private links
+
+All 23 API tests passed on disposable PostgreSQL with four migrations. The ten sharing tests cover ownership, fixed versions, republish, unpublish, expired and turned-off links, one guest trying another story, unpublished images, parallel PIN guesses, lock lengths, hashed storage, receipts in use and deletion.
+
+Headless Chrome passed 46 checks against a production build, a separate API, disposable PostgreSQL and real R2 images. They cover publish to unpublish, copy, native share (stubbed), wrong and locked PINs, the envelope, all slides, the ending, republish reaching a guest, images stopping when a link is turned off, previews for two links, noindex and another creator's access. The sharing page, My Gists, envelope and dead-link page had no page overflow at 320, 360, 390, 768, 1024 and 1440px. Axe found no WCAG A/AA violations on those pages, the first guest slide or the ending. Server logs held no tokens, PINs or story text.
+
+Owner sessions were signed with a local test key, with WorkOS and Resend blocked. Not tested: physical phones, WhatsApp, Instagram and Snapchat browsers, and real link previews.
+
+After the owner added the R2 CORS rule, headless Chrome uploaded a JPEG to the real bucket from the http://localhost:3000 origin through the Receipts vault and Quick Spill. The vault image was processed and opened again, and the Quick Spill image was saved to the draft. An unlisted origin was refused. The incoming/ expiry rule could not be checked, because the bucket token cannot read bucket settings.
+
+### Votes, reactions and comments
+
+All 32 API tests passed on disposable PostgreSQL with five migrations. The nine new ones cover remembered browsers, one changeable vote, results after voting, answers across a republish, stale pages, sticker limits, comment privacy between links, parallel comment floods, turned-off links, the creator's view, full links and deletion.
+
+Headless Chrome passed 65 checks on the same setup as private links, 16 of them with two friends on one link, a third on another and the creator. The story page is now checked for width at 320, 360, 390, 768 and 1440px, after the sticker strip was found pushing it off screen. Axe found no WCAG A/AA violations on the first slide, the ending with comments or the results page.
+
+### Slide editor
+
+All 38 API tests passed on disposable PostgreSQL with six migrations. The six new ones cover the edit functions, ownership, invalid and stale documents, receipts in use, and the edited flag.
+
+Headless Chrome passed 103 checks on the same setup, 38 of them for the editor. They cover touch drag, pinch, handles, mouse, keyboard, undo, slides, polls, vault images, reload, empty text, going offline and closing the tab, two tabs in conflict, the Quick Spill warning, and publishing straight after an edit. The editor fits at 320, 360, 390, 768, 1024 and 1440px. Axe found no WCAG A/AA violations in the editor or the five panels scanned.
+
+Touch was simulated. Physical phones, Safari and the on-screen keyboard were not tested.
+
+### Permanent crop and cover
+
+All 43 API tests passed on disposable PostgreSQL with seven migrations. The five new ones decode the stored file to check that no covered or cropped pixels remain, and cover ownership, simultaneous edits, refused deletions and invalid marks.
+
+Headless Chrome passed 126 checks, 23 of them new, using real R2 images. A friend's published story lost the covered pixels at once, and the original's signed address returned 404. The checks also cover touch, keyboard, two tabs, uploading inside the editor and opening from Quick Spill and Receipts. The screen fits at 320, 360, 390, 768 and 1024px and in phone landscape. Axe found no WCAG A/AA violations. Very tall screenshots appear small, because the screen has no zoom. Physical phones were not tested.
+
+### Voice notes
+
+All 45 API tests passed. The two new ones check the MP3 output, dropped metadata, access, and refusal of long, short, stereo, wrong-rate and corrupt files.
+
+Headless Chrome passed 148 checks, 22 of them new, with a simulated microphone and real R2 files. They cover recording, listening back, a blocked microphone, unreadable and long files, the microphone switching off, placing, publishing, a friend playing, pausing, seeking and reading, and the vault. Axe found no WCAG A/AA violations on the six screens scanned.
+
+Real microphones, iPhones, Safari and WhatsApp .opus files were not tested.
