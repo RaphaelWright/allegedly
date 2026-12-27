@@ -11,7 +11,7 @@ npm ci
 npm run dev
 ```
 
-Open http://localhost:3000. For the production preview, run `npm run build` followed by `npm start`. Run `npm run lint` and `npm run typecheck` to check the source.
+Open http://localhost:3000. For the Node.js production preview, run `npm run build:next` followed by `npm start`. Run `npm run lint` and `npm run typecheck` to check the source.
 
 Set `SITE_URL` to the real public origin before building for deployment. This supplies the canonical origin for social images and the sitemap. No secrets or backend services are required.
 
@@ -25,6 +25,6 @@ See [architecture](docs/architecture.md), [design system](docs/design-system.md)
 
 ## Cloudflare Workers
 
-For Workers Builds, use the repository root, set the build command to `npm run build:worker`, and use the standard deploy command `npx wrangler deploy`. Set `SITE_URL` in the build environment to the published origin for the sitemap and sharing metadata.
+For Workers Builds, use the repository root, set the build command to `npm run build`, and use the standard deploy command `npx wrangler deploy`. Set `SITE_URL` in the build environment to the published origin for the sitemap and sharing metadata.
 
-`npm run preview` builds and runs the site in the local Workers runtime. `npm run deploy` builds and publishes it from an authenticated local shell. To verify packaging in CI without publishing, run `npm run build:worker` followed by `npx wrangler deploy --dry-run`.
+`npm run preview` builds and runs the site in the local Workers runtime. `npm run deploy` builds and publishes it from an authenticated local shell. To verify packaging in CI without publishing, run `npm run build` followed by `npx wrangler deploy --dry-run`.
