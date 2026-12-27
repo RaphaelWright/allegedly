@@ -4,7 +4,7 @@ A mobile-first, interactive magazine cover for the pre-launch storytelling platf
 
 ## Run locally
 
-Use Node.js 22.13 or newer and npm. From the repository root run:
+Use the Node.js version in `.node-version` and npm. From the repository root run:
 
 ```sh
 npm ci
@@ -22,3 +22,9 @@ The cover leads into the group chat, three-step introduction, interactive story,
 See [architecture](docs/architecture.md), [design system](docs/design-system.md), [assets and generation prompt](docs/asset-manifest.md), [implementation plan](docs/implementation-plan.md) and [future roadmap](docs/future-roadmap.md).
 
 [Testing results and screenshots](docs/testing.md) include the measured Lighthouse scores and responsive browser checks.
+
+## Cloudflare Workers
+
+For Workers Builds, use the repository root, set the build command to `npm run build:worker`, and use the standard deploy command `npx wrangler deploy`. Set `SITE_URL` in the build environment to the published origin for the sitemap and sharing metadata.
+
+`npm run preview` builds and runs the site in the local Workers runtime. `npm run deploy` builds and publishes it from an authenticated local shell. To verify packaging in CI without publishing, run `npm run build:worker` followed by `npx wrangler deploy --dry-run`.

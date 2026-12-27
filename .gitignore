@@ -2,3 +2,7 @@
 node_modules/
 *.tsbuildinfo
 .env*.local
+.open-next/
+.wrangler/
+.dev.vars
+.dev.vars.*
