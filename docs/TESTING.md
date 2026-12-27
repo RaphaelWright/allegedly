@@ -39,4 +39,6 @@ All 23 API tests passed on disposable PostgreSQL with four migrations. The ten s
 
 Headless Chrome passed 46 checks against a production build, a separate API, disposable PostgreSQL and real R2 images. They cover publish to unpublish, copy, native share (stubbed), wrong and locked PINs, the envelope, all slides, the ending, republish reaching a guest, images stopping when a link is turned off, previews for two links, noindex and another creator's access. The sharing page, My Gists, envelope and dead-link page had no page overflow at 320, 360, 390, 768, 1024 and 1440px. Axe found no WCAG A/AA violations on those pages, the first guest slide or the ending. Server logs held no tokens, PINs or story text.
 
-Owner sessions were signed with a local test key, with WorkOS and Resend blocked. Not tested: physical phones, WhatsApp, Instagram and Snapchat browsers, real link previews, and browser uploads, which still fail because the R2 bucket has no CORS rule for http://localhost:3000.
+Owner sessions were signed with a local test key, with WorkOS and Resend blocked. Not tested: physical phones, WhatsApp, Instagram and Snapchat browsers, and real link previews.
+
+After the owner added the R2 CORS rule, headless Chrome uploaded a JPEG to the real bucket from the http://localhost:3000 origin through the Receipts vault and Quick Spill. The vault image was processed and opened again, and the Quick Spill image was saved to the draft. An unlisted origin was refused. The incoming/ expiry rule could not be checked, because the bucket token cannot read bucket settings.

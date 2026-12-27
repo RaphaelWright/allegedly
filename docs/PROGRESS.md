@@ -8,12 +8,12 @@
 - [~] Authentication. Custom account pages, Google, email codes, password reset, sign-out and API user sync are implemented and checked against WorkOS staging. A completed Google sign-in and account deletion remain outstanding.
 - [~] Onboarding and Desk. Four onboarding stages, profile persistence, name greeting, layered folders, navigation and owned draft listing. Avatar selection, shared invitations, receipt counts and notifications remain open.
 - [~] Gist management. Drafts can be created, listed, renamed, deleted, built and previewed. Publishing works. Slide editing, duplication and archiving are pending.
-- [x] WorkOS staging and the Neon development branch are configured locally. R2 works from the server and awaits its CORS rule for browser uploads.
+- [x] WorkOS staging and the Neon development branch are configured locally. R2 works from the server and from the browser at http://localhost:3000.
 - [ ] Visual editor, social and production readiness. See ROADMAP.md.
 
 Both agents share ownership. The previous design and backend assignments described the initial work split. Check HANDOFF.md before resuming any module.
 
-- [~] Private image receipts. Owner-scoped reservation, processing, metadata stripping, signed reads, search, usage and deletion are wired through the Desk. Receipts can be reused across gists and cannot be deleted while a gist uses them. Browser uploads and audio are outstanding.
+- [~] Private image receipts. Owner-scoped reservation, processing, metadata stripping, signed reads, search, usage and deletion are wired through the Desk. Receipts can be reused across gists and cannot be deleted while a gist uses them. Audio is outstanding.
 
 ## 2026-12-27 · Phases 05–06
 
