@@ -48,3 +48,11 @@ After the owner added the R2 CORS rule, headless Chrome uploaded a JPEG to the r
 All 32 API tests passed on disposable PostgreSQL with five migrations. The nine new ones cover remembered browsers, one changeable vote, results after voting, answers across a republish, stale pages, sticker limits, comment privacy between links, parallel comment floods, turned-off links, the creator's view, full links and deletion.
 
 Headless Chrome passed 65 checks on the same setup as private links, 16 of them with two friends on one link, a third on another and the creator. The story page is now checked for width at 320, 360, 390, 768 and 1440px, after the sticker strip was found pushing it off screen. Axe found no WCAG A/AA violations on the first slide, the ending with comments or the results page.
+
+### Slide editor
+
+All 38 API tests passed on disposable PostgreSQL with six migrations. The six new ones cover the edit functions, ownership, invalid and stale documents, receipts in use, and the edited flag.
+
+Headless Chrome passed 103 checks on the same setup, 38 of them for the editor. They cover touch drag, pinch, handles, mouse, keyboard, undo, slides, polls, vault images, reload, empty text, going offline and closing the tab, two tabs in conflict, the Quick Spill warning, and publishing straight after an edit. The editor fits at 320, 360, 390, 768, 1024 and 1440px. Axe found no WCAG A/AA violations in the editor or the five panels scanned.
+
+Touch was simulated. Physical phones, Safari and the on-screen keyboard were not tested, and neither was uploading an image from inside the editor.

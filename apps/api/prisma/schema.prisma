@@ -24,6 +24,7 @@ model Gist {
   title String
   brief Json?
   document Json?
+  edited Boolean @default(false)
   slideCount Int @default(0)
   revision Int @default(1)
   references AssetReference[]

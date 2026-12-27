@@ -30,6 +30,7 @@ export default async function Page({
         title={draft.title}
         saved={draft.revision}
         hasStory={Boolean(draft.document)}
+        edited={draft.edited}
         receipts={receipts.map(({ id, label }) => ({ id, label }))}
         startAt={
           draft.brief?.background ? "review" : draft.brief ? "cast" : "template"

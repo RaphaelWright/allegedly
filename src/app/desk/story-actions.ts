@@ -1,6 +1,11 @@
 "use server";
 import { revalidatePath } from "next/cache";
-import { savedDraft, type SpillBrief } from "@allegedly/contracts";
+import {
+  draftDetail,
+  savedDraft,
+  type SpillBrief,
+  type StoryDocument,
+} from "@allegedly/contracts";
 import { z } from "zod";
 import { workspace, WorkspaceError } from "@/lib/workspace";
 
@@ -36,4 +41,27 @@ export async function generateGist(
     return explain(error);
   }
   revalidatePath("/desk", "layout");
+}
+
+/**
+ * Save slides from the editor. Other pages load fresh, so nothing is
+ * revalidated here. Doing so would reload the open editor on every save.
+ */
+export async function saveDocument(
+  id: string,
+  revision: number,
+  document: StoryDocument,
+): Promise<{ revision: number } | Failure> {
+  const path = "drafts/" + z.uuid().parse(id) + "/document";
+  try {
+    const response = await workspace(path, "PUT", { revision, document });
+    return savedDraft.parse(await response.json());
+  } catch (error) {
+    return explain(error);
+  }
+}
+export async function latestDraft(id: string) {
+  const response = await workspace("drafts/" + z.uuid().parse(id));
+  const { revision, document } = draftDetail.parse(await response.json());
+  return { revision, document };
 }

@@ -7,9 +7,9 @@
 - [x] Foundation implementation. npm workspaces, Nest /v1 API, OpenAPI, Prisma schema and initial migration, WorkOS server routes and shared validation.
 - [~] Authentication. Custom account pages, Google, email codes, password reset, sign-out and API user sync are implemented and checked against WorkOS staging. A completed Google sign-in and account deletion remain outstanding.
 - [~] Onboarding and Desk. Four onboarding stages, profile persistence, name greeting, layered folders, navigation and owned draft listing. Avatar selection, shared invitations, receipt counts and notifications remain open.
-- [~] Gist management. Drafts can be created, listed, renamed, deleted, built and previewed. Publishing works. Slide editing, duplication and archiving are pending.
+- [~] Gist management. Drafts can be created, listed, renamed, deleted, built and previewed. Publishing works. Slides can be edited. Duplicating and archiving a gist are pending.
 - [x] WorkOS staging and the Neon development branch are configured locally. R2 works from the server and from the browser at http://localhost:3000.
-- [ ] Visual editor, social and production readiness. See ROADMAP.md.
+- [ ] Rest of the editor and social phases, and production readiness. See ROADMAP.md.
 
 Both agents share ownership. The previous design and backend assignments described the initial work split. Check HANDOFF.md before resuming any module.
 
@@ -40,3 +40,13 @@ Both agents share ownership. The previous design and backend assignments describ
 - [x] Creator results page with vote totals, reactions by slide and comments.
 - [x] Migration 202612270005_social. Tested on disposable PostgreSQL and applied to the Neon development branch.
 - [ ] Inbox notifications, live updates, replies, predictions, reporting and blocking.
+
+## 2026-12-27 · Phase 07, first part
+
+- [x] Slide editor for every element type: move, resize, rotate, pinch, snapping, layers, copy, delete, and settings for text, colour, lettering, polls and reveals. Buttons and keys cover each gesture.
+- [x] Add, copy, reorder, recolour and delete slides. Add images from the vault or upload new ones.
+- [x] Undo and redo, autosave, offline recovery on the same device, and a choice between versions when two tabs disagree.
+- [x] Quick Spill asks before replacing slides edited by hand.
+- [x] Stamp and burst lettering scales with the sticker in every view.
+- [x] Migration 202612270006_editor. Tested on disposable PostgreSQL and applied to the Neon development branch.
+- [ ] Cropping, image annotation, permanent redaction, drawing, voice notes, animation and transition settings, and starting from scratch. Person card and poll lettering has a fixed size.

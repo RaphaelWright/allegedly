@@ -79,6 +79,16 @@ function StoryImage({
   );
 }
 
+/** Lettering that fits its sticker, so it grows and shrinks with it. */
+function lettering(e: Extract<StoryElement, { type: "sticker" }>) {
+  const text = e.text ?? "";
+  if (e.name === "burst") {
+    const longest = Math.max(1, ...text.split(/\s+/).map((w) => w.length));
+    return Math.min(e.height * 0.14, (e.width * 1.3) / longest);
+  }
+  return Math.min(e.height * 0.534, (e.width * 1.7) / (text.length || 1));
+}
+
 function Element({
   element: e,
   load,
@@ -226,6 +236,7 @@ export function StoryCanvas({
               opacity: e.opacity,
               zIndex: e.layer,
               ...("size" in e && { fontSize: unit(e.size) }),
+              ...(e.type === "sticker" && { fontSize: unit(lettering(e)) }),
               ...(e.type === "text" && {
                 color: `var(--color-${e.color})`,
                 textAlign: e.align,

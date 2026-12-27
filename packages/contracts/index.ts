@@ -4,6 +4,7 @@ import { aesthetics } from "./story.js";
 
 export * from "./story.js";
 export * from "./spill.js";
+export * from "./edit.js";
 
 export const profileInput = z.strictObject({
   displayName: z.string().trim().min(1).max(60),
@@ -34,6 +35,10 @@ export const draft = z.object({
 const revision = z.number().int().min(1);
 export const briefInput = z.strictObject({ revision, brief: spillBrief });
 export const generateInput = z.strictObject({ revision });
+export const documentInput = z.strictObject({
+  revision,
+  document: z.unknown(),
+});
 export const savedDraft = z.object({ revision });
 // The document is validated by readStory, which upgrades older versions first.
 export const draftDetail = z.object({
@@ -41,6 +46,8 @@ export const draftDetail = z.object({
   title: z.string(),
   revision,
   brief: spillBrief.nullable(),
+  // Slides were changed by hand, so rebuilding them would lose work.
+  edited: z.boolean(),
   document: z.unknown(),
 });
 

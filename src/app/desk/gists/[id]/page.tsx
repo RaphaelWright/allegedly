@@ -20,8 +20,8 @@ export default async function Page({
         <a href="/desk" aria-label="Back to my Desk">
           <Wordmark />
         </a>
-        <a className="text-link" href={edit}>
-          Change my answers
+        <a className="text-link" href={"/desk/gists/" + draft.id + "/edit"}>
+          Edit the slides
         </a>
       </header>
       <h1 className="sr-only">{draft.title}</h1>
@@ -33,6 +33,11 @@ export default async function Page({
       <p className="preview-note">
         <a className="button" href={"/desk/gists/" + draft.id + "/share"}>
           Summon the girls ↗
+        </a>
+      </p>
+      <p className="preview-note">
+        <a className="text-link" href={edit}>
+          Change my Quick Spill answers
         </a>
       </p>
     </main>

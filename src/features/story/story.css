@@ -100,12 +100,13 @@
   border: 1cqw double #a3123c;
   background: var(--color-paper);
   color: #a3123c;
-  font: 8.4cqw / 1 var(--display);
+  font: 1em / 1 var(--display);
   text-transform: uppercase;
 }
 .canvas-sticker[data-name="burst"] .canvas-body {
   background: var(--color-yellow);
-  font: 6cqw / 1 var(--display);
+  padding: 0 18%;
+  font: 1em / 1 var(--display);
   text-align: center;
   clip-path: polygon(
     50% 0,

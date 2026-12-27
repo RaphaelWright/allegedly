@@ -47,3 +47,13 @@ The owner chose to remember a friend's browser for as long as the link works. Gu
 Polls and slides exist only in the story document, so there are no Poll or PollOption tables. Votes and reactions are stored against a fingerprint of the poll or slide wording. A republish keeps them where the wording is unchanged, even if slides move. Styling does not count as a change.
 
 Comments are visible only within one link, so separate friend groups do not see each other. Vote and reaction totals cover all links. The creator sees totals without names.
+
+## 2026-12-27 · Slide editor
+
+Edits are pure functions in the contracts package, and the API validates the whole document on every save. Zustand holds editor state, as the approved stack specifies.
+
+A save names the revision it was based on. When another tab or device saved first, the creator picks one version. Merging was left out because it could combine two slides in ways nobody chose.
+
+Unsaved edits are stored in IndexedDB without encryption and removed once the API has them. Anyone using that browser profile could read them.
+
+Gist.edited records that slides were changed by hand, so Quick Spill can ask before replacing them. The API does not enforce this.

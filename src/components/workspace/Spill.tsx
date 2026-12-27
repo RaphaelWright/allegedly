@@ -35,6 +35,7 @@ export function Spill({
   startAt,
   receipts,
   hasStory,
+  edited,
 }: {
   id: string;
   title: string;
@@ -43,6 +44,8 @@ export function Spill({
   startAt: "template" | "cast" | "review";
   receipts: { id: string; label: string }[];
   hasStory: boolean;
+  /** Slides were changed in the editor since they were last built. */
+  edited: boolean;
 }) {
   const router = useRouter();
   const [step, setStep] = useState({ template: 0, cast: 1, review }[startAt]);
@@ -51,6 +54,7 @@ export function Spill({
   const [brief, setBrief] = useState(initial);
   const [revision, setRevision] = useState(saved);
   const [files, setFiles] = useState(receipts);
+  const [replace, setReplace] = useState(false);
   const [busy, setBusy] = useState(false);
   const [dirty, setDirty] = useState(false);
   const [error, setError] = useState("");
@@ -346,6 +350,19 @@ export function Spill({
           ))}
         </dl>
       )}
+      {step === review && edited && (
+        <label className="spill-check">
+          <input
+            type="checkbox"
+            checked={replace}
+            onChange={(e) => setReplace(e.target.checked)}
+          />
+          <span>
+            Rebuilding makes new slides from these answers. Replace the ones I
+            edited by hand.
+          </span>
+        </label>
+      )}
       <p role="alert">{error}</p>
       <div className="spill-actions">
         {step > 0 && (
@@ -363,7 +380,10 @@ export function Spill({
         )}
         <button
           className="button"
-          disabled={busy || (step === review && !brief.background)}
+          disabled={
+            busy ||
+            (step === review && (!brief.background || (edited && !replace)))
+          }
         >
           {busy
             ? "Filing…"

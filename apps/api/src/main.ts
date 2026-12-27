@@ -1,6 +1,7 @@
 import "reflect-metadata";
 import { Controller, Get, Module } from "@nestjs/common";
 import { NestFactory } from "@nestjs/core";
+import type { NestExpressApplication } from "@nestjs/platform-express";
 import { DocumentBuilder, SwaggerModule } from "@nestjs/swagger";
 import { ReceiptController, ReceiptService } from "./receipts.js";
 import { StoryController, StoryService } from "./stories.js";
@@ -43,7 +44,9 @@ class Health {
 })
 class App {}
 async function main() {
-  const app = await NestFactory.create(App);
+  const app = await NestFactory.create<NestExpressApplication>(App);
+  // The default of 100 kB is too small for a long edited story.
+  app.useBodyParser("json", { limit: "1mb" });
   app.setGlobalPrefix("v1");
   app.enableShutdownHooks();
   const spec = new DocumentBuilder()
