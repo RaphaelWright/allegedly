@@ -35,6 +35,8 @@ Production has migrations 1 to 7, applied with the owner's approval. Ask before 
 
 - Set runtime values as secrets, because a deploy deletes plain text variables added in the dashboard. Set NEXT_PUBLIC_WORKSPACE_ENABLED, NEXT_PUBLIC_WORKOS_REDIRECT_URI and SITE_URL as build variables too.
 - Workers rejects some fetch options that Node accepts, such as redirect "error". Test server changes with `npm run preview`.
+- Accounts that are created but never reach the code page mean WorkOS refused the sign-in. Check that the client ID and API key share an environment, and that email and password sign-in is on there.
+- EMAIL_FROM must use a domain verified in Resend. The resend.dev sender only reaches the Resend account's own address.
 
 ## Before inviting anyone
 

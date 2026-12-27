@@ -22,6 +22,7 @@ const email = z.string().trim().toLowerCase().pipe(z.email().max(254));
 const newPassword = z.string().min(10).max(128);
 // One reset email a minute per address, on each server instance.
 const recentResets = new Map<string, number>();
+const taken = "That email already has an account. Sign in instead.";
 const shortPassword = "Use a password with at least 10 characters.";
 
 function explain(error: unknown) {
@@ -29,8 +30,7 @@ function explain(error: unknown) {
   const has = (part: string) => codes.some((code) => code.includes(part));
   if (status === 429 || has("rate_limit"))
     return "Too many attempts. Wait a minute, then try again.";
-  if (has("email_not_available") || has("already_exists"))
-    return "That email already has an account. Sign in instead.";
+  if (has("email_not_available") || has("already_exists")) return taken;
   if (has("password_reset"))
     return "That reset link has expired or was already used. Ask for a new one.";
   if (has("password_strength") || has("password_too") || has("pwned"))
@@ -90,7 +90,12 @@ export async function signUp(_: AuthState, form: FormData): Promise<AuthState> {
       ...(await visitor()),
     });
   } catch (error) {
-    return { error: explain(error), email: address.data };
+    const message = explain(error);
+    if (message !== taken) return { error: message, email: address.data };
+    // Someone who never got their code signs up again. The right password
+    // picks up where they stopped. Anything else gets the usual answer.
+    await authenticate(address.data, password.data);
+    return { error: taken, email: address.data };
   }
   return authenticate(address.data, password.data);
 }

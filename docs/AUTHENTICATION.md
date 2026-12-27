@@ -4,7 +4,7 @@ Allegedly has its own account pages: /sign-in, /sign-up, /verify, /forgot-passwo
 
 The API pins the per-client WorkOS JWKS endpoint and requires RS256, the configured issuer, expiration, a user subject, session ID and matching client ID. The web never passes an owner ID from a form. See the [WorkOS session token reference](https://workos.com/docs/reference/authkit/session-tokens).
 
-An unverified sign-in is held for ten minutes in an httpOnly cookie. Password reset requests give the same answer whether or not an account exists. Sign-up does say when an email is already registered. Sign-out clears the cookie and revokes the WorkOS session from the server. MFA, SSO and Radar challenges show an unsupported message.
+An unverified sign-in is held for ten minutes in an httpOnly cookie. Password reset requests give the same answer whether or not an account exists. Sign-up does say when an email is already registered. Signing up again with the right password continues instead, so an unfinished account can still get its code. Sign-out clears the cookie and revokes the WorkOS session from the server. MFA, SSO and Radar challenges show an unsupported message.
 
 Dashboard setup: add the callback under Redirects and turn off the default WorkOS emails for email verification and password reset, or people receive two of each. WorkOS staging reserves example.com for its sample SSO organisation, so do not use it for test accounts.
 
