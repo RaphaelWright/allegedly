@@ -846,6 +846,125 @@ em {
 .sample-6 button {
   color: #191719;
 }
+.detective {
+  background: var(--color-lilac) url("/assets/textures/grain.png");
+  border-bottom: 1px solid;
+}
+.detective h2 {
+  margin-top: 10px;
+}
+.detective ul {
+  display: grid;
+  gap: 10px;
+  max-width: 46ch;
+  margin: 22px 0 26px;
+  padding: 0;
+  list-style: none;
+}
+.detective .fine {
+  margin-top: 22px;
+  font-size: 14px;
+}
+.case-demo {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  min-width: 0;
+  gap: 52px;
+  justify-items: center;
+}
+.case-demo-board {
+  container-type: inline-size;
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-rows: repeat(2, minmax(0, 1fr));
+  width: min(100%, 520px);
+  aspect-ratio: 1;
+  border: 9px solid #7a4a22;
+  outline: 2px solid var(--color-ink);
+  background:
+    radial-gradient(#8a5a2e55 1px, transparent 1.6px) 0 0 / 9px 11px,
+    #d3a676;
+  box-shadow: 7px 8px 0 2px var(--color-ink);
+  transform: rotate(1.5deg);
+}
+.case-demo-clue {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  gap: 8px;
+  height: 64%;
+  margin: 18% 10% 0 14%;
+  padding: 8px 10px;
+  border: 1.5px solid;
+  background: var(--color-butter);
+  box-shadow: 3px 4px 0 #0006;
+  transform: rotate(-2deg);
+}
+.case-demo-clue:nth-child(even) {
+  margin: 28% 14% 0 10%;
+  background: var(--color-white);
+  transform: rotate(2deg);
+}
+.case-demo-clue:nth-child(4) {
+  border: 2.5px dashed;
+  background: var(--color-bubblegum);
+}
+.case-demo-clue::before {
+  content: "";
+  position: absolute;
+  top: -9px;
+  left: calc(50% - 9px);
+  width: 18px;
+  height: 18px;
+  border: 2px solid;
+  border-radius: 50%;
+  background: var(--color-cherry);
+}
+.case-demo-clue p {
+  font: 700 clamp(15px, 5.4cqw, 28px) / 1 var(--hand);
+}
+.case-demo-clue small {
+  font-size: 10px;
+  letter-spacing: 0;
+}
+.case-demo svg:not(.icon) {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.case-demo svg:not(.icon) path {
+  fill: none;
+  stroke: #c4123f;
+  stroke-width: 4;
+  vector-effect: non-scaling-stroke;
+}
+.case-demo em {
+  position: absolute;
+  padding: 3px 9px 5px;
+  border: 1.5px solid;
+  background: var(--color-paper);
+  font-size: clamp(14px, 4.2cqw, 21px);
+  white-space: nowrap;
+  transform: translate(-50%, -50%) rotate(-3deg);
+  animation: rise 0.25s;
+}
+.case-demo strong {
+  position: absolute;
+  top: 100%;
+  left: 50%;
+  padding: 6px 14px;
+  border: 5px double #9b143a;
+  background: var(--color-paper);
+  color: #9b143a;
+  font: 400 clamp(24px, 7.8cqw, 40px) / 1 var(--display);
+  text-transform: uppercase;
+  white-space: nowrap;
+  transform: translate(-50%, -30%) rotate(-4deg);
+  animation: rise 0.25s;
+}
 .privacy {
   background: #f2e4ee;
 }
@@ -1138,7 +1257,7 @@ footer .wordmark {
   display: block;
   width: 100%;
   text-align: left;
-  font: 400 40px var(--display);
+  font: 400 clamp(24px, 7.8vw, 40px) var(--display);
   margin: 12px 0;
 }
 .contents-link i {
@@ -1390,6 +1509,9 @@ footer .wordmark {
   }
   .desk-sample {
     margin: 0 8px;
+  }
+  .case-demo-clue {
+    padding: 6px;
   }
   .privacy .envelope {
     width: 62%;

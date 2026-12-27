@@ -166,3 +166,8 @@ Both agents share ownership. The previous design and backend assignments describ
 - [x] Migration 202612270014_cases. Tested on disposable PostgreSQL and applied to Neon development and production.
 - [ ] Reporting still covers stories only. People outside a case cannot see or report it.
 - [ ] Not tried on a physical phone, with real WorkOS sign-in or with real R2 copies.
+
+## 2026-12-27 · Detective Mode on the front page
+
+- [x] A section with a made-up case. Each tap ties a string, and the last one solves it. Component: src/features/CaseDemo.tsx.
+- [x] Linked from the mobile contents page and the footer. The questions explain it and say that joining a case needs an account.

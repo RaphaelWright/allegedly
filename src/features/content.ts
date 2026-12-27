@@ -63,7 +63,11 @@ export const faq = [
   ],
   [
     "Do my friends need an account?",
-    "No. They can watch, vote, react and comment without one.",
+    "Not to watch, vote, react or comment. They only need one to join a case in Detective Mode.",
+  ],
+  [
+    "What’s Detective Mode?",
+    "A private corkboard for working things out. Pin clues, tie them together and invite up to 11 friends to help. When it makes sense, turn it into a gist.",
   ],
   [
     "Can I share a gist through WhatsApp or Snapchat?",

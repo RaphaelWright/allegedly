@@ -3,6 +3,7 @@ import { Wordmark, Kiss } from "@/components/Brand";
 import { Icon } from "@/components/Icon";
 import { Experience, Launch } from "@/components/Interactions";
 import StoryDeck from "@/features/Deck";
+import CaseDemo from "@/features/CaseDemo";
 import Desk from "@/features/Desk";
 import { faq } from "@/features/content";
 import Observer from "@/components/Observer";
@@ -77,6 +78,53 @@ function How() {
           Okay, I’m listening
           <Icon name="out" />
         </a>
+      </div>
+    </section>
+  );
+}
+function Detective() {
+  return (
+    <section id="detective" tabIndex={-1} className="detective">
+      <div className="section split">
+        <div>
+          <small>DETECTIVE MODE</small>
+          <h2>
+            Something isn’t
+            <br />
+            adding up.
+          </h2>
+          <p>
+            Open a case, pin what you know and tie the clues together. Work it
+            out alone or bring the girls in.
+          </p>
+          <ul>
+            <li>
+              <b>Pin the evidence.</b> Notes, screenshots, voice notes and the
+              people involved.
+            </li>
+            <li>
+              <b>Know what’s real.</b> Mark what you saw, what you heard and
+              what’s just a hunch.
+            </li>
+            <li>
+              <b>Bring the squad.</b> Up to 12 of you on one board, with a group
+              chat.
+            </li>
+            <li>
+              <b>Close the case.</b> Turn the board into a gist everyone can tap
+              through.
+            </li>
+          </ul>
+          <Launch kind="launch" className="button">
+            Open a case
+            <Icon name="out" />
+          </Launch>
+          <p className="fine">
+            Good detectives play fair. A board holds only what you and your
+            friends pin. We don’t track anyone or look them up.
+          </p>
+        </div>
+        <CaseDemo />
       </div>
     </section>
   );
@@ -177,6 +225,7 @@ export default function Home() {
             <Desk />
           </div>
         </section>
+        <Detective />
         <Privacy />
         <section className="section faq split" id="faq" tabIndex={-1}>
           <div>
@@ -218,6 +267,7 @@ export default function Home() {
           <nav aria-label="Footer">
             <a href="#how">How it works</a>
             <a href="#templates">Templates</a>
+            <a href="#detective">Detective Mode</a>
             <Launch kind="demo">Watch a demo</Launch>
             <a href="/privacy">Privacy</a>
             <a href="/terms">Terms</a>

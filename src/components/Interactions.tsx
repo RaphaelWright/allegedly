@@ -112,6 +112,7 @@ export function Experience({ children }: { children: React.ReactNode }) {
               {[
                 ["how", "How it works"],
                 ["templates", "Templates"],
+                ["detective", "Detective Mode"],
                 ["privacy", "Privacy"],
                 ["faq", "Questions"],
               ].map(([id, label], i) => (

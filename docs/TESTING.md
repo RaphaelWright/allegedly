@@ -126,3 +126,7 @@ All 97 API tests passed on disposable PostgreSQL with fourteen migrations. The 1
 Headless Chrome passed 66 checks against a production build with in-memory storage and locally signed sessions: 40 for one person and 26 for a lead, a friend and a stranger. They cover touch, mouse and keyboard moves, upload, a recorded voice note from a fake microphone, strings, an invite kept through sign-in, live clues and chat, the gist, removal and deletion. Pages fit at 320, 390, 768 and 1440px. Axe found no new WCAG A/AA violations. It reports the wordmark link on every Desk page, whose label, My Desk, does not include the word shown.
 
 Not tested: physical phones, Safari, real WorkOS sign-in and server-side copies on real R2.
+
+### Detective Mode on the front page
+
+Headless Chrome checked a production build at 320, 360, 390, 768 and 1440px: tying every string, starting again, the sign-up link, the mobile contents link and page width. Axe found no new WCAG A/AA violations. It reports the masthead link, whose label, Allegedly cover, does not include the words shown, ISSUE 001. Reduced motion was on. Not tested: physical phones and Safari.
