@@ -1,4 +1,5 @@
 "use client";
+import { Icon } from "@/components/Icon";
 import { useState } from "react";
 import { motion, useReducedMotion } from "motion/react";
 import { Scratch } from "./Scratch";
@@ -138,19 +139,27 @@ export default function Story({ onLaunch }: { onLaunch: () => void }) {
             <p>Your turn.</p>
             {verdict && <small>Your verdict · {verdict}</small>}
             <button className="button" onClick={onLaunch}>
-              Spill the tea ↗
+              Spill the tea
+              <Icon name="out" />
             </button>
           </>
         )}
       </motion.div>
       <div className="story-nav">
         <button disabled={!step} onClick={() => go(-1)}>
-          ← Back
+          <Icon name="left" lead />
+          Back
         </button>
         {step < 8 ? (
-          <button onClick={() => go(1)}>Next →</button>
+          <button onClick={() => go(1)}>
+            Next
+            <Icon name="right" />
+          </button>
         ) : (
-          <button onClick={restart}>Restart ↺</button>
+          <button onClick={restart}>
+            Restart
+            <Icon name="restart" />
+          </button>
         )}
       </div>
     </article>

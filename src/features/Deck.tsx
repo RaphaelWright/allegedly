@@ -2,6 +2,7 @@
 import { useRef, useState } from "react";
 import { templates } from "./content";
 import { Launch } from "@/components/Interactions";
+import { Icon } from "@/components/Icon";
 export default function Deck() {
   const row = useRef<HTMLDivElement>(null),
     drag = useRef<{ x: number; left: number } | null>(null),
@@ -77,18 +78,19 @@ export default function Deck() {
             disabled={!index}
             onClick={() => choose(index - 1)}
           >
-            ←
+            <Icon name="left" />
           </button>
           <button
             aria-label="Next template"
             disabled={index === 7}
             onClick={() => choose(index + 1)}
           >
-            →
+            <Icon name="right" />
           </button>
         </div>
         <Launch kind="template" index={index} className="text-link">
-          Preview {templates[index].name} ↗
+          Preview {templates[index].name}
+          <Icon name="out" />
         </Launch>
       </div>
     </>
