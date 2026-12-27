@@ -1,0 +1,225 @@
+import { Cover, Navigation, Ticker } from "@/components/Cover";
+import { Wordmark, Kiss } from "@/components/Brand";
+import { Experience, Launch } from "@/components/Interactions";
+import StoryDeck from "@/features/Deck";
+import Desk from "@/features/Desk";
+import { faq } from "@/features/content";
+import Observer from "@/components/Observer";
+function Problem() {
+  return (
+    <section className="section split problem">
+      <div>
+        <h2>
+          The group chat
+          <br />
+          is confused.
+        </h2>
+        <p>
+          Thirty screenshots. Seven voice notes. Three different timelines. And
+          someone still asking, “Wait, who’s that?”
+        </p>
+      </div>
+      <div className="chat">
+        <small>47 UNREAD MESSAGES</small>
+        {[
+          ["Mina", "Wait, start again."],
+          ["Jo", "Who’s Michael?"],
+          ["Bea", "Girl, I just woke up."],
+          ["Mina", "Send the screenshot."],
+        ].map(([who, msg]) => (
+          <div key={msg}>
+            <b>{who}</b>
+            {msg}
+          </div>
+        ))}
+        <em>There has to be a better way.</em>
+      </div>
+    </section>
+  );
+}
+function How() {
+  return (
+    <section className="wash" id="how" tabIndex={-1}>
+      <div className="section">
+        <h2>So basically…</h2>
+        <p>Here’s how to turn a situation into a production.</p>
+        <div className="steps">
+          {[
+            [
+              "Spill",
+              "Tell us what happened. Add your screenshots, photos, voice notes and all the necessary context.",
+              "RECEIPTS",
+            ],
+            [
+              "Make it dramatic",
+              "Pick a theme. Add captions, polls, reactions and a perfectly timed plot twist.",
+              "The plot thickens!",
+            ],
+            [
+              "Summon the girls",
+              "Share one private link and let the reactions begin.",
+              "You’ve been summoned.",
+            ],
+          ].map(([t, p, art], i) => (
+            <article key={t}>
+              <div className={"stationery object-" + i}>
+                <i>{art}</i>
+              </div>
+              <small>STEP 0{i + 1}</small>
+              <h3>{t}</h3>
+              <p>{p}</p>
+            </article>
+          ))}
+        </div>
+        <a className="text-link" href="#demo">
+          Okay, I’m listening ↗
+        </a>
+      </div>
+    </section>
+  );
+}
+function Privacy() {
+  return (
+    <section id="privacy" tabIndex={-1} className="privacy">
+      <div className="section split">
+        <div className="envelope">
+          <Kiss />
+        </div>
+        <div>
+          <h2>
+            Between us.
+            <br />
+            Obviously.
+          </h2>
+          <p>
+            Choose who gets the link, who gets to watch and when the story
+            disappears.
+          </p>
+          <small>PLANNED PRIVACY CONTROLS</small>
+          <ul>
+            {[
+              "Private invitations",
+              "Guest access controls",
+              "Expiring links",
+              "Optional PIN protection",
+              "Personal information redaction",
+              "Revocable access",
+            ].map((t) => (
+              <li key={t}>{t}</li>
+            ))}
+          </ul>
+          <p className="fine">
+            Share responsibly. Ask before including someone else’s personal
+            details.
+          </p>
+        </div>
+      </div>
+    </section>
+  );
+}
+export default function Home() {
+  return (
+    <Experience>
+      <a className="skip" href="#main">
+        Skip to content
+      </a>
+      <Navigation />
+      <main id="main">
+        <Cover />
+        <Ticker />
+        <Problem />
+        <How />
+        <section id="demo" className="demo-section">
+          <div className="section split">
+            <div>
+              <h2>
+                You had to
+                <br />
+                be there.
+              </h2>
+              <p>Actually, you didn’t. Here’s the whole story.</p>
+              <Launch kind="demo" className="button">
+                Watch a demo ▷
+              </Launch>
+            </div>
+            <Launch kind="demo" className="demo-cover">
+              <small>THE COUSIN FILES　/　01</small>
+              <strong>
+                He said she
+                <br />
+                was his
+                <br />
+                <i>cousin.</i>
+              </strong>
+              <span>Open the story　▷</span>
+            </Launch>
+          </div>
+        </section>
+        <section id="templates" tabIndex={-1} className="section">
+          <h2>
+            How dramatic
+            <br />
+            are we being?
+          </h2>
+          <p>Every situation deserves the right presentation.</p>
+          <StoryDeck />
+        </section>
+        <section className="desk-section">
+          <div className="section">
+            <h2>Bring the receipts.</h2>
+            <Desk />
+          </div>
+        </section>
+        <Privacy />
+        <section className="section faq split" id="faq" tabIndex={-1}>
+          <div>
+            <h2>
+              You have
+              <br />
+              questions.
+            </h2>
+            <em>We have answers. Allegedly.</em>
+          </div>
+          <div>
+            {faq.map(([q, a]) => (
+              <details key={q}>
+                <summary>{q}</summary>
+                <p>{a}</p>
+              </details>
+            ))}
+          </div>
+        </section>
+        <section className="closing">
+          <div className="wrap">
+            <Kiss />
+            <h2>
+              So…
+              <br />
+              what happened?
+            </h2>
+            <p>The girls are waiting.</p>
+            <Launch kind="launch" className="button">
+              Spill the tea ↗
+            </Launch>
+          </div>
+        </section>
+      </main>
+      <footer className="wrap">
+        <div>
+          <small>ISSUE 001</small>
+          <nav aria-label="Footer">
+            <a href="#how">How it works</a>
+            <a href="#templates">Templates</a>
+            <Launch kind="demo">Watch a demo</Launch>
+            <a href="#privacy">Privacy</a>
+            <Launch kind="terms">Terms</Launch>
+            <Launch kind="contact">Contact</Launch>
+          </nav>
+        </div>
+        <Wordmark />
+        <small>For legal reasons, it’s all alleged.</small>
+      </footer>
+      <Observer />
+    </Experience>
+  );
+}
