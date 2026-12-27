@@ -1,0 +1,121 @@
+.auth-page {
+  max-width: 1080px;
+  padding-bottom: 3rem;
+}
+.auth-home {
+  display: inline-block;
+}
+.auth-spread {
+  display: grid;
+  grid-template-columns: 1fr minmax(0, 480px);
+  gap: 48px;
+  align-items: center;
+  margin-top: 1.5rem;
+}
+.auth-spread figure {
+  margin: 0;
+  padding: 14px 14px 0;
+  background: var(--color-bubblegum);
+  border: 12px solid white;
+  border-bottom: 0;
+  box-shadow: 4px 6px 14px #0004;
+  transform: rotate(-4deg);
+}
+.auth-spread img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.auth-spread figcaption {
+  margin: 0 -14px;
+  padding: 10px;
+  background: white;
+  font: 700 30px/1 var(--hand);
+  text-align: center;
+}
+.auth-page .paper-sheet {
+  margin-top: 0;
+  padding: clamp(22px, 4vw, 42px);
+}
+.auth-page .paper-sheet form {
+  max-width: none;
+  margin: 0;
+}
+.workstation.auth-page h1 {
+  font-size: clamp(40px, 9vw, 64px);
+  font-style: italic;
+}
+.auth-google {
+  display: grid;
+  place-items: center;
+  min-height: 48px;
+  border: 2px solid;
+  border-radius: 5px;
+  background: white;
+  font-weight: 700;
+}
+.auth-or {
+  max-width: none;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font: 700 24px/1 var(--hand);
+}
+.auth-or:before,
+.auth-or:after {
+  content: "";
+  flex: 1;
+  border-top: 2px dashed;
+}
+.auth-password {
+  display: grid;
+  gap: 6px;
+  justify-items: start;
+}
+.auth-password label {
+  width: 100%;
+}
+.auth-page .text-link {
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+}
+.workstation .auth-code {
+  font: 700 30px/1 var(--mono) !important;
+  letter-spacing: 0.3em;
+}
+.auth-error {
+  color: #9b143a;
+  font-weight: 700;
+}
+.auth-page form p:empty {
+  display: none;
+}
+.auth-page footer {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 4px 20px;
+  border-top: 2px solid;
+  padding: 8px 0 0;
+}
+@media (max-width: 800px) {
+  .auth-spread {
+    display: block;
+    margin-top: 0.5rem;
+  }
+  .auth-spread figure {
+    width: 150px;
+    margin: 0 8px -26px auto;
+    padding: 6px 6px 0;
+    border-width: 7px;
+    transform: rotate(5deg);
+  }
+  .auth-spread figcaption {
+    display: none;
+  }
+  .auth-page .paper-sheet .kiss {
+    left: 18px;
+    right: auto;
+  }
+}

@@ -17,3 +17,7 @@ Single isolated transparent cutout editorial flash photograph, horizontal 5:4 ti
 The supplied attachment contains the written art direction. Approved desktop and mobile reference images are outstanding. Replace or refine the separate assets after comparing the cover to those references.
 
 The social preview is src/app/opengraph-image.jpg. The smaller whisper-thumb.webp supports the printed Polaroids and template covers. chrome-heart.svg is the silver fastening on the privacy envelope. The other cover and template decorations are editable CSS, including film perforations, chart bars, a paper clip and evidence marks.
+
+The approved references were recovered from the product PDF on 2026-12-27. See references/README.md. For the remaining three decorative Desk prints, request isolated 240 × 200 editorial photos of leopard-print fabric, a lilac mirrored disco ball and a flash-lit concert respectively. Crop each inside the white insert frame behind the folder front. Use fictional decorative imagery, separate from private receipt previews.
+
+- public/assets/email/header.jpg — email header at 1200 × 460, composed from the wordmark, whisper.webp, kiss and chrome star on #faf6ed. It is flat JPEG because email apps lack support for WebP, SVG and web fonts.

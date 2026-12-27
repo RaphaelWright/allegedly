@@ -1,6 +1,7 @@
 "use client";
-import { useRef, useState } from "react";
+import { useState } from "react";
 import { motion, useReducedMotion } from "motion/react";
+import { Scratch } from "./Scratch";
 const slides = [
   "He said she was his cousin.",
   "Remember that guy I told you about?",
@@ -30,46 +31,6 @@ const verdicts = [
   "Walk away.",
   "Emergency meeting.",
 ];
-function Scratch({ reveal }: { reveal: () => void }) {
-  const tiles = useRef(new Set<string>());
-  return (
-    <div className="scratch">
-      <strong>HAPPY 2-YEAR ANNIVERSARY, BABY.</strong>
-      <canvas
-        width={300}
-        height={150}
-        aria-hidden="true"
-        ref={(el) => {
-          if (!el) return;
-          const ctx = el.getContext("2d");
-          if (!ctx) return;
-          ctx.fillStyle = "#b6b0ba";
-          ctx.fillRect(0, 0, 300, 150);
-          ctx.fillStyle = "#302831";
-          ctx.font = "bold 17px monospace";
-          ctx.textAlign = "center";
-          ctx.fillText("SCRATCH HERE", 150, 80);
-        }}
-        onPointerDown={(e) => e.currentTarget.setPointerCapture(e.pointerId)}
-        onPointerMove={(e) => {
-          const el = e.currentTarget;
-          if (!el.hasPointerCapture(e.pointerId)) return;
-          const r = el.getBoundingClientRect();
-          const x = ((e.clientX - r.left) * 300) / r.width,
-            y = ((e.clientY - r.top) * 150) / r.height;
-          const ctx = el.getContext("2d");
-          if (!ctx) return;
-          ctx.globalCompositeOperation = "destination-out";
-          ctx.beginPath();
-          ctx.arc(x, y, 22, 0, Math.PI * 2);
-          ctx.fill();
-          tiles.current.add(Math.floor(x / 30) + "," + Math.floor(y / 30));
-          if (tiles.current.size >= 15) reveal();
-        }}
-      />
-    </div>
-  );
-}
 export default function Story({ onLaunch }: { onLaunch: () => void }) {
   const [step, setStep] = useState(0),
     [poll, setPoll] = useState(""),
@@ -149,7 +110,9 @@ export default function Story({ onLaunch }: { onLaunch: () => void }) {
               <blockquote>HAPPY 2-YEAR ANNIVERSARY, BABY.</blockquote>
             ) : (
               <>
-                <Scratch reveal={() => setRevealed(true)} />
+                <Scratch reveal={() => setRevealed(true)}>
+                  <strong>HAPPY 2-YEAR ANNIVERSARY, BABY.</strong>
+                </Scratch>
                 <button className="text-link" onClick={() => setRevealed(true)}>
                   Tap to reveal
                 </button>

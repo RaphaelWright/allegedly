@@ -1,0 +1,115 @@
+"use client";
+import { useState } from "react";
+import type { z } from "zod";
+import type { receipt } from "@allegedly/contracts";
+import { removeReceipt, viewReceipt } from "@/app/desk/receipt-actions";
+import { uploadReceipt } from "./upload";
+
+export function Receipts({ items }: { items: z.infer<typeof receipt>[] }) {
+  const [search, setSearch] = useState("");
+  const [message, setMessage] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [selected, setSelected] = useState<{ id: string; url: string } | null>(
+    null,
+  );
+  async function upload(form: FormData) {
+    const file = form.get("file");
+    if (!(file instanceof File)) return;
+    setBusy(true);
+    setMessage("Filing your receipt…");
+    const result = await uploadReceipt(file);
+    setMessage(result.error ?? "Receipt filed.");
+    setBusy(false);
+  }
+  const visible = items.filter((item) =>
+    item.label.toLowerCase().includes(search.toLowerCase()),
+  );
+  return (
+    <>
+      <p>
+        {items.length} receipts ·{" "}
+        {(items.reduce((s, i) => s + i.bytes, 0) / 1048576).toFixed(1)} MiB
+      </p>
+      <form action={upload}>
+        <label>
+          Image or screenshot
+          <input
+            required
+            type="file"
+            name="file"
+            accept="image/jpeg,image/png,image/webp"
+          />
+        </label>
+        <button disabled={busy} className="button">
+          File receipt ↗
+        </button>
+      </form>
+      <p role="status">{message}</p>
+      {items.length > 0 && (
+        <label>
+          Search receipts
+          <input
+            type="search"
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+          />
+        </label>
+      )}
+      {visible.map((item) => (
+        <details key={item.id}>
+          <summary>{item.label}</summary>
+          <button
+            onClick={async () => {
+              try {
+                setSelected({ id: item.id, ...(await viewReceipt(item.id)) });
+              } catch {
+                setMessage("Couldn’t open this receipt.");
+              }
+            }}
+          >
+            View image
+          </button>
+          {selected?.id === item.id && (
+            <picture>
+              <img
+                src={selected.url}
+                alt={item.label}
+                referrerPolicy="no-referrer"
+                style={{ maxWidth: "100%", maxHeight: 400 }}
+              />
+            </picture>
+          )}
+          <details>
+            <summary>Delete receipt</summary>
+            <button
+              onClick={async () => {
+                try {
+                  const { inUse } = await removeReceipt(item.id);
+                  if (inUse) {
+                    setMessage(
+                      "This receipt is used in a gist. Take it out of the gist and rebuild its slides first.",
+                    );
+                    return;
+                  }
+                  setSelected(null);
+                  setMessage("Receipt deleted.");
+                } catch {
+                  setMessage("Couldn’t delete this receipt. Try again.");
+                }
+              }}
+            >
+              Confirm deletion
+            </button>
+          </details>
+        </details>
+      ))}
+      {!visible.length && (
+        <p>
+          {search
+            ? "No matching receipts."
+            : "Your filed screenshots and photos will appear here."}
+        </p>
+      )}
+    </>
+  );
+}

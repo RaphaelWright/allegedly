@@ -6,25 +6,33 @@
     "dev": "next dev",
     "build": "opennextjs-cloudflare build",
     "start": "next start",
-    "lint": "eslint src",
-    "typecheck": "tsc --noEmit",
+    "lint": "eslint src apps/api/src packages/contracts/*.ts",
+    "typecheck": "tsc --noEmit && tsc -p apps/api --noEmit",
     "build:worker": "npm run build",
     "deploy": "npm run build:worker && opennextjs-cloudflare deploy",
     "preview": "npm run build:worker && opennextjs-cloudflare preview",
-    "build:next": "next build --webpack"
+    "build:next": "next build --webpack",
+    "postinstall": "npm run build -w @allegedly/contracts && npm run generate -w @allegedly/api",
+    "api:build": "npm run build -w @allegedly/api",
+    "api:start": "npm start -w @allegedly/api"
   },
   "dependencies": {
+    "@allegedly/contracts": "*",
     "@fontsource/anton": "^5",
     "@fontsource/caveat": "^5",
     "@fontsource/dm-sans": "^5",
     "@fontsource/playfair-display": "^5",
+    "@neon/config": "^1.20.0",
+    "@neon/env": "^2.2.1",
     "@opennextjs/cloudflare": "1.21.2",
     "@tailwindcss/postcss": "^4.0.0",
+    "@workos-inc/authkit-nextjs": "^4.7.0",
     "motion": "^12.0.0",
     "next": "^16.0.0",
     "react": "^19.2.0",
     "react-dom": "^19.2.0",
-    "tailwindcss": "^4.0.0"
+    "tailwindcss": "^4.0.0",
+    "zod": "^4.6.7"
   },
   "devDependencies": {
     "@types/node": "^24",
@@ -34,5 +42,9 @@
     "eslint-config-next": "^16.0.0",
     "typescript": "^5",
     "wrangler": "4.177.0"
-  }
+  },
+  "workspaces": [
+    "apps/api",
+    "packages/contracts"
+  ]
 }

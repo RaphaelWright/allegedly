@@ -1,0 +1,5 @@
+# Storage
+
+Private receipts belong in Cloudflare R2. Pending flow: authorise owner and quota, issue a short-lived upload URL, validate uploaded bytes and strip metadata before allowing reuse. Authorise each viewer before signing private reads. Public brand assets ship separately.
+
+The implemented image flow reserves an owner-scoped database row, signs a 120-second PUT for incoming/{id}, validates and decodes the uploaded bytes, strips metadata, and writes a separate WebP object. Owner reads use 60-second URLs. Reservations cap the vault at 500 objects and 128 MiB, including recent pending uploads. Guests have no access route. Confirm CORS, signed content length and lifecycle expiry on a real private bucket before enabling uploads for pilot users.

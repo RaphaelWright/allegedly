@@ -1,0 +1,190 @@
+import type { z } from "zod";
+import type { draft, profile, receipt } from "@allegedly/contracts";
+import { deleteDraft, logout, saveDraft } from "@/app/desk/actions";
+import { Receipts } from "./Receipts";
+import { StationIcon } from "./StationIcon";
+import { Wordmark, Kiss, Arrow } from "../Brand";
+
+const folders = [
+  ["gists", "My Gists"],
+  ["drafts", "Drafts"],
+  ["shared", "Shared With Me"],
+  ["receipts", "Receipts"],
+] as const;
+export function Desk({
+  user,
+  drafts,
+  folder,
+  receipts,
+}: {
+  user: z.infer<typeof profile>;
+  drafts: z.infer<typeof draft>[];
+  folder: string;
+  receipts: z.infer<typeof receipt>[];
+}) {
+  const selected = folders.find(([key]) => key === folder);
+  return (
+    <main className="workstation">
+      <header className="station-head">
+        <a href="/desk">
+          <Wordmark />
+        </a>
+        <a
+          className="station-bell"
+          aria-label="Notifications"
+          href="?folder=inbox#file"
+        >
+          <StationIcon name="bell" />
+        </a>
+        <a
+          href="?folder=profile#file"
+          aria-label="My profile"
+          className="monogram"
+        >
+          {user.displayName?.slice(0, 1)}
+        </a>
+      </header>
+      <section className="greeting">
+        <Kiss />
+        <h1>Hey, {user.displayName?.split(/\s+/)[0]}.</h1>
+        <p>Anything we should know?</p>
+        <Arrow />
+      </section>
+      <div className="file-grid">
+        {folders.map(([key, label]) => (
+          <a
+            key={key}
+            className={"file-item file-" + key}
+            href={"?folder=" + key + "#file"}
+            aria-current={folder === key ? "page" : undefined}
+          >
+            <span className="back-panel" />
+            <span className="folder-insert" />
+            <span className="file-print" aria-hidden="true" />
+            <span className="front-panel" />
+            <span className="fastener" aria-hidden="true" />
+            <strong>{label}</strong>
+            {key === "receipts" && <small>{receipts.length}</small>}
+            {key === "drafts" && <small>{drafts.length}</small>}
+          </a>
+        ))}
+      </div>
+      <section id="file" className="file-content">
+        <h2>
+          {folder === "spill"
+            ? "What are we calling this situation?"
+            : folder === "profile"
+              ? "Personnel file"
+              : folder === "inbox"
+                ? "Inbox"
+                : selected?.[1] || "Pick up where you left off."}
+        </h2>
+        {folder === "spill" ? (
+          <form action={saveDraft}>
+            <label>
+              Gist title
+              <input name="title" maxLength={120} required />
+            </label>
+            <button className="button">Start a draft ↗</button>
+          </form>
+        ) : folder === "profile" ? (
+          <>
+            <p>
+              {user.displayName} · @{user.username}
+            </p>
+            <p>{user.aesthetic}</p>
+            <form action={logout}>
+              <button className="text-link">Sign out</button>
+            </form>
+          </>
+        ) : folder === "receipts" ? (
+          <Receipts items={receipts} />
+        ) : ["inbox", "shared", "gists"].includes(folder) ? (
+          <p>
+            {
+              {
+                inbox:
+                  "Notifications will appear here when the inbox launches.",
+                shared:
+                  "Private invitations are coming in the sharing milestone.",
+                receipts: "The receipts vault is awaiting private uploads.",
+                gists:
+                  "Your published stories will live here once publishing opens.",
+              }[folder]
+            }
+          </p>
+        ) : (
+          <>
+            {(folder === "drafts" ? drafts : drafts.slice(0, 3)).map((d) => (
+              <article className="draft-card" key={d.id}>
+                <a
+                  href={"/desk/gists/" + d.id + (d.slideCount ? "" : "/spill")}
+                >
+                  <strong>{d.title}</strong>
+                  <small>
+                    DRAFT ·{" "}
+                    {d.slideCount ? d.slideCount + " SLIDES" : "NOT BUILT YET"}
+                  </small>
+                  <span aria-hidden="true">→</span>
+                </a>
+                <details>
+                  <summary>Rename or delete</summary>
+                  <form action={saveDraft}>
+                    <input type="hidden" name="id" value={d.id} />
+                    <label>
+                      Title
+                      <input
+                        name="title"
+                        defaultValue={d.title}
+                        required
+                        maxLength={120}
+                      />
+                    </label>
+                    <button className="text-link">Save title</button>
+                  </form>
+                  <details>
+                    <summary>Delete draft</summary>
+                    <form action={deleteDraft}>
+                      <input type="hidden" name="id" value={d.id} />
+                      <button>Confirm deletion</button>
+                    </form>
+                  </details>
+                </details>
+              </article>
+            ))}
+            {!drafts.length && (
+              <p>
+                Life’s been peaceful lately?{" "}
+                <a className="text-link" href="?folder=spill#file">
+                  Start your first draft ↗
+                </a>
+              </p>
+            )}
+          </>
+        )}
+      </section>
+      <nav className="station-nav" aria-label="Workspace">
+        {[
+          ["", "Desk"],
+          ["gists", "Gists"],
+          ["spill", "+ Spill"],
+          ["inbox", "Inbox"],
+          ["profile", "Profile"],
+        ].map(([key, label]) => (
+          <a
+            key={label}
+            aria-current={folder === key ? "page" : undefined}
+            href={key ? "?folder=" + key + "#file" : "/desk"}
+          >
+            {key !== "spill" && (
+              <StationIcon
+                name={(key || "desk") as "desk" | "gists" | "inbox" | "profile"}
+              />
+            )}{" "}
+            {label}
+          </a>
+        ))}
+      </nav>
+    </main>
+  );
+}

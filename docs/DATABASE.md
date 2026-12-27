@@ -1,0 +1,7 @@
+# Database
+
+Prisma migrations under apps/api/prisma/migrations own the application schema. Apply to a dedicated development database before integration testing. Use a Neon development branch with a server-only runtime role. Application tables live in the allegedly schema.
+
+Migration 202612270001_workspace creates User and Gist in the allegedly schema with unique identity and username constraints, a cascading ownership foreign key and an owner/update-time index. A gist currently stores draft metadata only. The user profile stores onboarding preferences. Future migration work adds assets and stable story versions.
+
+Migration 202612270002_receipts adds Asset. Migration 202612270003_story_documents adds brief, document, slideCount and revision to Gist, plus AssetReference. StoryVersion arrives with publishing.

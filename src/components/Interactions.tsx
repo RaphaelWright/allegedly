@@ -23,6 +23,19 @@ export function Launch({
   index?: number;
 }) {
   const open = useContext(Panels);
+  if (kind === "launch" && process.env.NEXT_PUBLIC_WORKSPACE_ENABLED === "true")
+    return (
+      <a
+        className={className}
+        href={
+          className === "login" || children === "Log in ↗"
+            ? "/sign-in"
+            : "/sign-up"
+        }
+      >
+        {children}
+      </a>
+    );
   return (
     <button
       aria-label={label}
@@ -117,7 +130,13 @@ export function Experience({ children }: { children: React.ReactNode }) {
               <Launch kind="launch">Log in ↗</Launch>
             </>
           ) : panel.kind === "demo" ? (
-            <Story onLaunch={() => setPanel({ kind: "launch" })} />
+            <Story
+              onLaunch={() =>
+                process.env.NEXT_PUBLIC_WORKSPACE_ENABLED === "true"
+                  ? window.location.assign("/sign-up")
+                  : setPanel({ kind: "launch" })
+              }
+            />
           ) : panel.kind === "launch" ? (
             <>
               <small>PRIVATE INVITATION</small>

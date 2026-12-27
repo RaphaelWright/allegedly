@@ -1,0 +1,59 @@
+generator client {
+  provider = "prisma-client-js"
+}
+datasource db {
+  provider = "postgresql"
+  url = env("DATABASE_URL")
+  directUrl = env("DATABASE_URL_UNPOOLED")
+  schemas = ["allegedly"]
+}
+model User {
+  id String @id @default(uuid()) @db.Uuid
+  subject String @unique
+  username String? @unique
+  displayName String?
+  aesthetic String?
+  drafts Gist[]
+  assets Asset[]
+  @@schema("allegedly")
+}
+model Gist {
+  id String @id @default(uuid()) @db.Uuid
+  ownerId String @db.Uuid
+  owner User @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+  title String
+  brief Json?
+  document Json?
+  slideCount Int @default(0)
+  revision Int @default(1)
+  references AssetReference[]
+  updatedAt DateTime @updatedAt
+  @@index([ownerId, updatedAt])
+  @@schema("allegedly")
+}
+
+model Asset {
+  id String @id @default(uuid()) @db.Uuid
+  ownerId String @db.Uuid
+  owner User @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+  label String
+  mime String
+  bytes Int
+  readyKey String? @unique
+  references AssetReference[]
+  createdAt DateTime @default(now())
+  @@index([ownerId, createdAt])
+  @@schema("allegedly")
+}
+
+// NoAction refuses to delete a receipt in use while still letting an account
+// deletion cascade through both parents in one statement.
+model AssetReference {
+  gistId String @db.Uuid
+  assetId String @db.Uuid
+  gist Gist @relation(fields: [gistId], references: [id], onDelete: Cascade)
+  asset Asset @relation(fields: [assetId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  @@id([gistId, assetId])
+  @@index([assetId])
+  @@schema("allegedly")
+}

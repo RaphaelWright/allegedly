@@ -1,0 +1,35 @@
+import { redirect } from "next/navigation";
+import { readStory } from "@allegedly/contracts";
+import { viewReceipt } from "@/app/desk/receipt-actions";
+import { Wordmark } from "@/components/Brand";
+import { StoryPlayer } from "@/features/story/StoryPlayer";
+import { getDraft } from "@/lib/workspace";
+import "../../workspace.css";
+export const metadata = { robots: { index: false, follow: false } };
+export default async function Page({
+  params,
+}: {
+  params: Promise<{ id: string }>;
+}) {
+  const draft = await getDraft((await params).id);
+  const edit = "/desk/gists/" + draft.id + "/spill";
+  if (!draft.document) redirect(edit);
+  return (
+    <main className="workstation">
+      <header className="station-head">
+        <a href="/desk" aria-label="Back to my Desk">
+          <Wordmark />
+        </a>
+        <a className="text-link" href={edit}>
+          Change my answers
+        </a>
+      </header>
+      <h1 className="sr-only">{draft.title}</h1>
+      <StoryPlayer story={readStory(draft.document)} load={viewReceipt} />
+      <p className="preview-note">
+        Private draft. Only you can see this preview, and votes here aren’t
+        counted.
+      </p>
+    </main>
+  );
+}
