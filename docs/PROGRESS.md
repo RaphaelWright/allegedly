@@ -153,6 +153,5 @@ Both agents share ownership. The previous design and backend assignments describ
 - [x] Private links have Report this story, which leads to the contact address.
 - [x] The front page and its questions describe what exists instead of what was planned.
 - [x] No page can be framed by another site.
-- [x] Migration 202612270013_agreement. Tested on disposable PostgreSQL and applied to Neon development.
-- [ ] Production needs that migration before this code is pushed.
+- [x] Migration 202612270013_agreement. Tested on disposable PostgreSQL and applied to Neon development and production.
 - [ ] Both pages need a qualified review. The terms do not name a country yet.
