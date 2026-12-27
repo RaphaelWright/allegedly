@@ -39,4 +39,32 @@ The API is live on Railway and the web app on Cloudflare. Production has its own
 ## Next, in order
 
 1. Launch readiness: error monitoring, speed and accessibility. Gestures, drawing and microphone recording still need physical phones, iPhones above all.
-2. Rest of the social phase: reporting and blocking. Reports go to the address in src/app/(legal)/legal.ts. The owner dropped predictions, see DECISIONS.md.
+2. Reporting and blocking, see Pending below. The owner dropped predictions, see DECISIONS.md.
+
+## Pending: reporting and blocking
+
+The owner put this on hold on 2026-12-27. Do not start it until they ask. Until then, Report this story leads to /terms#report and the contact address in src/app/(legal)/legal.ts, and there is no tool for taking a story down.
+
+Proposed scope, not yet approved:
+
+- A report form on every private story: a reason, details and an optional email address for a reply. No account needed.
+- An email to the owner for each report, with the reason and none of the story.
+- A reports page for the owner only: view the reported story, dismiss the report, take the story down or suspend the account. Record each action.
+- Tell the creator when a story is taken down, never who reported it.
+- Blocking a guest from all of a creator's stories, by browser or account. Another browser gets around it, so say so.
+
+Needed first:
+
+- Which account may open the reports page.
+- EMAIL_FROM on a domain verified in Resend, or the report emails will not arrive.
+- A database migration, with the owner's approval for production.
+
+When it ships, update /privacy and /terms, which describe reporting by email.
+
+## Waiting on the owner
+
+- The country Allegedly Inc. is based in, and that the name matches its registration.
+- A qualified review of /privacy and /terms before inviting people.
+- The R2 lifecycle rule for incoming/.
+- One real account deletion with a spare account.
+- A phone test of the live site, drawing and voice notes above all.
