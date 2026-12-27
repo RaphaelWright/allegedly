@@ -100,3 +100,11 @@ Both agents share ownership. The previous design and backend assignments describ
 - [x] An open story closes when its guest is removed, its link goes off or it is unpublished. A republish offers the new version.
 - [x] Pages check on a timer when sockets are blocked: 8 seconds while waiting, 30 on a story, 60 for creators.
 - [ ] Works with one API replica only. No database change.
+
+## 2026-12-27 · Replies
+
+- [x] Friends reply to comments on their link, and creators reply from the results page as The storyteller.
+- [x] Replies appear live and count as news in the creator's Inbox. Deleting a comment deletes its replies.
+- [x] Migration 202612270011_replies. Tested on disposable PostgreSQL and applied to Neon development.
+- [ ] Production needs that migration before this code is pushed.
+- [ ] Friends are not told about a reply unless the story is open.

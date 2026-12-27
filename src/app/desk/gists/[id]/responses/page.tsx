@@ -2,8 +2,58 @@ import { deleteComment, removeCommenter } from "@/app/desk/share-actions";
 import { Wordmark } from "@/components/Brand";
 import { Live } from "@/components/workspace/Live";
 import { Seen } from "@/components/workspace/Inbox";
+import { Reply } from "@/components/workspace/Reply";
 import { getResponses } from "@/lib/workspace";
 import "../../../workspace.css";
+
+/** Delete one comment or reply, or remove whoever wrote it. */
+function Remove({
+  gist,
+  comment,
+  guest,
+  name,
+  replies = 0,
+}: {
+  gist: string;
+  comment: string;
+  guest?: string | null;
+  name: string;
+  replies?: number;
+}) {
+  return (
+    <details>
+      <summary>{guest ? "Delete or remove" : "Delete"}</summary>
+      <form action={deleteComment}>
+        <input type="hidden" name="gist" value={gist} />
+        <input type="hidden" name="comment" value={comment} />
+        <button
+          className="text-link"
+          aria-label={"Delete the comment from " + name}
+        >
+          Delete this comment
+        </button>
+        {replies > 0 && <small>The replies under it go too.</small>}
+      </form>
+      {guest && (
+        <form action={removeCommenter}>
+          <input type="hidden" name="gist" value={gist} />
+          <input type="hidden" name="guest" value={guest} />
+          <button
+            className="text-link"
+            aria-label={"Remove " + name + " from this link"}
+          >
+            Remove this person
+          </button>
+          <small>
+            Takes away their access, votes, stickers and comments, with any
+            replies to them.
+          </small>
+        </form>
+      )}
+    </details>
+  );
+}
+
 export const metadata = { robots: { index: false, follow: false } };
 export default async function Page({
   params,
@@ -86,40 +136,32 @@ export default async function Page({
                   <strong>{comment.name}</strong>
                   <small>VIA {comment.link}</small>
                   <p>{comment.text}</p>
-                  <details>
-                    <summary>Delete or remove</summary>
-                    <form action={deleteComment}>
-                      <input type="hidden" name="gist" value={id} />
-                      <input type="hidden" name="comment" value={comment.id} />
-                      <button
-                        className="text-link"
-                        aria-label={"Delete the comment from " + comment.name}
-                      >
-                        Delete this comment
-                      </button>
-                    </form>
-                    {comment.guest && (
-                      <form action={removeCommenter}>
-                        <input type="hidden" name="gist" value={id} />
-                        <input
-                          type="hidden"
-                          name="guest"
-                          value={comment.guest}
-                        />
-                        <button
-                          className="text-link"
-                          aria-label={
-                            "Remove " + comment.name + " from this link"
-                          }
-                        >
-                          Remove this person
-                        </button>
-                        <small>
-                          Takes away their access, votes, stickers and comments.
-                        </small>
-                      </form>
-                    )}
-                  </details>
+                  {comment.replies.length > 0 && (
+                    <ul className="replies">
+                      {comment.replies.map((reply) => (
+                        <li key={reply.id}>
+                          <strong>{reply.guest ? reply.name : "You"}</strong>
+                          <p>{reply.text}</p>
+                          <Remove
+                            gist={id}
+                            comment={reply.id}
+                            guest={reply.guest}
+                            name={reply.guest ? reply.name : "you"}
+                          />
+                        </li>
+                      ))}
+                    </ul>
+                  )}
+                  {comment.canReply && (
+                    <Reply gist={id} comment={comment.id} name={comment.name} />
+                  )}
+                  <Remove
+                    gist={id}
+                    comment={comment.id}
+                    guest={comment.guest}
+                    name={comment.name}
+                    replies={comment.replies.length}
+                  />
                 </li>
               ))}
             </ul>

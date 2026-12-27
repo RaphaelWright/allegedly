@@ -5,6 +5,7 @@ import {
   linkInput,
   linkSettings,
   newLink,
+  replyInput,
 } from "@allegedly/contracts";
 import { z } from "zod";
 import { workspace, WorkspaceError } from "@/lib/workspace";
@@ -117,6 +118,30 @@ export async function deleteComment(form: FormData) {
     if (!(error instanceof WorkspaceError && error.status === 404)) throw error;
   }
   revalidatePath("/desk", "layout");
+}
+export async function replyToComment(
+  id: string,
+  comment: string,
+  _: Result,
+  form: FormData,
+): Promise<Result & { sent?: number }> {
+  const parsed = replyInput.safeParse({ text: form.get("text") });
+  if (!parsed.success) return { error: "Write something first." };
+  return change(
+    async () => {
+      await workspace(
+        gist(id) + "/comments/" + z.uuid().parse(comment) + "/replies",
+        "POST",
+        parsed.data,
+      );
+      return { sent: Date.now() };
+    },
+    {
+      409: "That link is closed or has comments off, so nobody could read it.",
+      410: "That comment was just deleted.",
+      429: "Slow down, bestie. Try again in a minute.",
+    },
+  );
 }
 /** Remove whoever wrote a comment, along with everything else they left. */
 export async function removeCommenter(form: FormData) {

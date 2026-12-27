@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
 import { after, before, test } from "node:test";
 import { GuestService } from "../dist/guests.js";
+import { InboxService } from "../dist/inbox.js";
 import { SharingService } from "../dist/sharing.js";
 import { SocialService } from "../dist/social.js";
 import { StoryService } from "../dist/stories.js";
@@ -254,4 +255,119 @@ test("deleting a gist removes every answer", async () => {
     ]),
     [0, 0, 0],
   );
+});
+
+const reply = (guest, token, replyTo, text = "Reply", name = "Efua") =>
+  guests.comment(token, guest.session, { name, text, replyTo });
+const thread = async (guest) => (await guest.load()).social.comments;
+
+test("friends on one link can reply, one level deep", async () => {
+  const id = await gist();
+  const [{ token }, other] = [await link(id), await link(id)];
+  const [a, b, c] = [
+    await arrive(token),
+    await arrive(token),
+    await arrive(other.token),
+  ];
+  await a.say("Block him.");
+  const [first] = await thread(a);
+  await reply(b, token, first.id, "Already did.");
+  const [seen] = await thread(a);
+  assert.equal(seen.replies.length, 1);
+  assert.deepEqual(
+    { ...seen.replies[0], id: null },
+    {
+      id: null,
+      name: "Efua",
+      text: "Already did.",
+      mine: false,
+      creator: false,
+    },
+  );
+  assert.equal((await thread(b))[0].replies[0].mine, true);
+  assert.deepEqual(await thread(c), []);
+  // Not from another link, not to a reply, not to nothing.
+  await assert.rejects(reply(c, other.token, first.id), { status: 410 });
+  await assert.rejects(reply(a, token, seen.replies[0].id), { status: 410 });
+  await assert.rejects(reply(a, token, randomUUID()), { status: 410 });
+  await assert.rejects(reply(a, token, "x"), { status: 400 });
+});
+
+test("a deleted comment takes its replies, a deleted reply only itself", async () => {
+  const id = await gist();
+  const { token } = await link(id);
+  const [a, b] = [await arrive(token), await arrive(token)];
+  await a.say("One");
+  const [one] = await thread(a);
+  await reply(b, token, one.id, "Two");
+  await reply(a, token, one.id, "Three", "Ama");
+  const [two, three] = (await thread(a))[0].replies;
+  assert.deepEqual([two.text, three.text], ["Two", "Three"]);
+  await assert.rejects(guests.removeComment(token, a.session, two.id), {
+    status: 404,
+  });
+  await guests.removeComment(token, b.session, two.id);
+  assert.equal((await thread(a))[0].replies.length, 1);
+  await guests.removeComment(token, a.session, one.id);
+  assert.deepEqual(await thread(b), []);
+  assert.equal(await db.comment.count({ where: { gistId: id } }), 0);
+});
+
+test("the creator can reply without showing their name", async () => {
+  const id = await gist();
+  const { id: linkId, token } = await link(id);
+  const ama = await arrive(token);
+  await ama.say("Is this true?");
+  const [asked] = await thread(ama);
+  const say = (text, who = owner, where = id, to = asked.id) =>
+    social.reply(who, where, to, { text });
+  await say("Allegedly.");
+  const [answer] = (await thread(ama))[0].replies;
+  assert.deepEqual(
+    [answer.creator, answer.mine, answer.name],
+    [true, false, "The storyteller"],
+  );
+  // A guest borrowing the name still is not marked as the creator.
+  await reply(ama, token, asked.id, "It is I", "The storyteller");
+  assert.equal((await thread(ama))[0].replies[1].creator, false);
+  await assert.rejects(say("x", friend), { status: 404 });
+  await assert.rejects(say("x", owner, await gist()), { status: 410 });
+  await assert.rejects(say("x", owner, id, answer.id), { status: 410 });
+  await assert.rejects(say(" "), { status: 400 });
+  // Their own words are not news in their Inbox.
+  const { items } = await new InboxService(db).list(owner);
+  const row = items.find((item) => item.gist === id);
+  assert.equal(row.comments, 2);
+  assert.equal(row.latest.text, "It is I");
+  const [told] = (await social.responses(owner, id)).comments;
+  assert.deepEqual(
+    told.replies.map(({ guest }) => guest === null),
+    [true, false],
+  );
+  assert.equal(told.canReply, true);
+  await sharing.changeLink(owner, id, linkId, { comments: false });
+  await assert.rejects(say("x"), { status: 409 });
+  await sharing.changeLink(owner, id, linkId, { comments: true });
+  await social.removeAny(owner, id, answer.id);
+  assert.equal((await thread(ama))[0].replies.length, 1);
+  await sharing.revokeLink(owner, id, linkId);
+  await assert.rejects(say("x"), { status: 409 });
+  assert.equal((await social.responses(owner, id)).comments[0].canReply, false);
+});
+
+test("replies written while their comment is deleted never linger", async () => {
+  const id = await gist();
+  const { token } = await link(id);
+  const [a, b] = [await arrive(token), await arrive(token)];
+  await a.say("Going");
+  const [going] = await thread(a);
+  const results = await Promise.allSettled([
+    reply(b, token, going.id, "1"),
+    social.reply(owner, id, going.id, { text: "2" }),
+    guests.removeComment(token, a.session, going.id),
+    reply(b, token, going.id, "3"),
+  ]);
+  for (const { status, reason } of results)
+    if (status === "rejected") assert.equal(reason.status, 410);
+  assert.equal(await db.comment.count({ where: { gistId: id } }), 0);
 });

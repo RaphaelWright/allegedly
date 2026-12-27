@@ -25,6 +25,7 @@ const errors = {
   removed: "You’ve been taken off this link, so that didn’t count.",
   waiting: "You’re waiting to be let in, so that didn’t count.",
   closed: "That’s been switched off for this link. Reload the page to go on.",
+  deleted: "That comment was just deleted, so there’s nothing to reply to.",
   updated: "This story was just updated. Reload the page to answer.",
   slow: "Slow down, bestie. Try again in a minute.",
   failed: "That didn’t save. Check your connection and try again.",
@@ -132,6 +133,7 @@ export function GuestStory({
   const polls = Object.entries(social.polls);
   return (
     <div className="guest-story" ref={focus} tabIndex={-1}>
+      <h1 className="sr-only">{story.title}</h1>
       <StoryPlayer
         key={start}
         start={start}

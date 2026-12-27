@@ -1,26 +1,30 @@
 import { createHash } from "node:crypto";
 import {
   BadRequestException,
+  Body,
   ConflictException,
   Controller,
   Delete,
   ForbiddenException,
   Get,
+  GoneException,
   HttpException,
   HttpStatus,
   Injectable,
   NotFoundException,
   Param,
   ParseUUIDPipe,
+  Post,
   UseGuards,
 } from "@nestjs/common";
 import { ApiBearerAuth } from "@nestjs/swagger";
-import type { GuestSession, Prisma } from "@prisma/client";
+import type { GuestSession, Invitation, Prisma } from "@prisma/client";
 import {
   commentInput,
   progressInput,
   reactionInput,
   readStory,
+  replyInput,
   stickers,
   voteInput,
   type Social,
@@ -29,7 +33,7 @@ import {
 } from "@allegedly/contracts";
 import { Subject, WorkOSGuard } from "./auth.js";
 import { LiveHub, room } from "./live.js";
-import { Database } from "./workspace.js";
+import { Database, lockGist } from "./workspace.js";
 
 /** A guest who has been let in, and the published story they may see. */
 export type Visit = {
@@ -44,9 +48,38 @@ export type Visit = {
 const refused = (reason: "removed" | "closed") =>
   new ForbiddenException({ statusCode: HttpStatus.FORBIDDEN, reason });
 
+/** What guests see instead of the creator's name. */
+const storyteller = "The storyteller";
 const commentsPerGuest = 50;
+const repliesPerMinute = 20;
+const repliesPerGist = 500;
+const shownReplies = 50;
 const commentsPerMinute = 5;
 const shownComments = 200;
+
+const newestReplies = {
+  replies: { orderBy: { createdAt: "desc" }, take: shownReplies },
+} satisfies Prisma.CommentInclude;
+/** Before the replies are put in reading order, the first is the newest. */
+const latest = (comment: { createdAt: Date; replies: { createdAt: Date }[] }) =>
+  (comment.replies.at(0) ?? comment).createdAt.getTime();
+const takesReplies = (link: Invitation, now: Date) =>
+  link.comments && !link.revokedAt && (!link.expiresAt || link.expiresAt > now);
+
+/** Keep a comment from being deleted while a reply to it is written. */
+async function holdComment(
+  tx: Prisma.TransactionClient,
+  id: string,
+  invitationId: string,
+) {
+  const [row] = await tx.$queryRaw<unknown[]>`
+    SELECT c.id FROM "allegedly"."Comment" c
+    JOIN "allegedly"."GuestSession" s ON s.id = c."sessionId"
+    WHERE c.id = ${id}::uuid AND c."parentId" IS NULL
+      AND s."invitationId" = ${invitationId}::uuid
+    FOR KEY SHARE OF c`;
+  if (!row) throw new GoneException("That comment was deleted.");
+}
 
 const heading = (slide: StorySlide) =>
   slide.elements.flatMap((e) => (e.type === "text" ? [e.text] : []));
@@ -144,9 +177,13 @@ export class SocialService {
       }),
       can.comment
         ? this.db.comment.findMany({
-            where: { session: { invitationId: guest.invitationId } },
+            where: {
+              parentId: null,
+              session: { invitationId: guest.invitationId },
+            },
             orderBy: { createdAt: "desc" },
             take: shownComments,
+            include: newestReplies,
           })
         : [],
     ]);
@@ -175,11 +212,20 @@ export class SocialService {
           },
         ]),
       ),
-      comments: comments.reverse().map(({ id, name, text, sessionId }) => ({
-        id,
-        name,
-        text,
-        mine: sessionId === guest.id,
+      comments: comments.reverse().map((comment) => ({
+        id: comment.id,
+        name: comment.name,
+        text: comment.text,
+        mine: comment.sessionId === guest.id,
+        replies: comment.replies
+          .reverse()
+          .map(({ id, name, text, sessionId }) => ({
+            id,
+            name,
+            text,
+            mine: sessionId === guest.id,
+            creator: sessionId === null,
+          })),
       })),
     };
   }
@@ -282,7 +328,7 @@ export class SocialService {
     const parsed = commentInput.safeParse(body);
     if (!parsed.success)
       throw new BadRequestException("Add a name and a comment.");
-    const { name, text } = parsed.data;
+    const { name, text, replyTo } = parsed.data;
     const sessionId = visit.guest.id;
     await this.act(visit, async (tx) => {
       const total = await tx.comment.count({ where: { sessionId } });
@@ -294,12 +340,19 @@ export class SocialService {
           "Too many comments.",
           HttpStatus.TOO_MANY_REQUESTS,
         );
+      if (replyTo) await holdComment(tx, replyTo, visit.guest.invitationId);
       await tx.guestSession.update({
         where: { id: sessionId },
         data: { name },
       });
       await tx.comment.create({
-        data: { sessionId, gistId: visit.gistId, name, text },
+        data: {
+          sessionId,
+          gistId: visit.gistId,
+          name,
+          text,
+          parentId: replyTo ?? null,
+        },
       });
     });
     this.tell(visit, "comments");
@@ -331,11 +384,12 @@ export class SocialService {
     const [counts, comments] = await Promise.all([
       this.tallies(id),
       this.db.comment.findMany({
-        where: { gistId: id },
+        where: { gistId: id, parentId: null },
         orderBy: { createdAt: "desc" },
         take: shownComments,
         include: {
-          session: { select: { invitation: { select: { label: true } } } },
+          session: { select: { invitation: true } },
+          ...newestReplies,
         },
       }),
     ]);
@@ -359,15 +413,71 @@ export class SocialService {
       reactions: slides
         .map(({ key }, i) => ({ slide: i + 1, counts: counts.reactions(key) }))
         .filter((row) => Object.keys(row.counts).length),
-      comments: comments.map(({ id, name, text, createdAt, ...from }) => ({
-        id,
-        name,
-        text,
-        createdAt,
-        link: from.session.invitation.label,
-        guest: from.sessionId,
-      })),
+      comments: comments
+        // A new reply brings its comment back to the top.
+        .sort((a, b) => latest(b) - latest(a))
+        .flatMap(({ id, name, text, createdAt, ...from }) => {
+          if (!from.session || !from.sessionId) return [];
+          const link = from.session.invitation;
+          return [
+            {
+              id,
+              name,
+              text,
+              createdAt,
+              link: link.label,
+              guest: from.sessionId,
+              canReply: gist.published !== null && takesReplies(link, asOf),
+              replies: from.replies.reverse().map((reply) => ({
+                id: reply.id,
+                name: reply.name,
+                text: reply.text,
+                guest: reply.sessionId,
+              })),
+            },
+          ];
+        }),
     };
+  }
+
+  /** The creator answers a comment. Everyone on that link can read it. */
+  async reply(subject: string, id: string, commentId: string, body: unknown) {
+    const parsed = replyInput.safeParse(body);
+    if (!parsed.success) throw new BadRequestException("Write a reply.");
+    const link = await this.db.$transaction(async (tx) => {
+      const gist = await lockGist(tx, subject, id);
+      const parent = await tx.comment.findFirst({
+        where: { id: commentId, gistId: id, parentId: null },
+        include: { session: { select: { invitation: true } } },
+      });
+      const invitation = parent?.session?.invitation;
+      if (!invitation) throw new GoneException("That comment was deleted.");
+      if (!gist.publishedId || !takesReplies(invitation, new Date()))
+        throw new ConflictException("Nobody could read a reply there.");
+      const mine = { gistId: id, sessionId: null };
+      const recent = await tx.comment.count({
+        where: { ...mine, createdAt: { gt: new Date(Date.now() - 60000) } },
+      });
+      if (
+        recent >= repliesPerMinute ||
+        (await tx.comment.count({ where: mine })) >= repliesPerGist
+      )
+        throw new HttpException(
+          "Too many replies.",
+          HttpStatus.TOO_MANY_REQUESTS,
+        );
+      await holdComment(tx, commentId, invitation.id);
+      await tx.comment.create({
+        data: {
+          ...mine,
+          parentId: commentId,
+          name: storyteller,
+          text: parsed.data.text,
+        },
+      });
+      return { room: room.link(invitation.id), owner: gist.ownerId };
+    });
+    this.live.ping(link.room, room.owner(link.owner));
   }
 
   async removeAny(subject: string, id: string, commentId: string) {
@@ -389,6 +499,14 @@ export class ResponseController {
     @Param("id", ParseUUIDPipe) id: string,
   ) {
     return this.social.responses(subject, id);
+  }
+  @Post("comments/:commentId/replies") reply(
+    @Subject() subject: string,
+    @Param("id", ParseUUIDPipe) id: string,
+    @Param("commentId", ParseUUIDPipe) commentId: string,
+    @Body() body: unknown,
+  ) {
+    return this.social.reply(subject, id, commentId, body);
   }
   @Delete("comments/:commentId") remove(
     @Subject() subject: string,

@@ -208,10 +208,14 @@ export const reactionInput = z.strictObject({
   sticker,
   on: z.boolean(),
 });
+const commentText = z.string().trim().min(1).max(300);
 export const commentInput = z.strictObject({
   name: guestName,
-  text: z.string().trim().min(1).max(300),
+  text: commentText,
+  /** The comment being answered. Replies cannot be answered themselves. */
+  replyTo: z.uuid().nullish(),
 });
+export const replyInput = z.strictObject({ text: commentText });
 const tally = z.record(z.string(), z.number().int());
 export const social = z.object({
   /** What the creator allows on this link. */
@@ -232,6 +236,18 @@ export const social = z.object({
       name: z.string(),
       text: z.string(),
       mine: z.boolean(),
+      replies: z
+        .array(
+          z.object({
+            id: z.uuid(),
+            name: z.string(),
+            text: z.string(),
+            mine: z.boolean(),
+            /** Written by whoever made the story. Guests cannot set this. */
+            creator: z.boolean(),
+          }),
+        )
+        .default([]),
     }),
   ),
 });
@@ -307,6 +323,19 @@ export const responses = z.object({
       link: z.string(),
       guest: z.uuid().optional(),
       createdAt: z.iso.datetime(),
+      /** The link still works and allows comments, so a reply gets read. */
+      canReply: z.boolean().default(false),
+      replies: z
+        .array(
+          z.object({
+            id: z.uuid(),
+            name: z.string(),
+            text: z.string(),
+            /** Null for the creator's own. */
+            guest: z.uuid().nullable(),
+          }),
+        )
+        .default([]),
     }),
   ),
 });

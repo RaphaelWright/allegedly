@@ -8,7 +8,7 @@
 - Draft answers and slide generation: apps/api/src/stories.ts. Titles and the draft list stay in workspace.ts.
 - Publishing and links: apps/api/src/sharing.ts. Guest access: guests.ts. Token and PIN hashing: secrets.ts. Web: Share.tsx, share-actions.ts, src/app/g and src/features/guest.
 - Guest approval, removal and per-link rules: changeLink and changeGuest in sharing.ts, refusals in guests.ts, src/components/workspace/Guests.tsx and Invitation.tsx.
-- Votes, reactions and comments: apps/api/src/social.ts. Web: GuestStory.tsx, Stickers.tsx, Comments.tsx and /desk/gists/:id/responses.
+- Votes, reactions, comments and replies: apps/api/src/social.ts. Web: GuestStory.tsx, Stickers.tsx, Comments.tsx, src/components/workspace/Reply.tsx and /desk/gists/:id/responses.
 - Inbox: apps/api/src/inbox.ts and src/components/workspace/Inbox.tsx.
 - Saved place and Shared With Me: progress in social.ts, keep and Kept in guests.ts, apps/api/src/shared.ts, src/components/workspace/Shared.tsx and src/app/desk/shared.
 - Live updates: apps/api/src/live.ts, src/features/live.ts, src/lib/live.ts and src/components/workspace/Live.tsx.
@@ -23,7 +23,7 @@ Run `npm run build -w @allegedly/contracts`, `npm run generate -w @allegedly/api
 
 ## Blocked on the owner
 
-Neon project lucky-smoke-97599233 is linked and both connections were checked from this machine. Local work uses the non-expiring development branch, which has all ten migrations. Production has the same ten and holds real accounts. Apply new migrations there before pushing code that needs them, and never migrate it without the owner’s approval.
+Neon project lucky-smoke-97599233 is linked and both connections were checked from this machine. Local work uses the non-expiring development branch, which has all eleven migrations. Production has the first ten, still needs 202612270011_replies, and holds real accounts. Apply new migrations there before pushing code that needs them, and never migrate it without the owner’s approval.
 
 WorkOS is configured and the custom account pages in src/app/(auth) work against staging. Account emails go through Resend. The owner still needs to set RESEND_API_KEY, turn off the default WorkOS emails and verify a sending domain. See AUTHENTICATION.md. R2 is configured and upload, processing, signed reads and deletion were checked against the real bucket. Its CORS rule allows uploads from http://localhost:3000, and browser uploads were checked. Add the production origin before launch. See ENVIRONMENT.md.
 
@@ -34,4 +34,4 @@ The API is live on Railway and the web app on Cloudflare. Production has its own
 ## Next, in order
 
 1. Rest of the Phase 07 editor: drawing and image annotation. Gestures and microphone recording still need physical phones, iPhones above all.
-2. Rest of the social phase: replies, predictions, reporting and blocking.
+2. Rest of the social phase: predictions, reporting and blocking.

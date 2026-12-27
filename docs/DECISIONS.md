@@ -115,3 +115,11 @@ Browsers connect to the API directly, because holding sockets open through Worke
 Rooms and tickets live in the memory of one API process. Before adding a second Railway replica, move pings to a shared channel. Postgres LISTEN was avoided because it keeps Neon awake.
 
 Creator pages check that the site and API answer before refreshing. A failed Next.js refresh replaces the page and loses what is being typed.
+
+## 2026-12-27 · Replies
+
+Replies go one level deep, so a thread stays readable on a phone. They are rows in Comment with a parent, which keeps one set of rules for limits, removal and per-link comments.
+
+Deleting a comment, or removing the guest who wrote it, deletes the replies under it. An answer to something nobody can read makes no sense.
+
+Creators reply but do not start comments, because the story is their say. Replies are signed The storyteller, since a friend may not have been told whose account it is.

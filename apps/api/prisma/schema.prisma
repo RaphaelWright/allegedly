@@ -162,14 +162,20 @@ model Reaction {
 
 model Comment {
   id String @id @default(uuid()) @db.Uuid
-  sessionId String @db.Uuid
-  session GuestSession @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+  // Null for the creator, who only ever replies.
+  sessionId String? @db.Uuid
+  session GuestSession? @relation(fields: [sessionId], references: [id], onDelete: Cascade)
   gistId String @db.Uuid
   gist Gist @relation(fields: [gistId], references: [id], onDelete: Cascade)
   name String
   text String
+  // Replies are one level deep and go when their comment goes.
+  parentId String? @db.Uuid
+  parent Comment? @relation("replies", fields: [parentId], references: [id], onDelete: Cascade)
+  replies Comment[] @relation("replies")
   createdAt DateTime @default(now())
   @@index([gistId, createdAt])
   @@index([sessionId])
+  @@index([parentId, createdAt])
   @@schema("allegedly")
 }

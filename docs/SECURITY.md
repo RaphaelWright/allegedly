@@ -14,6 +14,8 @@ Tokens travel to Nest in headers. Next.js request logging skips /g in developmen
 
 Votes, reactions and comments pass the same checks as the story. A guest sends the version they are viewing and gets 409 after a republish, so an old page cannot vote on a different poll. Guests post at most 5 comments a minute and 50 in total. A link keeps at most 500 browsers and forgets idle ones first. Commenter names are chosen by the guest and are not verified. Comment text is never logged. Sending comments to the end of the story avoids spoilers but does not hide them from someone inspecting the page data.
 
+Replies stay inside the link of the comment they answer and follow the same limits. The storyteller badge comes from the database, so a guest who types that name does not get it. Guests never receive the creator's name with a reply.
+
 Permanent covers are solid boxes burned into the pixels, rounded outwards, before the image is encoded again. The original object is deleted from R2. Copies friends already loaded, saved or photographed cannot be recalled. Stickers and shapes placed over an image hide nothing, because the full image is still sent.
 
 A voice can identify someone even after metadata is removed. The recorder says so. There is no voice disguise.

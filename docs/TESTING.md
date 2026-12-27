@@ -92,3 +92,7 @@ All 66 API tests passed on disposable PostgreSQL with ten migrations. The six ne
 ### Live updates
 
 All 70 API tests passed. The four new ones use a real socket server and cover tickets, who hears about what, waiting guests and hanging up. Headless Chrome passed 13 live checks with up to eight pages open, including blocked sockets and going offline while typing, and all thirteen earlier suites. Changes reached other pages in under a second on one computer. Not tested: real phone networks and in-app browsers.
+
+### Replies
+
+All 74 API tests passed on disposable PostgreSQL with eleven migrations. The four new ones are in social.test.mjs. Headless Chrome passed 13 reply checks: focus, live arrival, markup shown as text, words kept while offline, the storyteller badge, deleting, 320px and the Inbox. axe found no problems on the story or the results page. The earlier browser suites have not been rerun with replies. Not tested: real phones, Safari and in-app browsers.

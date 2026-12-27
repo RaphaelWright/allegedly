@@ -29,6 +29,7 @@ The Nest API uses /v1. The web server forwards a verified session access token a
 | DELETE /v1/drafts/:id/links/:linkId | Turn a link off permanently |
 | GET /v1/drafts/:id/responses | Vote totals, reactions and comments |
 | DELETE /v1/drafts/:id/comments/:commentId | Delete any comment on an owned gist |
+| POST /v1/drafts/:id/comments/:commentId/replies | Reply to a comment as the storyteller |
 
 Guest routes need no account. The link token goes in X-Invitation and the guest session in X-Guest-Session, never in the path. A known guest who is refused gets 403 with a reason: waiting, removed or closed. For a kept story, X-Invitation holds its ID and a bearer token replaces the guest session.
 
@@ -44,10 +45,10 @@ Guest routes need no account. The link token goes in X-Invitation and the guest 
 | POST /v1/guest/keep | Put the story on the signed-in friend's Desk. Needs a bearer token too |
 | PUT /v1/guest/vote | Save or change a vote |
 | PUT /v1/guest/reaction | Add or remove a sticker on a slide |
-| POST /v1/guest/comments | Post a comment |
+| POST /v1/guest/comments | Post a comment, or a reply when replyTo holds a comment ID |
 | DELETE /v1/guest/comments/:id | Delete the guest's own comment |
 
-The last four return the refreshed social state. Votes and reactions name the version on screen, and a republish in between returns 409. Too many comments return 429.
+The last four return the refreshed social state. Votes and reactions name the version on screen, and a republish in between returns 409. Too many comments return 429. Replying to a deleted comment returns 410. A creator's reply returns 409 when the link is closed or has comments off. Deleting a comment deletes its replies.
 
 A bad link returns 404, a missing session or wrong PIN 401 and a locked link 429.
 

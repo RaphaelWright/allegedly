@@ -280,3 +280,29 @@
   background: var(--color-yellow);
   text-align: center;
 }
+.comments .replies {
+  margin: 12px 0 0;
+  padding-left: 12px;
+  border-left: 3px solid var(--color-pink);
+  gap: 8px;
+}
+.comments .replies li {
+  padding: 8px 12px;
+}
+.comments .replies li strong {
+  font-size: 22px;
+}
+.comments .replies li[data-creator] {
+  background: var(--color-lilac);
+}
+.comments .replies li[data-creator] strong {
+  padding: 2px 8px;
+  background: var(--color-ink);
+  color: var(--color-paper);
+  font: 700 12px/1.6 var(--mono);
+  text-transform: uppercase;
+}
+.comment-actions {
+  display: flex;
+  gap: 18px;
+}

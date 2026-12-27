@@ -36,11 +36,12 @@ export class InboxService {
   async list(subject: string) {
     // Taken first. Anything that lands during the query stays unread.
     const asOf = new Date();
+    // The creator's own replies have no session and are not news to them.
     const answers = (table: "Comment" | "PollVote" | "Reaction") => Prisma.sql`
       SELECT count(*) FILTER (WHERE a."createdAt" > g."seenAt")::int AS fresh,
         max(a."createdAt") AS last
       FROM "allegedly".${Prisma.raw('"' + table + '"')} a
-      WHERE a."gistId" = g.id`;
+      WHERE a."gistId" = g.id AND a."sessionId" IS NOT NULL`;
     const rows = await this.db.$queryRaw<Row[]>`
       SELECT g.id AS gist, g.title, c.fresh AS comments, v.fresh AS votes,
         r.fresh AS reactions, w.total AS waiting, n.name, n.text,
@@ -60,7 +61,7 @@ export class InboxService {
       ) w
       LEFT JOIN LATERAL (
         SELECT name, text FROM "allegedly"."Comment"
-        WHERE "gistId" = g.id ORDER BY "createdAt" DESC LIMIT 1
+        WHERE "gistId" = g.id AND "sessionId" IS NOT NULL ORDER BY "createdAt" DESC LIMIT 1
       ) n ON true
       WHERE u.subject = ${subject}
         AND GREATEST(c.last, v.last, r.last, w.last) IS NOT NULL

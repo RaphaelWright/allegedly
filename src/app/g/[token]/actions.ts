@@ -88,9 +88,10 @@ export async function checkInvitation(token: string) {
 
 export type Answered =
   | { social: Social }
-  | { error: "gone" | "updated" | "slow" | "failed" | Refusal };
+  | { error: "gone" | "deleted" | "updated" | "slow" | "failed" | Refusal };
 
-const refusals: Record<number, "gone" | "updated" | "slow"> = {
+const refusals: Record<number, "gone" | "deleted" | "updated" | "slow"> = {
+  410: "deleted",
   401: "gone",
   404: "gone",
   409: "updated",
@@ -136,11 +137,15 @@ export async function react(
 }
 export async function comment(
   token: string,
-  input: z.infer<typeof commentInput>,
+  input: z.input<typeof commentInput>,
 ): Promise<Answered> {
   const parsed = commentInput.safeParse(input);
   if (!parsed.success) return { error: "failed" };
-  return answer(token, "POST", "comments", parsed.data);
+  const { replyTo, ...body } = parsed.data;
+  return answer(token, "POST", "comments", {
+    ...body,
+    ...(replyTo && { replyTo }),
+  });
 }
 export async function removeComment(
   token: string,
