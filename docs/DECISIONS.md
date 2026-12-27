@@ -91,3 +91,9 @@ Removal keeps the session row and marks it, because deleting it would let the sa
 Waiting guests ask again every 8 seconds while their tab is visible. Live updates can replace this later.
 
 Reporting and blocking are left out until someone is named to read reports and there is a way to act on them. A form that nobody reads would be a false promise.
+
+## 2026-12-27 · Inbox without a Notification table
+
+What is new is counted from the answers themselves, compared with Gist.seenAt. Deleted comments and removed guests drop out by themselves, and a busy gist is one entry instead of hundreds. PollVote and Reaction gained createdAt for this. Add the planned Notification table when something needs to notify a person about more than their own gists.
+
+Pages send back the moment they were loaded when marking as read, so answers that arrive while the creator is reading stay unread. Votes and stickers stay anonymous in the Inbox.

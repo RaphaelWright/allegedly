@@ -241,7 +241,33 @@ export const guestStory = z.object({
   document: z.unknown(),
   social,
 });
+/** What is new on a creator's gists, one entry each. */
+export const inbox = z.object({
+  /** Sent back when marking as read, so later answers stay unread. */
+  asOf: z.iso.datetime(),
+  items: z.array(
+    z.object({
+      gist: z.uuid(),
+      title: z.string(),
+      /** New since the creator last looked. */
+      comments: z.number().int(),
+      votes: z.number().int(),
+      reactions: z.number().int(),
+      /** Guests to let in. Reading does not clear these. */
+      waiting: z.number().int(),
+      latest: z.object({ name: z.string(), text: z.string() }).nullable(),
+      at: z.iso.datetime(),
+    }),
+  ),
+});
+export type Inbox = z.infer<typeof inbox>;
+export const seenInput = z.strictObject({
+  /** null means every gist. */
+  gist: z.uuid().nullable(),
+  asOf: z.iso.datetime(),
+});
 export const responses = z.object({
+  asOf: z.iso.datetime().optional(),
   title: z.string(),
   published: z.boolean(),
   polls: z.array(

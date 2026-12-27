@@ -7,6 +7,7 @@ import { ReceiptController, ReceiptService } from "./receipts.js";
 import { StoryController, StoryService } from "./stories.js";
 import { GuestController, GuestService } from "./guests.js";
 import { ResponseController, SocialService } from "./social.js";
+import { InboxController, InboxService } from "./inbox.js";
 import { SharingController, SharingService } from "./sharing.js";
 import { WorkOSGuard } from "./auth.js";
 import {
@@ -30,6 +31,7 @@ class Health {
     SharingController,
     GuestController,
     ResponseController,
+    InboxController,
   ],
   providers: [
     Database,
@@ -40,6 +42,7 @@ class Health {
     SharingService,
     GuestService,
     SocialService,
+    InboxService,
   ],
 })
 class App {}

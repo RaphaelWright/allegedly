@@ -1,7 +1,13 @@
 import { Icon } from "@/components/Icon";
 import type { z } from "zod";
-import type { draft, profile, receipt } from "@allegedly/contracts";
+import type {
+  draft,
+  Inbox as Contents,
+  profile,
+  receipt,
+} from "@allegedly/contracts";
 import { deleteDraft, logout, saveDraft } from "@/app/desk/actions";
+import { Inbox } from "./Inbox";
 import { Receipts } from "./Receipts";
 import { StationIcon } from "./StationIcon";
 import { Wordmark, Kiss, Arrow } from "../Brand";
@@ -78,12 +84,20 @@ export function Desk({
   drafts: all,
   folder,
   receipts,
+  inbox,
 }: {
   user: z.infer<typeof profile>;
   drafts: z.infer<typeof draft>[];
   folder: string;
   receipts: z.infer<typeof receipt>[];
+  inbox: Contents | null;
 }) {
+  const news = (inbox?.items ?? []).reduce(
+    (sum, item) =>
+      sum + item.comments + item.votes + item.reactions + item.waiting,
+    0,
+  );
+  const count = news > 99 ? "99+" : String(news);
   const drafts = all.filter((gist) => !gist.published);
   const published = all.filter((gist) => gist.published);
   const selected = folders.find(([key]) => key === folder);
@@ -95,10 +109,13 @@ export function Desk({
         </a>
         <a
           className="station-bell"
-          aria-label="Notifications"
+          aria-label={
+            news ? "Notifications, " + count + " new" : "Notifications"
+          }
           href="?folder=inbox#file"
         >
           <StationIcon name="bell" />
+          {news > 0 && <b className="news">{count}</b>}
         </a>
         <a
           href="?folder=profile#file"
@@ -183,16 +200,12 @@ export function Desk({
               </p>
             )}
           </>
-        ) : ["inbox", "shared"].includes(folder) ? (
+        ) : folder === "inbox" ? (
+          <Inbox inbox={inbox} />
+        ) : folder === "shared" ? (
           <p>
-            {
-              {
-                inbox:
-                  "Notifications will appear here when the inbox launches.",
-                shared:
-                  "Gists your friends send you open from their link. Keeping them here comes later.",
-              }[folder]
-            }
+            Gists your friends send you open from their link. Keeping them here
+            comes later.
           </p>
         ) : (
           <>
@@ -230,6 +243,12 @@ export function Desk({
               />
             )}{" "}
             {label}
+            {key === "inbox" && news > 0 && (
+              <b className="news">
+                {count}
+                <span className="sr-only"> new</span>
+              </b>
+            )}
           </a>
         ))}
       </nav>

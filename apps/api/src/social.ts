@@ -275,6 +275,7 @@ export class SocialService {
 
   /** What the creator sees. Votes and reactions are totals without names. */
   async responses(subject: string, id: string) {
+    const asOf = new Date();
     const gist = await this.db.gist.findFirst({
       where: { id, owner: { subject } },
       include: {
@@ -300,6 +301,7 @@ export class SocialService {
       ? keys(readStory(version.document))
       : { slides: [], polls: [] };
     return {
+      asOf,
       title: gist.title,
       published: gist.published !== null,
       polls: polls.map(({ poll, slide, key }) => {

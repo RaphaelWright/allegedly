@@ -35,6 +35,8 @@ model Gist {
   votes PollVote[]
   reactions Reaction[]
   comments Comment[]
+  // Answers after this moment are new in the Inbox.
+  seenAt DateTime @default(now())
   updatedAt DateTime @updatedAt
   @@index([ownerId, updatedAt])
   @@schema("allegedly")
@@ -130,6 +132,7 @@ model PollVote {
   gist Gist @relation(fields: [gistId], references: [id], onDelete: Cascade)
   pollKey String
   optionId String
+  createdAt DateTime @default(now())
   @@id([sessionId, pollKey])
   @@index([gistId, pollKey])
   @@schema("allegedly")
@@ -142,6 +145,7 @@ model Reaction {
   gist Gist @relation(fields: [gistId], references: [id], onDelete: Cascade)
   slideKey String
   sticker String
+  createdAt DateTime @default(now())
   @@id([sessionId, slideKey, sticker])
   @@index([gistId, slideKey])
   @@schema("allegedly")

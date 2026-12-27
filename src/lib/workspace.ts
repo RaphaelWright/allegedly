@@ -4,6 +4,7 @@ import { notFound, redirect } from "next/navigation";
 import {
   draft,
   draftDetail,
+  inbox,
   profile,
   responses,
   sharing,
@@ -56,6 +57,15 @@ export async function getProfile() {
 }
 export async function getDrafts() {
   return z.array(draft).parse(await (await workspace("drafts")).json());
+}
+/** Null when it cannot load, so the rest of the Desk still opens. */
+export async function getInbox() {
+  try {
+    return inbox.parse(await (await workspace("inbox")).json());
+  } catch (error) {
+    if (error instanceof WorkspaceError) return null;
+    throw error;
+  }
 }
 export async function getResponses(id: string) {
   return responses.parse(await owned(id, "/responses"));

@@ -77,3 +77,10 @@ Both agents share ownership. The previous design and backend assignments describ
 - [x] Reactions and comments can be switched off per link, before or after sending it.
 - [x] Migration 202612270008_guest_controls. Tested on disposable PostgreSQL and applied to the Neon development branch. Production still needs it.
 - [ ] Reporting a story and blocking someone. Both need a person who reads reports.
+
+## 2026-12-27 · Inbox
+
+- [x] The Inbox lists new comments, votes, stickers and waiting guests by gist, with the latest comment.
+- [x] Count on the bell and the Inbox tab. Opening a gist's results, or Mark all as read, clears it. Waiting guests stay until answered.
+- [x] Migration 202612270009_inbox. Tested on disposable PostgreSQL and applied to the Neon development branch. Production still needs it.
+- [ ] Counts update when a page loads, not live. No email or push notifications.

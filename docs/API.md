@@ -20,6 +20,8 @@ The Nest API uses /v1. The web server forwards a verified session access token a
 | DELETE /v1/drafts/:id/publish | Unpublish and end guest sessions |
 | POST /v1/drafts/:id/links | Create a link. The only response with its token |
 | PATCH /v1/drafts/:id/links/:linkId | Change approval, reactions or comments on a link |
+| GET /v1/inbox | New comments, votes, stickers and waiting guests, one entry per gist |
+| PUT /v1/inbox/seen | Mark one gist, or all, as read up to a moment |
 | PUT /v1/drafts/:id/guests/:guestId | Let a guest in, or remove them and their answers |
 | DELETE /v1/drafts/:id/links/:linkId | Turn a link off permanently |
 | GET /v1/drafts/:id/responses | Vote totals, reactions and comments |

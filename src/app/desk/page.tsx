@@ -1,6 +1,6 @@
 import { redirect } from "next/navigation";
 import { receipt } from "@allegedly/contracts";
-import { workspace, getDrafts, getProfile } from "@/lib/workspace";
+import { workspace, getDrafts, getInbox, getProfile } from "@/lib/workspace";
 import { Desk } from "@/components/workspace/Desk";
 import "./workspace.css";
 export const metadata = { robots: { index: false, follow: false } };
@@ -11,14 +11,19 @@ export default async function Page({
 }) {
   const user = await getProfile();
   if (!user.username) redirect("/onboarding");
-  const receipts = receipt
-    .array()
-    .parse(await (await workspace("receipts")).json());
+  const [receipts, drafts, inbox] = await Promise.all([
+    workspace("receipts")
+      .then((response) => response.json())
+      .then((saved) => receipt.array().parse(saved)),
+    getDrafts(),
+    getInbox(),
+  ]);
   return (
     <Desk
       receipts={receipts}
       user={user}
-      drafts={await getDrafts()}
+      drafts={drafts}
+      inbox={inbox}
       folder={(await searchParams).folder ?? ""}
     />
   );

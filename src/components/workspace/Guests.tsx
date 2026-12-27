@@ -7,17 +7,10 @@ import type {
   linkSettings,
   shareLink,
 } from "@allegedly/contracts";
+import { date } from "./device";
 
 type Link = z.infer<typeof shareLink>;
 type Settings = Required<z.infer<typeof linkSettings>>;
-
-export const date = (value: string) =>
-  new Date(value).toLocaleString(undefined, {
-    day: "numeric",
-    month: "short",
-    hour: "numeric",
-    minute: "2-digit",
-  });
 
 const options = [
   ["approval", "Ask me before letting anyone new in"],

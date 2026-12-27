@@ -1,6 +1,6 @@
 "use client";
 import { Icon } from "@/components/Icon";
-import { useState, useSyncExternalStore, useTransition } from "react";
+import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import type { z } from "zod";
 import type { linkInput, sharing } from "@allegedly/contracts";
@@ -13,18 +13,10 @@ import {
   unpublishGist,
 } from "@/app/desk/share-actions";
 import { Kiss } from "../Brand";
-import { date, Guests, LinkSettings, Switches, switches } from "./Guests";
+import { date, useDevice } from "./device";
+import { Guests, LinkSettings, Switches, switches } from "./Guests";
 
 const failed = "That didn’t go through. Check your connection and try again.";
-// Dates and native sharing depend on the visitor's device, so both wait until
-// the page is running there.
-const useDevice = () =>
-  useSyncExternalStore(
-    () => () => {},
-    () => true,
-    () => false,
-  );
-
 /** The one moment a link can be copied. Only its hash is kept. */
 function FreshLink({ label, url }: { label: string; url: string }) {
   const [message, setMessage] = useState("");

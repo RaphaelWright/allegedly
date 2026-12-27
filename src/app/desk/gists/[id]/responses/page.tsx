@@ -1,5 +1,6 @@
 import { deleteComment, removeCommenter } from "@/app/desk/share-actions";
 import { Wordmark } from "@/components/Brand";
+import { Seen } from "@/components/workspace/Inbox";
 import { getResponses } from "@/lib/workspace";
 import "../../../workspace.css";
 export const metadata = { robots: { index: false, follow: false } };
@@ -9,7 +10,7 @@ export default async function Page({
   params: Promise<{ id: string }>;
 }) {
   const { id } = await params;
-  const { title, published, polls, reactions, comments } =
+  const { asOf, title, published, polls, reactions, comments } =
     await getResponses(id);
   return (
     <main className="workstation intake">
@@ -21,6 +22,7 @@ export default async function Page({
           Links
         </a>
       </header>
+      {asOf && <Seen gist={id} asOf={asOf} />}
       <div className="share responses">
         <h1>The girls have spoken.</h1>
         <p className="share-title">{title}</p>
