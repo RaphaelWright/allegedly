@@ -58,4 +58,6 @@ Both agents share ownership. The previous design and backend assignments describ
 - [x] API live on Railway in US East, using development data. Settings are in .railway/railway.ts, with the railway package added for it.
 - [x] Checked from outside: health, hidden API docs, refused signed-out requests, a database lookup, and no secrets in the service log.
 - [ ] A signed-in request, an upload and a voice note on Railway.
+- [x] Production API on Railway with the Neon production branch (migrations 1 to 7) and WorkOS production.
+- [ ] A separate production R2 bucket.
 - [x] Web app live on Cloudflare Workers. Backend calls no longer use a redirect option that Workers rejects.

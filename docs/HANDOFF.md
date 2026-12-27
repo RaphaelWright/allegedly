@@ -25,7 +25,7 @@ WorkOS is configured and the custom account pages in src/app/(auth) work against
 
 ## Test deployment
 
-The API is live on Railway and the web app on Cloudflare, with development data. Not yet tried there: signing in, an upload or a voice note. See DEPLOYMENT.md.
+The API is live on Railway and the web app on Cloudflare. Production has its own database and WorkOS environment, and still shares the R2 bucket with development. Not yet tried there: signing in, an upload or a voice note. See DEPLOYMENT.md.
 
 ## Next, in order
 
