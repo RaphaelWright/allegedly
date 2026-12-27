@@ -1,4 +1,5 @@
 "use client";
+import { Icon } from "@/components/Icon";
 import { useState } from "react";
 import type { Social } from "@allegedly/contracts";
 import { comment, removeComment, type Answered } from "@/app/g/[token]/actions";
@@ -77,7 +78,14 @@ export function Comments({
           />
         </label>
         <button className="button" disabled={busy}>
-          {busy ? "Filing…" : "Say it ↗"}
+          {busy ? (
+            "Filing…"
+          ) : (
+            <>
+              Say it
+              <Icon name="out" />
+            </>
+          )}
         </button>
         <small>
           Everyone with this link can read this, and so can the person who made

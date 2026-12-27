@@ -35,7 +35,7 @@ export default async function Page({
     >
       <AuthForm
         action={signIn}
-        submit="Let me in ↗"
+        submit="Let me in"
         fields={["email", "password"]}
         notice={Object.hasOwn(notices, notice) ? notices[notice] : undefined}
       />

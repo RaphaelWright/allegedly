@@ -1,3 +1,4 @@
+import { Icon } from "@/components/Icon";
 import Link from "next/link";
 import { Wordmark } from "@/components/Brand";
 import "../guest.css";
@@ -11,7 +12,8 @@ export default function NotFound() {
         new one.
       </p>
       <Link className="button" href="/">
-        What’s Allegedly? ↗
+        What’s Allegedly?
+        <Icon name="out" />
       </Link>
     </main>
   );

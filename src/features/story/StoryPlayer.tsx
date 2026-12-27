@@ -1,4 +1,5 @@
 "use client";
+import { Icon } from "@/components/Icon";
 import { useEffect, useState, type ReactNode } from "react";
 import type { StoryDocument } from "@allegedly/contracts";
 import {
@@ -90,13 +91,17 @@ export function StoryPlayer({
       </div>
       <div className="story-controls">
         <button disabled={!step} onClick={() => go(-1)}>
-          ← Back
+          <Icon name="left" lead />
+          Back
         </button>
         <span role="status">
           {slide ? step + 1 + " of " + count : "The end"}
         </span>
         {step < last ? (
-          <button onClick={() => go(1)}>Next →</button>
+          <button onClick={() => go(1)}>
+            Next
+            <Icon name="right" />
+          </button>
         ) : (
           <button
             onClick={() => {
@@ -104,7 +109,8 @@ export function StoryPlayer({
               setStep(0);
             }}
           >
-            Replay ↺
+            Replay
+            <Icon name="restart" />
           </button>
         )}
       </div>

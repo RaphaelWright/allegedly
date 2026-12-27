@@ -1,4 +1,5 @@
 "use client";
+import { Icon } from "@/components/Icon";
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { aesthetics, type SpillBrief } from "@allegedly/contracts";
@@ -399,7 +400,8 @@ export function Spill({
               setSingle(false);
             }}
           >
-            ← Back
+            <Icon name="left" lead />
+            Back
           </button>
         )}
         <button
@@ -413,11 +415,12 @@ export function Spill({
             ? "Filing…"
             : step < review
               ? single
-                ? "Save change ↗"
-                : "Next ↗"
+                ? "Save change"
+                : "Next"
               : hasStory
-                ? "Rebuild my slides ↗"
-                : "Make it dramatic ↗"}
+                ? "Rebuild my slides"
+                : "Make it dramatic"}
+          {!busy && <Icon name="out" />}
         </button>
       </div>
     </form>

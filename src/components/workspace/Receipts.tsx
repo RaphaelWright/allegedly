@@ -1,4 +1,5 @@
 "use client";
+import { Icon } from "@/components/Icon";
 import { useState } from "react";
 import type { z } from "zod";
 import type { receipt } from "@allegedly/contracts";
@@ -44,7 +45,8 @@ export function Receipts({ items }: { items: z.infer<typeof receipt>[] }) {
           />
         </label>
         <button disabled={busy} className="button">
-          File receipt ↗
+          File receipt
+          <Icon name="out" />
         </button>
       </form>
       <details>

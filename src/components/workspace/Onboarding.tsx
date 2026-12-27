@@ -1,4 +1,5 @@
 "use client";
+import { Icon } from "@/components/Icon";
 import { useActionState, useState } from "react";
 import { aesthetics } from "@allegedly/contracts";
 import { completeProfile } from "@/app/desk/actions";
@@ -28,7 +29,8 @@ export function Onboarding() {
         </h1>
         {current === 1 && (
           <button className="button" onClick={() => setStep(2)}>
-            Open my file ↗
+            Open my file
+            <Icon name="out" />
           </button>
         )}
         {current === 2 && (
@@ -59,7 +61,10 @@ export function Onboarding() {
                 autoComplete="username"
               />
             </label>
-            <button className="button">Choose my look ↗</button>
+            <button className="button">
+              Choose my look
+              <Icon name="out" />
+            </button>
           </form>
         )}
         {current === 3 && (
@@ -94,7 +99,8 @@ export function Onboarding() {
           <>
             <strong className="approved">Approved</strong>
             <a className="button" href="/desk">
-              Open my Desk ↗
+              Open my Desk
+              <Icon name="out" />
             </a>
           </>
         )}

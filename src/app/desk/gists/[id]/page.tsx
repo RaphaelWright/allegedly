@@ -1,3 +1,4 @@
+import { Icon } from "@/components/Icon";
 import { redirect } from "next/navigation";
 import { readStory } from "@allegedly/contracts";
 import { viewReceipt } from "@/app/desk/receipt-actions";
@@ -32,7 +33,8 @@ export default async function Page({
       </p>
       <p className="preview-note">
         <a className="button" href={"/desk/gists/" + draft.id + "/share"}>
-          Summon the girls ↗
+          Summon the girls
+          <Icon name="out" />
         </a>
       </p>
       <p className="preview-note">

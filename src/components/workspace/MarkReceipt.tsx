@@ -1,4 +1,5 @@
 "use client";
+import { Icon } from "@/components/Icon";
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { maxCovers, type Area } from "@allegedly/contracts";
@@ -433,7 +434,8 @@ export function MarkReceipt({
                 setSure(true);
               }}
             >
-              Save ↗
+              Save
+              <Icon name="out" />
             </button>
           </div>
         )}

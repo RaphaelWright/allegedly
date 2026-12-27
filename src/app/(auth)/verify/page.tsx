@@ -24,7 +24,7 @@ export default async function Page() {
     >
       <AuthForm
         action={verifyEmail}
-        submit="Confirm it’s me ↗"
+        submit="Confirm it’s me"
         fields={["code"]}
         resend
       />

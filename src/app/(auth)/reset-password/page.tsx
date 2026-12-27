@@ -26,7 +26,7 @@ export default async function Page({
       {typeof token === "string" && token && (
         <AuthForm
           action={resetPassword}
-          submit="Change my password ↗"
+          submit="Change my password"
           fields={["new-password"]}
           token={token}
         />

@@ -78,14 +78,14 @@ export default function Deck() {
             disabled={!index}
             onClick={() => choose(index - 1)}
           >
-            <Icon name="left" />
+            <Icon name="left" alone />
           </button>
           <button
             aria-label="Next template"
             disabled={index === 7}
             onClick={() => choose(index + 1)}
           >
-            <Icon name="right" />
+            <Icon name="right" alone />
           </button>
         </div>
         <Launch kind="template" index={index} className="text-link">

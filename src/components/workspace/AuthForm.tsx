@@ -1,4 +1,5 @@
 "use client";
+import { Icon } from "@/components/Icon";
 import { useActionState, useState } from "react";
 import type { AuthState } from "@/app/(auth)/actions";
 
@@ -84,7 +85,14 @@ export function AuthForm({
       </p>
       <p role="status">{!state.error && state.notice}</p>
       <button className="button" disabled={pending}>
-        {pending ? "Checking the facts…" : submit}
+        {pending ? (
+          "Checking the facts…"
+        ) : (
+          <>
+            {submit}
+            <Icon name="out" />
+          </>
+        )}
       </button>
       {resend && (
         <button

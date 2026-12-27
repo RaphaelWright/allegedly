@@ -87,7 +87,7 @@ export function Cover() {
             </Launch>
             <Launch kind="demo" className="watch">
               <b aria-hidden="true">
-                <Icon name="play" />
+                <Icon name="play" alone />
               </b>{" "}
               Watch a demo
             </Launch>

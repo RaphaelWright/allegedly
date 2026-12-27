@@ -16,7 +16,7 @@ export default function Page() {
     >
       <AuthForm
         action={requestReset}
-        submit="Send the link ↗"
+        submit="Send the link"
         fields={["email"]}
       />
     </AuthPage>

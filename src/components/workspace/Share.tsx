@@ -1,4 +1,5 @@
 "use client";
+import { Icon } from "@/components/Icon";
 import { useState, useSyncExternalStore, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import type { z } from "zod";
@@ -61,7 +62,8 @@ function FreshLink({ label, url }: { label: string; url: string }) {
         </button>
         {"share" in navigator && (
           <button type="button" className="button share-alt" onClick={share}>
-            Share ↗
+            Share
+            <Icon name="out" />
           </button>
         )}
       </div>
@@ -117,7 +119,8 @@ export function Share({
       <h1>Summon the girls.</h1>
       <p className="share-title">{state.title}</p>
       <a className="text-link" href={"/desk/gists/" + id + "/responses"}>
-        What the girls said ↗
+        What the girls said
+        <Icon name="out" />
       </a>
       <section className="paper-sheet" aria-labelledby="publish-heading">
         {live && <span className="approved">Published</span>}
@@ -142,7 +145,8 @@ export function Share({
             disabled={busy}
             onClick={() => run(() => publishGist(id, state.revision))}
           >
-            {live ? "Publish the changes ↗" : "Publish it ↗"}
+            {live ? "Publish the changes" : "Publish it"}
+            <Icon name="out" />
           </button>
         )}
         {live && (
@@ -204,7 +208,8 @@ export function Share({
               </select>
             </label>
             <button className="button" disabled={busy}>
-              Make a link ↗
+              Make a link
+              <Icon name="out" />
             </button>
           </form>
           <ul className="share-links">

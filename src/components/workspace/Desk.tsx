@@ -1,3 +1,4 @@
+import { Icon } from "@/components/Icon";
 import type { z } from "zod";
 import type { draft, profile, receipt } from "@allegedly/contracts";
 import { deleteDraft, logout, saveDraft } from "@/app/desk/actions";
@@ -20,11 +21,14 @@ function GistCard({ gist }: { gist: z.infer<typeof draft> }) {
           {gist.published ? "PUBLISHED" : "DRAFT"} ·{" "}
           {gist.slideCount ? gist.slideCount + " SLIDES" : "NOT BUILT YET"}
         </small>
-        <span aria-hidden="true">→</span>
+        <span aria-hidden="true">
+          <Icon name="right" alone />
+        </span>
       </a>
       {gist.published && (
         <a className="button" href={"/desk/gists/" + gist.id + "/share"}>
-          Links and sharing ↗
+          Links and sharing
+          <Icon name="out" />
         </a>
       )}
       {gist.published && (
@@ -143,7 +147,10 @@ export function Desk({
               Gist title
               <input name="title" maxLength={120} required />
             </label>
-            <button className="button">Start a draft ↗</button>
+            <button className="button">
+              Start a draft
+              <Icon name="out" />
+            </button>
           </form>
         ) : folder === "profile" ? (
           <>
@@ -167,7 +174,8 @@ export function Desk({
                 Nothing published yet. Open a draft and summon the girls when
                 it’s ready.{" "}
                 <a className="text-link" href="?folder=drafts#file">
-                  See my drafts ↗
+                  See my drafts
+                  <Icon name="out" />
                 </a>
               </p>
             )}
@@ -192,7 +200,8 @@ export function Desk({
               <p>
                 Life’s been peaceful lately?{" "}
                 <a className="text-link" href="?folder=spill#file">
-                  Start your first draft ↗
+                  Start your first draft
+                  <Icon name="out" />
                 </a>
               </p>
             )}

@@ -8,4 +8,4 @@ The private Desk uses a fine paper grid, cream masking-tape labels, insert print
 
 Story templates set their palette, labels, body font and reveal in packages/contracts/spill.ts. Shared slide styling lives in src/features/story/story.css.
 
-Use Icon in src/components/Icon.tsx for arrows and play symbols. Typed characters such as ↗ can turn into emoji on phones. The landing page is converted. App pages still use typed arrows.
+Use Icon in src/components/Icon.tsx for arrows and play symbols. Typed characters such as ↗ can turn into emoji on phones. Every page uses it.

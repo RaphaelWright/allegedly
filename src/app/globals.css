@@ -254,9 +254,7 @@ h1 svg path {
 .icon-lead {
   margin: 0 0.45em 0 0;
 }
-/* Icons with no words beside them. */
-.watch .icon,
-.deck-bar > div .icon {
+.icon-alone {
   margin: 0;
 }
 .button {

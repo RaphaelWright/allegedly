@@ -1,4 +1,5 @@
 "use client";
+import { Icon } from "@/components/Icon";
 import { useEffect, useState } from "react";
 import { useStore } from "zustand";
 import {
@@ -233,7 +234,8 @@ export function ElementPanel({
       {e.type === "image" && (
         <>
           <button type="button" onClick={() => setMarking(true)}>
-            Crop or cover ↗
+            Crop or cover
+            <Icon name="out" />
           </button>
           <small>
             Stickers only sit on top. This deletes what’s underneath.
@@ -421,30 +423,30 @@ export function ElementPanel({
           aria-label="Tilt left"
           onClick={() => adjust({ turn: -5 })}
         >
-          ↺
+          <Icon name="restart" alone />
         </button>
         <button
           type="button"
           aria-label="Tilt right"
           onClick={() => adjust({ turn: 5 })}
         >
-          ↻
+          <Icon name="turn" alone />
         </button>
         {(
           [
-            ["Left", "←", { dx: -10 }],
-            ["Up", "↑", { dy: -10 }],
-            ["Down", "↓", { dy: 10 }],
-            ["Right", "→", { dx: 10 }],
+            ["Left", "left", { dx: -10 }],
+            ["Up", "up", { dy: -10 }],
+            ["Down", "down", { dy: 10 }],
+            ["Right", "right", { dx: 10 }],
           ] as const
-        ).map(([name, arrow, by]) => (
+        ).map(([name, icon, by]) => (
           <button
             key={name}
             type="button"
             aria-label={"Move " + name.toLowerCase()}
             onClick={() => adjust(by)}
           >
-            {arrow}
+            <Icon name={icon} alone />
           </button>
         ))}
         <button type="button" onClick={() => layer(1)}>

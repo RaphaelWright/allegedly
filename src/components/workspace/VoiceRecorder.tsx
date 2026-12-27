@@ -1,4 +1,5 @@
 "use client";
+import { Icon } from "@/components/Icon";
 import { useEffect, useRef, useState } from "react";
 import { voice } from "@allegedly/contracts";
 import { clock } from "@/features/story/VoiceNote";
@@ -135,7 +136,8 @@ export function VoiceRecorder({ onFiled }: { onFiled: (note: Filed) => void }) {
             disabled={phase !== "idle"}
             onClick={file}
           >
-            Use this one ↗
+            Use this one
+            <Icon name="out" />
           </button>
         </>
       )}

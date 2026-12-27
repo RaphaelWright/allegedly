@@ -1,4 +1,5 @@
 "use client";
+import { Icon } from "@/components/Icon";
 import { useCallback, useState, useTransition } from "react";
 import { type Social, type StoryDocument } from "@allegedly/contracts";
 import { react, vote, type Answered } from "@/app/g/[token]/actions";
@@ -74,10 +75,12 @@ export function GuestStory({
             <Kiss />
             <h2>Now it’s your turn.</h2>
             <a className="button" href={spill}>
-              Spill the tea ↗
+              Spill the tea
+              <Icon name="out" />
             </a>
             <a className="text-link" href="#comments">
-              Or tell the girls what you think ↓
+              Or tell the girls what you think
+              <Icon name="down" />
             </a>
           </>
         }

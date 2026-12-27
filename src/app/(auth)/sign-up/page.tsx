@@ -20,7 +20,7 @@ export default async function Page() {
     >
       <AuthForm
         action={signUp}
-        submit="Create my account ↗"
+        submit="Create my account"
         fields={["email", "new-password"]}
       />
     </AuthPage>
