@@ -1,6 +1,11 @@
 "use server";
 import { revalidatePath } from "next/cache";
-import { linkInput, newLink } from "@allegedly/contracts";
+import {
+  guestInput,
+  linkInput,
+  linkSettings,
+  newLink,
+} from "@allegedly/contracts";
 import { z } from "zod";
 import { workspace, WorkspaceError } from "@/lib/workspace";
 
@@ -63,6 +68,37 @@ export async function createLink(
     },
   );
 }
+export async function changeLink(
+  id: string,
+  link: string,
+  input: z.infer<typeof linkSettings>,
+): Promise<Result> {
+  return change(async () => {
+    await workspace(
+      gist(id) + "/links/" + z.uuid().parse(link),
+      "PATCH",
+      linkSettings.parse(input),
+    );
+    return {};
+  }, {});
+}
+export async function changeGuest(
+  id: string,
+  guest: string,
+  status: z.infer<typeof guestInput>["status"],
+): Promise<Result> {
+  return change(
+    async () => {
+      await workspace(
+        gist(id) + "/guests/" + z.uuid().parse(guest),
+        "PUT",
+        guestInput.parse({ status }),
+      );
+      return {};
+    },
+    { 404: "That guest has already gone." },
+  );
+}
 export async function turnOffLink(id: string, link: string): Promise<Result> {
   return change(async () => {
     await workspace(gist(id) + "/links/" + z.uuid().parse(link), "DELETE");
@@ -81,4 +117,13 @@ export async function deleteComment(form: FormData) {
     if (!(error instanceof WorkspaceError && error.status === 404)) throw error;
   }
   revalidatePath("/desk", "layout");
+}
+/** Remove whoever wrote a comment, along with everything else they left. */
+export async function removeCommenter(form: FormData) {
+  const result = await changeGuest(
+    String(form.get("gist")),
+    String(form.get("guest")),
+    "removed",
+  );
+  if (result.error) throw new Error("Guest could not be removed");
 }

@@ -74,3 +74,9 @@ Real microphones, iPhones, Safari and WhatsApp .opus files were not tested.
 ## Gistboard
 
 API tests cover order, unfinished moments, old answers, other people's files, limits and saving. Headless Chrome builds a gist from a dot at a time at 390px: text, an uploaded picture, a recorded voice note from a fake microphone, and a vote slotted in between. It also checks moving, undo, reload, offline retry, two tabs, old drafts, 320px, 1440px and the finished slides. Not tested on physical phones.
+
+### Guest controls
+
+All 55 API tests passed on disposable PostgreSQL with eight migrations. The six new ones cover waiting, approval, removal, answers sent during a removal, per-link switches, changing rules later and ownership.
+
+Headless Chrome passed 25 guest-control checks against a production build with real R2 images: asking to be let in, a wrong PIN, waiting across a reload, approval, being turned away, a quiet link at 320px, rules changed mid-story, and removal from the comments page. axe found no problems on the new-link form, guest list, name request or waiting screen. The ten earlier browser suites passed too, two of them after a rerun because the computer was overloaded. Not tested: real phones, Safari and in-app browsers.

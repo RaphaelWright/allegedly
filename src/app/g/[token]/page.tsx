@@ -27,13 +27,13 @@ export default async function Page({
   const response = await guestApi(token, "invitation");
   if (response.status === 404) notFound();
   if (!response.ok) throw new Error("Invitation service unavailable");
-  const { needsPin } = guestInvitation.parse(await response.json());
+  const invitation = guestInvitation.parse(await response.json());
   const signUp = process.env.NEXT_PUBLIC_WORKSPACE_ENABLED === "true";
   return (
     <main className="guest">
       <Invitation
         token={token}
-        needsPin={needsPin}
+        {...invitation}
         spill={signUp ? "/sign-up" : "/"}
       />
     </main>

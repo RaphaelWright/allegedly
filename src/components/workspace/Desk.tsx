@@ -31,6 +31,9 @@ function GistCard({ gist }: { gist: z.infer<typeof draft> }) {
           <Icon name="out" />
         </a>
       )}
+      {gist.published && gist.waiting > 0 && (
+        <p className="card-waiting">{gist.waiting} waiting to be let in</p>
+      )}
       {gist.published && (
         <a
           className="text-link card-link"

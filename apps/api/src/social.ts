@@ -4,6 +4,7 @@ import {
   ConflictException,
   Controller,
   Delete,
+  ForbiddenException,
   Get,
   HttpException,
   HttpStatus,
@@ -14,7 +15,7 @@ import {
   UseGuards,
 } from "@nestjs/common";
 import { ApiBearerAuth } from "@nestjs/swagger";
-import type { GuestSession } from "@prisma/client";
+import type { GuestSession, Prisma } from "@prisma/client";
 import {
   commentInput,
   reactionInput,
@@ -32,9 +33,13 @@ import { Database } from "./workspace.js";
 export type Visit = {
   guest: GuestSession;
   gistId: string;
+  can: { react: boolean; comment: boolean };
   version: number;
   story: StoryDocument;
 };
+
+const refused = (reason: "removed" | "closed") =>
+  new ForbiddenException({ statusCode: HttpStatus.FORBIDDEN, reason });
 
 const commentsPerGuest = 50;
 const commentsPerMinute = 5;
@@ -120,21 +125,24 @@ export class SocialService {
   }
 
   /** Everything one guest may see: totals, their own answers, their link's chat. */
-  async view({ guest, gistId, story }: Visit): Promise<Social> {
+  async view({ guest, gistId, story, can }: Visit): Promise<Social> {
     const [counts, mine, comments] = await Promise.all([
       this.tallies(gistId),
       this.db.guestSession.findUniqueOrThrow({
         where: { id: guest.id },
         select: { name: true, votes: true, reactions: true },
       }),
-      this.db.comment.findMany({
-        where: { session: { invitationId: guest.invitationId } },
-        orderBy: { createdAt: "desc" },
-        take: shownComments,
-      }),
+      can.comment
+        ? this.db.comment.findMany({
+            where: { session: { invitationId: guest.invitationId } },
+            orderBy: { createdAt: "desc" },
+            take: shownComments,
+          })
+        : [],
     ]);
     const { slides, polls } = keys(story);
     return {
+      can,
       name: mine.name,
       polls: Object.fromEntries(
         polls.flatMap(({ poll, key }) => {
@@ -145,7 +153,7 @@ export class SocialService {
         }),
       ),
       reactions: Object.fromEntries(
-        slides.map(({ slide, key }) => [
+        (can.react ? slides : []).map(({ slide, key }) => [
           slide.id,
           {
             mine: stickers.filter((name) =>
@@ -166,6 +174,23 @@ export class SocialService {
     };
   }
 
+  /**
+   * Write one guest's answer. The lock makes simultaneous writes wait for one
+   * another, so nothing is added while the creator removes them.
+   */
+  private act(
+    visit: Visit,
+    work: (tx: Prisma.TransactionClient) => Promise<unknown>,
+  ) {
+    return this.db.$transaction(async (tx) => {
+      const [row] = await tx.$queryRaw<unknown[]>`
+        SELECT id FROM "allegedly"."GuestSession"
+        WHERE id = ${visit.guest.id}::uuid AND "removedAt" IS NULL FOR UPDATE`;
+      if (!row) throw refused("removed");
+      await work(tx);
+    });
+  }
+
   private current(visit: Visit, version: number) {
     if (visit.version !== version)
       throw new ConflictException("This story was updated.");
@@ -182,15 +207,18 @@ export class SocialService {
     if (!found?.poll.options.some((option) => option.id === optionId))
       throw new BadRequestException("Pick an option.");
     const id = { sessionId: visit.guest.id, pollKey: found.key };
-    await this.db.pollVote.upsert({
-      where: { sessionId_pollKey: id },
-      create: { ...id, gistId: visit.gistId, optionId },
-      update: { optionId },
-    });
+    await this.act(visit, (tx) =>
+      tx.pollVote.upsert({
+        where: { sessionId_pollKey: id },
+        create: { ...id, gistId: visit.gistId, optionId },
+        update: { optionId },
+      }),
+    );
     return this.view(visit);
   }
 
   async react(visit: Visit, body: unknown) {
+    if (!visit.can.react) throw refused("closed");
     const parsed = reactionInput.safeParse(body);
     if (!parsed.success) throw new BadRequestException("Pick a sticker.");
     const { version, slide, sticker, on } = parsed.data;
@@ -198,24 +226,25 @@ export class SocialService {
     const found = keys(visit.story).slides.find((s) => s.slide.id === slide);
     if (!found) throw new BadRequestException("Pick a slide.");
     const row = { sessionId: visit.guest.id, slideKey: found.key, sticker };
-    if (on)
-      await this.db.reaction.createMany({
-        data: { ...row, gistId: visit.gistId },
-        skipDuplicates: true,
-      });
-    else await this.db.reaction.deleteMany({ where: row });
+    await this.act(visit, (tx) =>
+      on
+        ? tx.reaction.createMany({
+            data: { ...row, gistId: visit.gistId },
+            skipDuplicates: true,
+          })
+        : tx.reaction.deleteMany({ where: row }),
+    );
     return this.view(visit);
   }
 
   async comment(visit: Visit, body: unknown) {
+    if (!visit.can.comment) throw refused("closed");
     const parsed = commentInput.safeParse(body);
     if (!parsed.success)
       throw new BadRequestException("Add a name and a comment.");
     const { name, text } = parsed.data;
     const sessionId = visit.guest.id;
-    await this.db.$transaction(async (tx) => {
-      // The row lock makes simultaneous posts count one another.
-      await tx.$queryRaw`SELECT id FROM "allegedly"."GuestSession" WHERE id = ${sessionId}::uuid FOR UPDATE`;
+    await this.act(visit, async (tx) => {
       const total = await tx.comment.count({ where: { sessionId } });
       const recent = await tx.comment.count({
         where: { sessionId, createdAt: { gt: new Date(Date.now() - 60000) } },
@@ -286,12 +315,13 @@ export class SocialService {
       reactions: slides
         .map(({ key }, i) => ({ slide: i + 1, counts: counts.reactions(key) }))
         .filter((row) => Object.keys(row.counts).length),
-      comments: comments.map(({ id, name, text, createdAt, session }) => ({
+      comments: comments.map(({ id, name, text, createdAt, ...from }) => ({
         id,
         name,
         text,
         createdAt,
-        link: session.invitation.label,
+        link: from.session.invitation.label,
+        guest: from.sessionId,
       })),
     };
   }

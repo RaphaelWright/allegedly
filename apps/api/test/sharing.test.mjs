@@ -114,7 +114,7 @@ test("publishing needs slides and the current revision", async () => {
 test("guests keep the published version until it is published again", async () => {
   const id = await gist();
   const { token } = await link(id);
-  const { session } = await guests.open(token, { pin: null });
+  const { session } = await guests.open(token, undefined, { pin: null });
   await write(id, "Second version.");
   await users.save(owner, { title: "Renamed" }, id);
   assert.ok(await says(token, session, "First version."));
@@ -135,7 +135,7 @@ test("unpublishing stops guests and publishing again restores the link", async (
   const picture = await asset();
   const id = await gist("Text.", [picture]);
   const { token } = await link(id);
-  const { session } = await guests.open(token, { pin: null });
+  const { session } = await guests.open(token, undefined, { pin: null });
   await sharing.unpublish(owner, id);
   await assert.rejects(guests.arrive(token), { status: 404 });
   await assert.rejects(guests.story(token, session), { status: 404 });
@@ -153,7 +153,7 @@ test("turned-off and expired links stop the story and its images", async () => {
   const off = await link(id);
   const old = await link(id, { days: 1 });
   for (const { token, id: linkId } of [off, old]) {
-    const { session } = await guests.open(token, { pin: null });
+    const { session } = await guests.open(token, undefined, { pin: null });
     assert.equal((await guests.media(token, session, picture.id)).bytes, 5);
     if (linkId === off.id) await sharing.revokeLink(owner, id, linkId);
     else
@@ -163,7 +163,7 @@ test("turned-off and expired links stop the story and its images", async () => {
       });
     for (const attempt of [
       () => guests.arrive(token, session),
-      () => guests.open(token, { pin: null }),
+      () => guests.open(token, undefined, { pin: null }),
       () => guests.story(token, session),
       () => guests.media(token, session, picture.id),
     ])
@@ -183,7 +183,7 @@ test("a guest session opens one story and only its published images", async () =
   const second = await gist("Two.", [other]);
   const a = await link(first);
   const b = await link(second);
-  const { session } = await guests.open(a.token, { pin: null });
+  const { session } = await guests.open(a.token, undefined, { pin: null });
   await assert.rejects(guests.story(b.token, session), { status: 401 });
   await assert.rejects(guests.media(b.token, session, other.id), {
     status: 401,
@@ -210,23 +210,31 @@ test("PIN guesses are limited, even in parallel", async () => {
   const id = await gist();
   await assert.rejects(link(id, { pin: "12" }), { status: 400 });
   const { id: linkId, token } = await link(id, { pin: "2468" });
-  assert.deepEqual(await guests.arrive(token), { needsPin: true });
-  await assert.rejects(guests.open(token, { pin: null }), { status: 401 });
-  await assert.rejects(guests.open(token, { pin: "0000" }), { status: 401 });
+  assert.equal((await guests.arrive(token)).needsPin, true);
+  await assert.rejects(guests.open(token, undefined, { pin: null }), {
+    status: 401,
+  });
+  await assert.rejects(guests.open(token, undefined, { pin: "0000" }), {
+    status: 401,
+  });
 
-  const { session } = await guests.open(token, { pin: "2468" });
-  assert.deepEqual(await guests.arrive(token, session), { needsPin: false });
+  const { session } = await guests.open(token, undefined, { pin: "2468" });
+  assert.equal((await guests.arrive(token, session)).needsPin, false);
   const row = () => db.invitation.findUnique({ where: { id: linkId } });
   assert.equal((await row()).failedPins, 0);
 
   const results = await Promise.allSettled(
-    Array.from({ length: 12 }, () => guests.open(token, { pin: "1111" })),
+    Array.from({ length: 12 }, () =>
+      guests.open(token, undefined, { pin: "1111" }),
+    ),
   );
   const count = (status) =>
     results.filter((r) => r.reason?.status === status).length;
   assert.equal(count(401), 5);
   assert.equal(count(429), 7);
-  await assert.rejects(guests.open(token, { pin: "2468" }), { status: 429 });
+  await assert.rejects(guests.open(token, undefined, { pin: "2468" }), {
+    status: 429,
+  });
   const wait = async () => (await row()).lockedUntil.getTime() - Date.now();
   assert.ok(Math.abs((await wait()) - 15 * 60000) < 10000);
   // Someone already inside is not thrown out by another person's guesses.
@@ -239,16 +247,181 @@ test("PIN guesses are limited, even in parallel", async () => {
     });
   await unlock();
   for (let i = 0; i < 5; i++)
-    await assert.rejects(guests.open(token, { pin: "1111" }), { status: 401 });
+    await assert.rejects(guests.open(token, undefined, { pin: "1111" }), {
+      status: 401,
+    });
   assert.ok(Math.abs((await wait()) - 30 * 60000) < 10000);
   await unlock();
-  await guests.open(token, { pin: "2468" });
+  await guests.open(token, undefined, { pin: "2468" });
+});
+
+const come = async (token, name = null, pin = null) =>
+  (await guests.open(token, undefined, { pin, name })).session;
+const list = async (id) => (await sharing.detail(owner, id)).links[0].guests;
+const refusal = (reason) => (error) =>
+  error.status === 403 && error.getResponse().reason === reason;
+const answer = async (token, session) => {
+  const { version, document } = await guests.story(token, session);
+  return {
+    version,
+    slide: document.slides[0].id,
+    sticker: "GIRL???",
+    on: true,
+  };
+};
+
+test("a guest on an approval link waits until the creator lets them in", async () => {
+  const picture = await asset();
+  const id = await gist("Text.", [picture]);
+  const { token } = await link(id, { approval: true, pin: "2468" });
+  assert.deepEqual(await guests.arrive(token), {
+    needsPin: true,
+    needsName: true,
+    state: "new",
+  });
+  await assert.rejects(come(token, "Ama"), { status: 401 });
+  await assert.rejects(come(token, null, "2468"), { status: 400 });
+  await assert.rejects(come(token, "   ", "2468"), { status: 400 });
+  const session = await come(token, " Ama ", "2468");
+  assert.deepEqual(await guests.arrive(token, session), {
+    needsPin: false,
+    needsName: false,
+    state: "waiting",
+  });
+  for (const attempt of [
+    () => guests.story(token, session),
+    () => guests.media(token, session, picture.id),
+    () => guests.vote(token, session, {}),
+    () => guests.react(token, session, {}),
+    () => guests.comment(token, session, { name: "Ama", text: "Hi" }),
+    () => guests.open(token, session, { pin: "2468", name: "Ama" }),
+  ])
+    await assert.rejects(attempt(), refusal("waiting"));
+  const waiting = async () =>
+    (await users.list(owner)).find((row) => row.id === id).waiting;
+  assert.equal(await waiting(), 1);
+  const [ama] = await list(id);
+  assert.deepEqual([ama.name, ama.status], ["Ama", "waiting"]);
+  await sharing.changeGuest(owner, id, ama.id, { status: "in" });
+  assert.equal(await waiting(), 0);
+  assert.ok(await says(token, session, "Text."));
+  // One guest's approval lets nobody else in.
+  const other = await come(token, "Efua", "2468");
+  await assert.rejects(guests.story(token, other), refusal("waiting"));
+});
+
+test("a removed guest loses access and answers, and only on that browser", async () => {
+  const id = await gist();
+  const { token } = await link(id);
+  const [session, other] = [await come(token), await come(token)];
+  await guests.react(token, session, await answer(token, session));
+  await guests.comment(token, session, { name: "Ama", text: "Leaving this" });
+  const ama = (await list(id)).find((guest) => guest.name === "Ama");
+  assert.equal(ama.comments, 1);
+  await sharing.changeGuest(owner, id, ama.id, { status: "removed" });
+  for (const attempt of [
+    () => guests.story(token, session),
+    () => guests.comment(token, session, { name: "Ama", text: "Again" }),
+    () => guests.open(token, session, { pin: null }),
+  ])
+    await assert.rejects(attempt(), refusal("removed"));
+  assert.equal((await guests.arrive(token, session)).state, "removed");
+  assert.ok(!(await says(token, other, "Leaving this")));
+  for (const model of [db.comment, db.reaction, db.pollVote])
+    assert.equal(await model.count({ where: { sessionId: ama.id } }), 0);
+  // The documented limit: another browser is a new guest.
+  await guests.story(token, await come(token));
+  await sharing.changeGuest(owner, id, ama.id, { status: "in" });
+  await guests.story(token, session);
+});
+
+test("answers sent while a guest is being removed leave nothing behind", async () => {
+  const id = await gist();
+  const { token } = await link(id);
+  const session = await come(token);
+  const [guest] = await list(id);
+  const reaction = await answer(token, session);
+  await Promise.allSettled([
+    ...["a", "b", "c"].map((text) =>
+      guests.comment(token, session, { name: "Ama", text }),
+    ),
+    guests.react(token, session, reaction),
+    sharing.changeGuest(owner, id, guest.id, { status: "removed" }),
+  ]);
+  const where = { sessionId: guest.id };
+  assert.equal(await db.comment.count({ where }), 0);
+  assert.equal(await db.reaction.count({ where }), 0);
+});
+
+test("reactions and comments can be switched off for one link", async () => {
+  const id = await gist();
+  const quiet = await link(id, { comments: false, reactions: false });
+  const loud = await link(id);
+  const [a, b] = [await come(quiet.token), await come(loud.token)];
+  const { social } = await guests.story(quiet.token, a);
+  assert.deepEqual(social.can, { react: false, comment: false });
+  assert.deepEqual(social.reactions, {});
+  const say = (token, session) =>
+    guests.comment(token, session, { name: "Ama", text: "Hidden words" });
+  await assert.rejects(say(quiet.token, a), refusal("closed"));
+  const reaction = await answer(quiet.token, a);
+  await assert.rejects(
+    guests.react(quiet.token, a, reaction),
+    refusal("closed"),
+  );
+  await say(loud.token, b);
+  // Switching off hides what was said. Switching on brings it back.
+  await sharing.changeLink(owner, id, loud.id, { comments: false });
+  assert.ok(!(await says(loud.token, b, "Hidden words")));
+  await sharing.changeLink(owner, id, loud.id, { comments: true });
+  assert.ok(await says(loud.token, b, "Hidden words"));
+});
+
+test("changing approval later spares guests inside and frees those waiting", async () => {
+  const id = await gist();
+  const { id: linkId, token } = await link(id);
+  const inside = await come(token);
+  await sharing.changeLink(owner, id, linkId, { approval: true });
+  await guests.story(token, inside);
+  const late = await come(token, "Efua");
+  await assert.rejects(guests.story(token, late), refusal("waiting"));
+  await sharing.changeLink(owner, id, linkId, { approval: false });
+  await guests.story(token, late);
+});
+
+test("only the owner can manage guests, through the right gist", async () => {
+  const [id, second] = [await gist(), await gist()];
+  const { id: linkId, token } = await link(id, { approval: true });
+  const session = await come(token, "Ama");
+  const [guest] = await list(id);
+  const inside = { status: "in" };
+  for (const [who, where] of [
+    [friend, id],
+    [owner, second],
+  ]) {
+    await assert.rejects(sharing.changeGuest(who, where, guest.id, inside), {
+      status: 404,
+    });
+    await assert.rejects(
+      sharing.changeLink(who, where, linkId, { approval: false }),
+      { status: 404 },
+    );
+  }
+  for (const body of [{}, { status: "waiting" }, { status: "in", x: 1 }])
+    await assert.rejects(sharing.changeGuest(owner, id, guest.id, body), {
+      status: 400,
+    });
+  await assert.rejects(
+    sharing.changeLink(owner, id, linkId, { pinHash: null }),
+    { status: 400 },
+  );
+  await assert.rejects(guests.story(token, session), refusal("waiting"));
 });
 
 test("tokens and PINs are stored as hashes only", async () => {
   const id = await gist();
   const { id: linkId, token } = await link(id, { pin: "97531864" });
-  const { session } = await guests.open(token, { pin: "97531864" });
+  const { session } = await guests.open(token, undefined, { pin: "97531864" });
   const stored = JSON.stringify(
     await db.invitation.findUnique({
       where: { id: linkId },
@@ -274,7 +447,7 @@ test("a published receipt cannot be deleted until it is unpublished", async () =
 test("deleting a gist or account removes versions, links and sessions", async () => {
   const id = await gist();
   const { id: linkId, token } = await link(id);
-  await guests.open(token, { pin: null });
+  await guests.open(token, undefined, { pin: null });
   await users.remove(owner, id);
   await assert.rejects(guests.arrive(token), { status: 404 });
   assert.equal(await db.storyVersion.count({ where: { gistId: id } }), 0);

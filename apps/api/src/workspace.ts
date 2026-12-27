@@ -90,9 +90,25 @@ export class WorkspaceService {
     const gists = await this.db.gist.findMany({
       where: { owner: { subject } },
       orderBy: [{ updatedAt: "desc" }, { id: "asc" }],
-      select: draftFields,
+      select: {
+        ...draftFields,
+        invitations: {
+          where: {
+            revokedAt: null,
+            OR: [{ expiresAt: null }, { expiresAt: { gt: new Date() } }],
+          },
+          select: {
+            _count: {
+              select: { sessions: { where: { waiting: true } } },
+            },
+          },
+        },
+      },
     });
-    return gists.map(listed);
+    return gists.map(({ invitations, ...gist }) => ({
+      ...listed(gist),
+      waiting: invitations.reduce((sum, link) => sum + link._count.sessions, 0),
+    }));
   }
   async save(subject: string, body: unknown, id?: string) {
     const parsed = draftInput.safeParse(body);

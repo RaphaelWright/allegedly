@@ -10,11 +10,19 @@ import {
   NotFoundException,
   Param,
   ParseUUIDPipe,
+  Patch,
   Post,
+  Put,
   UseGuards,
 } from "@nestjs/common";
 import { ApiBearerAuth } from "@nestjs/swagger";
-import { linkInput, publishInput, readStory } from "@allegedly/contracts";
+import {
+  guestInput,
+  linkInput,
+  linkSettings,
+  publishInput,
+  readStory,
+} from "@allegedly/contracts";
 import { Subject, WorkOSGuard } from "./auth.js";
 import { hashPin, hashToken, newToken } from "./secrets.js";
 import { keepReceipts } from "./stories.js";
@@ -22,6 +30,7 @@ import { Database, lockGist } from "./workspace.js";
 
 const day = 24 * 60 * 60 * 1000;
 const maxLinks = 20;
+const shownGuests = 100;
 
 /** What a creator does to publish a gist and hand out links to it. */
 @Injectable()
@@ -33,7 +42,19 @@ export class SharingService {
       where: { id, owner: { subject } },
       include: {
         published: true,
-        invitations: { orderBy: { createdAt: "desc" }, take: 50 },
+        invitations: {
+          orderBy: { createdAt: "desc" },
+          take: 50,
+          include: {
+            _count: { select: { sessions: true } },
+            sessions: {
+              // Whoever is waiting comes first.
+              orderBy: [{ waiting: "desc" }, { createdAt: "desc" }],
+              take: shownGuests,
+              include: { _count: { select: { comments: true } } },
+            },
+          },
+        },
       },
     });
     if (!gist) throw new NotFoundException();
@@ -59,6 +80,21 @@ export class SharingService {
             ? "expired"
             : "on",
         expiresAt: link.expiresAt,
+        approval: link.approval,
+        reactions: link.reactions,
+        comments: link.comments,
+        guestCount: link._count.sessions,
+        guests: link.sessions.map((guest) => ({
+          id: guest.id,
+          name: guest.name,
+          status: guest.removedAt
+            ? "removed"
+            : guest.waiting
+              ? "waiting"
+              : "in",
+          comments: guest._count.comments,
+          joinedAt: guest.createdAt,
+        })),
       })),
     };
   }
@@ -110,7 +146,7 @@ export class SharingService {
       throw new BadRequestException(
         "Name the link and use a PIN of 4 to 8 digits.",
       );
-    const { label, pin, days } = parsed.data;
+    const { label, pin, days, ...settings } = parsed.data;
     const pinHash = pin === null ? null : await hashPin(pin);
     const token = newToken();
     const link = await this.db.$transaction(async (tx) => {
@@ -131,6 +167,7 @@ export class SharingService {
         data: {
           gistId: id,
           label,
+          ...settings,
           pinHash,
           tokenHash: hashToken(token),
           expiresAt: days && new Date(now.getTime() + days * day),
@@ -139,6 +176,56 @@ export class SharingService {
     });
     // The only time the token leaves the server.
     return { id: link.id, token };
+  }
+
+  async changeLink(subject: string, id: string, linkId: string, body: unknown) {
+    const parsed = linkSettings.safeParse(body);
+    if (!parsed.success)
+      throw new BadRequestException("Check the link settings.");
+    await this.db.$transaction(async (tx) => {
+      const { count } = await tx.invitation.updateMany({
+        where: { id: linkId, gist: { id, owner: { subject } } },
+        data: parsed.data,
+      });
+      if (!count) throw new NotFoundException();
+      // Nobody is left waiting for an approval that no longer exists.
+      if (parsed.data.approval === false)
+        await tx.guestSession.updateMany({
+          where: { invitationId: linkId },
+          data: { waiting: false },
+        });
+    });
+  }
+
+  /**
+   * Let a guest in, or remove them with everything they left. Their session
+   * stays, so the same browser is refused if it opens the link again.
+   */
+  async changeGuest(
+    subject: string,
+    id: string,
+    guestId: string,
+    body: unknown,
+  ) {
+    const parsed = guestInput.safeParse(body);
+    if (!parsed.success) throw new BadRequestException("Pick what to do.");
+    const removing = parsed.data.status === "removed";
+    await this.db.$transaction(async (tx) => {
+      // This update holds the row, so answers in flight finish or fail first.
+      const { count } = await tx.guestSession.updateMany({
+        where: {
+          id: guestId,
+          invitation: { gist: { id, owner: { subject } } },
+        },
+        data: { removedAt: removing ? new Date() : null, waiting: false },
+      });
+      if (!count) throw new NotFoundException();
+      if (!removing) return;
+      const theirs = { where: { sessionId: guestId } };
+      await tx.pollVote.deleteMany(theirs);
+      await tx.reaction.deleteMany(theirs);
+      await tx.comment.deleteMany(theirs);
+    });
   }
 
   /**
@@ -184,6 +271,22 @@ export class SharingController {
     @Body() body: unknown,
   ) {
     return this.sharing.createLink(subject, id, body);
+  }
+  @Patch("links/:linkId") changeLink(
+    @Subject() subject: string,
+    @Param("id", ParseUUIDPipe) id: string,
+    @Param("linkId", ParseUUIDPipe) linkId: string,
+    @Body() body: unknown,
+  ) {
+    return this.sharing.changeLink(subject, id, linkId, body);
+  }
+  @Put("guests/:guestId") changeGuest(
+    @Subject() subject: string,
+    @Param("id", ParseUUIDPipe) id: string,
+    @Param("guestId", ParseUUIDPipe) guestId: string,
+    @Body() body: unknown,
+  ) {
+    return this.sharing.changeGuest(subject, id, guestId, body);
   }
   @Delete("links/:linkId") revokeLink(
     @Subject() subject: string,

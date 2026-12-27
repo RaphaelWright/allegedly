@@ -11,6 +11,9 @@ import { Stickers } from "./Stickers";
 
 const errors = {
   gone: "This link has been turned off, so that didn’t count.",
+  removed: "You’ve been taken off this link, so that didn’t count.",
+  waiting: "You’re waiting to be let in, so that didn’t count.",
+  closed: "That’s been switched off for this link. Reload the page to go on.",
   updated: "This story was just updated. Reload the page to answer.",
   slow: "Slow down, bestie. Try again in a minute.",
   failed: "That didn’t save. Check your connection and try again.",
@@ -78,14 +81,16 @@ export function GuestStory({
               Spill the tea
               <Icon name="out" />
             </a>
-            <a className="text-link" href="#comments">
-              Or tell the girls what you think
-              <Icon name="down" />
-            </a>
+            {social.can.comment && (
+              <a className="text-link" href="#comments">
+                Or tell the girls what you think
+                <Icon name="down" />
+              </a>
+            )}
           </>
         }
       />
-      {slide && (
+      {slide && social.can.react && (
         <Stickers
           key={slide.id}
           state={social.reactions[slide.id]}
@@ -100,11 +105,15 @@ export function GuestStory({
       </p>
       {slide ? (
         <p className="guest-note">
-          Votes and stickers are counted without your name. Comments open at the
-          end, so no spoilers.
+          {social.can.react
+            ? "Votes and stickers are counted without your name."
+            : "Votes are counted without your name."}
+          {social.can.comment && " Comments open at the end, so no spoilers."}
         </p>
       ) : (
-        <Comments token={token} social={social} busy={busy} save={save} />
+        social.can.comment && (
+          <Comments token={token} social={social} busy={busy} save={save} />
+        )
       )}
     </div>
   );

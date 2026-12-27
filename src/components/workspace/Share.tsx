@@ -5,21 +5,17 @@ import { useRouter } from "next/navigation";
 import type { z } from "zod";
 import type { linkInput, sharing } from "@allegedly/contracts";
 import {
+  changeGuest,
+  changeLink,
   createLink,
   publishGist,
   turnOffLink,
   unpublishGist,
 } from "@/app/desk/share-actions";
 import { Kiss } from "../Brand";
+import { date, Guests, LinkSettings, Switches, switches } from "./Guests";
 
 const failed = "That didn’t go through. Check your connection and try again.";
-const date = (value: string) =>
-  new Date(value).toLocaleString(undefined, {
-    day: "numeric",
-    month: "short",
-    hour: "numeric",
-    minute: "2-digit",
-  });
 // Dates and native sharing depend on the visitor's device, so both wait until
 // the page is running there.
 const useDevice = () =>
@@ -86,18 +82,22 @@ export function Share({
   const [error, setError] = useState("");
   const [fresh, setFresh] = useState<{ label: string; url: string }>();
   const live = Boolean(state.publishedAt);
-  const run = (work: () => Promise<{ error?: string }>) =>
+  const [done, setDone] = useState("");
+  const run = (work: () => Promise<{ error?: string }>, message = "") =>
     start(async () => {
       setError("");
+      setDone("");
       try {
         const result = await work();
         if (result.error) setError(result.error);
+        else setDone(message);
         router.refresh();
       } catch {
         setError(failed);
       }
     });
-  function add(form: FormData) {
+  function add(element: HTMLFormElement) {
+    const form = new FormData(element);
     const days = Number(form.get("days"));
     const label = String(form.get("label")).trim();
     run(async () => {
@@ -105,12 +105,15 @@ export function Share({
         label,
         pin: String(form.get("pin")) || null,
         days: (days || null) as z.infer<typeof linkInput>["days"],
+        ...switches(form),
       });
       if ("error" in result) return result;
       setFresh({
         label,
         url: window.location.origin + "/g/" + result.token,
       });
+      // Only now. Clearing it after a failure would drop the house rules.
+      element.reset();
       return {};
     });
   }
@@ -172,11 +175,20 @@ export function Share({
       <p className="share-error" role="alert">
         {error}
       </p>
+      <p className="share-done" role="status">
+        {done}
+      </p>
       {live && (
         <section aria-labelledby="links-heading">
           <h2 id="links-heading">Private links</h2>
           {fresh && <FreshLink key={fresh.url} {...fresh} />}
-          <form className="paper-sheet share-new" action={add}>
+          <form
+            className="paper-sheet share-new"
+            onSubmit={(e) => {
+              e.preventDefault();
+              add(e.currentTarget);
+            }}
+          >
             <label>
               Who’s it for?
               <input
@@ -207,7 +219,9 @@ export function Share({
                 <option value="">When I turn it off</option>
               </select>
             </label>
-            <button className="button" disabled={busy}>
+            <Switches />
+            {/* Sent too early, the browser would put the PIN in the address. */}
+            <button className="button" disabled={busy || !device}>
               Make a link
               <Icon name="out" />
             </button>
@@ -228,6 +242,26 @@ export function Share({
                     device &&
                     " · UNTIL " + date(link.expiresAt)}
                 </small>
+                <Guests
+                  link={link}
+                  busy={busy}
+                  device={device}
+                  onChange={(guest, status, message) =>
+                    run(() => changeGuest(id, guest, status), message)
+                  }
+                />
+                {link.status === "on" && (
+                  <LinkSettings
+                    link={link}
+                    busy={busy || !device}
+                    onSave={(settings) =>
+                      run(
+                        () => changeLink(id, link.id, settings),
+                        "Saved for " + link.label + ".",
+                      )
+                    }
+                  />
+                )}
                 {link.status === "on" && (
                   <details>
                     <summary>Turn off</summary>

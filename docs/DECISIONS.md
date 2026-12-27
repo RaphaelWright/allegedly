@@ -81,3 +81,13 @@ The guest route /images/:id became /media/:id, because it now serves both.
 The owner asked for a timeline, because a fixed set of steps and one batch of screenshots lost the order of the story. A board is an ordered list of up to 40 moments: text, picture, voice note, people, plot twist or vote. Each can say when it happened. Guides only suggest.
 
 The board is stored in Gist.brief, so there is no migration. readBoard turns old answers into moments when they are read. Unfinished moments are saved but get no slide. The API refuses to build an empty board or more than 60 slides.
+
+## 2026-12-27 · Guest controls
+
+Approval, reactions and comments are settings on a link, because each link is already its own audience. Turning approval on spares guests already inside. Turning it off lets in everyone waiting. Switching comments off hides them without deleting them.
+
+Removal keeps the session row and marks it, because deleting it would let the same browser return as new. No device fingerprinting is used to recognise people across browsers.
+
+Waiting guests ask again every 8 seconds while their tab is visible. Live updates can replace this later.
+
+Reporting and blocking are left out until someone is named to read reports and there is a way to act on them. A form that nobody reads would be a false promise.

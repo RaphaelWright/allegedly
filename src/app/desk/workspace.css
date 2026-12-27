@@ -575,6 +575,77 @@
 .share .share-alt {
   background: var(--color-white);
 }
+.share .share-done {
+  font-weight: 700;
+}
+/* Follow the page, because the link being changed can be far below. */
+.share :is(.share-error, .share-done) {
+  position: sticky;
+  top: 8px;
+  z-index: 5;
+  width: fit-content;
+  margin-bottom: 14px;
+  padding: 8px 14px;
+  border: 2px solid var(--color-ink);
+  background: var(--color-paper);
+}
+.share :is(.share-error, .share-done):empty {
+  display: none;
+}
+.share-switches {
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.share-switches legend {
+  font-weight: 700;
+}
+.workstation .share-switches label {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 44px;
+  font-weight: 400;
+}
+.workstation .share-switches input {
+  flex: none;
+  width: 24px;
+  height: 24px;
+  min-height: 0;
+  accent-color: #9b143a;
+}
+.guest-list {
+  list-style: none;
+  margin: 6px 0 12px;
+  padding: 0 14px;
+  border: 2px solid;
+  background: var(--color-white);
+}
+.share-links .guest-list li {
+  padding: 10px 0;
+}
+.guest-list li:first-child {
+  border-top: 0;
+}
+.guest-list li[data-status="waiting"] {
+  margin: 0 -14px;
+  padding-inline: 14px;
+  background: var(--color-butter);
+}
+.share-links .guest-list strong {
+  font: 700 26px/1.1 var(--hand);
+}
+.draft-card > .card-waiting {
+  width: max-content;
+  max-width: calc(100% - 32px);
+  margin: 0 16px 12px;
+  padding: 4px 10px;
+  border: 2px solid;
+  background: var(--color-yellow);
+  font: 700 13px/1.4 var(--mono);
+  text-transform: uppercase;
+}
 .share-links {
   list-style: none;
   padding: 0;

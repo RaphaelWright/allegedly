@@ -1,7 +1,9 @@
 import {
+  BadRequestException,
   Body,
   Controller,
   Delete,
+  ForbiddenException,
   Get,
   Header,
   Headers,
@@ -16,8 +18,14 @@ import {
   StreamableFile,
   UnauthorizedException,
 } from "@nestjs/common";
-import { pin, readStory, secretToken, storyAssets } from "@allegedly/contracts";
-import { z } from "zod";
+import {
+  guestEntry,
+  guestRefusal,
+  readStory,
+  secretToken,
+  storyAssets,
+} from "@allegedly/contracts";
+import type { z } from "zod";
 import { ReceiptService } from "./receipts.js";
 import { checkPin, hashToken, newToken } from "./secrets.js";
 import { SocialService, type Visit } from "./social.js";
@@ -27,7 +35,9 @@ import { Database } from "./workspace.js";
 // browser keeps a cookie. Other links remember it until they expire.
 const sessionLife = 400 * 24 * 60 * 60 * 1000;
 const maxSessions = 500;
-const pinInput = z.strictObject({ pin: pin.nullable() });
+/** Tells a known guest why they are kept out. */
+const refuse = (reason: z.infer<typeof guestRefusal>["reason"]) =>
+  new ForbiddenException({ statusCode: HttpStatus.FORBIDDEN, reason });
 const busy = () =>
   new HttpException("Too many attempts.", HttpStatus.TOO_MANY_REQUESTS);
 
@@ -75,9 +85,11 @@ export class GuestService {
 
   /** Admit a guest and load the version they are allowed to see. */
   private async enter(token: unknown, session: unknown): Promise<Visit> {
-    const { id, gistId } = await this.invitation(token);
+    const { id, gistId, reactions, comments } = await this.invitation(token);
     const guest = await this.session(id, session);
     if (!guest) throw new UnauthorizedException();
+    if (guest.removedAt) throw refuse("removed");
+    if (guest.waiting) throw refuse("waiting");
     const version = await this.db.storyVersion.findFirst({
       where: { publishedFor: { id: gistId } },
     });
@@ -85,38 +97,60 @@ export class GuestService {
     return {
       guest,
       gistId,
+      can: { react: reactions, comment: comments },
       version: version.number,
       story: readStory(version.document),
     };
   }
 
   async arrive(token: unknown, session: unknown) {
-    const { id, pinHash } = await this.invitation(token);
+    const { id, pinHash, approval } = await this.invitation(token);
+    const guest = await this.session(id, session);
     return {
-      needsPin: pinHash !== null && !(await this.session(id, session)),
+      needsPin: pinHash !== null && !guest,
+      needsName: approval && !guest,
+      state: !guest
+        ? "new"
+        : guest.removedAt
+          ? "removed"
+          : guest.waiting
+            ? "waiting"
+            : "in",
     };
   }
 
-  async open(token: unknown, body: unknown) {
+  async open(token: unknown, session: unknown, body: unknown) {
     const invitation = await this.invitation(token);
-    if (invitation.pinHash) {
-      const parsed = pinInput.safeParse(body);
-      if (!parsed.success || !parsed.data.pin)
-        throw new UnauthorizedException();
-      await this.verifyPin(invitation.id, invitation.pinHash, parsed.data.pin);
-    }
+    const known = await this.session(invitation.id, session);
+    if (known?.removedAt) throw refuse("removed");
+    if (known?.waiting) throw refuse("waiting");
+    const parsed = guestEntry.safeParse(body ?? { pin: null });
+    const badPin =
+      !parsed.success && parsed.error.issues.some((i) => i.path[0] === "pin");
+    if (invitation.pinHash && (badPin || (parsed.success && !parsed.data.pin)))
+      throw new UnauthorizedException();
+    if (!parsed.success)
+      throw new BadRequestException("Check the PIN and name.");
+    const { pin, name } = parsed.data;
+    // Asked for before the PIN, so a missing name never costs an attempt.
+    if (invitation.approval && !name)
+      throw new BadRequestException("Say who you are first.");
+    if (invitation.pinHash && pin)
+      await this.verifyPin(invitation.id, invitation.pinHash, pin);
     await this.makeRoom(invitation.id);
-    const session = newToken();
+    const ticket = newToken();
     const expiresAt =
       invitation.expiresAt ?? new Date(Date.now() + sessionLife);
     await this.db.guestSession.create({
       data: {
         invitationId: invitation.id,
-        tokenHash: hashToken(session),
+        tokenHash: hashToken(ticket),
+        name,
+        waiting: invitation.approval,
         expiresAt,
       },
     });
-    return { session, expiresAt };
+    return { session: ticket, expiresAt };
   }
 
   /** At the limit, forget the oldest guest who never left anything behind. */
@@ -126,11 +160,13 @@ export class GuestService {
     const idle = await this.db.guestSession.findFirst({
       where: {
         invitationId,
+        // Forgetting a removed guest would let them back in.
+        removedAt: null,
         votes: { none: {} },
         reactions: { none: {} },
         comments: { none: {} },
       },
-      orderBy: { createdAt: "asc" },
+      orderBy: [{ waiting: "desc" }, { createdAt: "asc" }],
     });
     if (!idle) throw busy();
     await this.db.guestSession.deleteMany({ where: { id: idle.id } });
@@ -203,8 +239,12 @@ export class GuestController {
   }
   @Post("session")
   @Header("Cache-Control", "no-store")
-  open(@Body() body: unknown, @Headers(link) token?: string) {
-    return this.guests.open(token, body);
+  open(
+    @Body() body: unknown,
+    @Headers(link) token?: string,
+    @Headers(guest) session?: string,
+  ) {
+    return this.guests.open(token, session, body);
   }
   @Get("story")
   @Header("Cache-Control", "no-store")

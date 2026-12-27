@@ -106,6 +106,27 @@
   font-weight: 700;
   text-align: center;
 }
+.seal .seal-name {
+  width: min(100%, 320px);
+}
+.seal .seal-name input {
+  font: 700 28px/1 var(--hand);
+  letter-spacing: 0;
+}
+.seal-name small {
+  font-weight: 400;
+}
+.seal-wait {
+  text-align: center;
+}
+.seal-wait h1 {
+  margin-top: 12px;
+  outline: none;
+  font-size: clamp(38px, 11vw, 64px);
+}
+.seal-wait [role="status"]:empty {
+  display: none;
+}
 .seal [role="alert"]:empty {
   display: none;
 }

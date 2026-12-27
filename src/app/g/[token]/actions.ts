@@ -1,6 +1,8 @@
 "use server";
 import {
   commentInput,
+  guestInvitation,
+  guestRefusal,
   guestStory,
   guestTicket,
   reactionInput,
@@ -13,11 +15,20 @@ import {
 import { z } from "zod";
 import { guestApi, keepGuestSession } from "@/lib/guest";
 
+type Refusal = z.infer<typeof guestRefusal>["reason"];
+/** The reason inside a 403, when there is one. */
+async function refusal(response: Response): Promise<Refusal | undefined> {
+  if (response.status !== 403) return;
+  return guestRefusal.safeParse(await response.json().catch(() => null)).data
+    ?.reason;
+}
+
 export type Opened =
   | { story: StoryDocument; version: number; social: Social }
-  | { error: "pin" | "locked" | "gone" | "failed" };
+  | { error: "pin" | "name" | "locked" | "gone" | "failed" | Refusal };
 
-const errors: Record<number, "pin" | "locked" | "gone"> = {
+const errors: Record<number, "pin" | "name" | "locked" | "gone"> = {
+  400: "name",
   401: "pin",
   429: "locked",
   404: "gone",
@@ -26,21 +37,35 @@ const errors: Record<number, "pin" | "locked" | "gone"> = {
 export async function openInvitation(
   token: string,
   pin: string | null,
+  name: string | null,
 ): Promise<Opened> {
   const input = z
-    .tuple([z.string().max(64), z.string().max(8).nullable()])
-    .safeParse([token, pin]);
+    .tuple([
+      z.string().max(64),
+      z.string().max(8).nullable(),
+      z.string().max(30).nullable(),
+    ])
+    .safeParse([token, pin, name]);
   if (!input.success) return { error: "gone" };
   try {
     let response = await guestApi(token, "story");
     if (response.status === 401) {
-      const opened = await guestApi(token, "session", { pin });
-      if (!opened.ok) return { error: errors[opened.status] ?? "failed" };
+      const opened = await guestApi(token, "session", {
+        pin,
+        ...(name && { name }),
+      });
+      if (!opened.ok)
+        return {
+          error: (await refusal(opened)) ?? errors[opened.status] ?? "failed",
+        };
       const ticket = guestTicket.parse(await opened.json());
       await keepGuestSession(token, ticket.session, ticket.expiresAt);
       response = await guestApi(token, "story");
     }
-    if (!response.ok) return { error: errors[response.status] ?? "failed" };
+    if (!response.ok)
+      return {
+        error: (await refusal(response)) ?? errors[response.status] ?? "failed",
+      };
     const { version, document, social } = guestStory.parse(
       await response.json(),
     );
@@ -54,8 +79,17 @@ export async function openInvitation(
   }
 }
 
+/** Has the creator let this guest in yet? */
+export async function checkInvitation(token: string) {
+  const response = await guestApi(token, "invitation");
+  if (response.status === 404) return "gone";
+  if (!response.ok) throw new Error("Invitation service unavailable");
+  return guestInvitation.parse(await response.json()).state;
+}
+
 export type Answered =
-  { social: Social } | { error: "gone" | "updated" | "slow" | "failed" };
+  | { social: Social }
+  | { error: "gone" | "updated" | "slow" | "failed" | Refusal };
 
 const refusals: Record<number, "gone" | "updated" | "slow"> = {
   401: "gone",
@@ -72,7 +106,11 @@ async function answer(
 ): Promise<Answered> {
   try {
     const response = await guestApi(token, path, body, method);
-    if (!response.ok) return { error: refusals[response.status] ?? "failed" };
+    if (!response.ok)
+      return {
+        error:
+          (await refusal(response)) ?? refusals[response.status] ?? "failed",
+      };
     return { social: social.parse(await response.json()) };
   } catch (error) {
     console.error("Guest answer was not saved", {

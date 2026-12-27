@@ -17,3 +17,11 @@ Votes, reactions and comments pass the same checks as the story. A guest sends t
 Permanent covers are solid boxes burned into the pixels, rounded outwards, before the image is encoded again. The original object is deleted from R2. Copies friends already loaded, saved or photographed cannot be recalled. Stickers and shapes placed over an image hide nothing, because the full image is still sent.
 
 A voice can identify someone even after metadata is removed. The recorder says so. There is no voice disguise.
+
+## Guest controls
+
+A creator can make new guests wait for approval, remove one guest, and switch reactions or comments off per link. The API checks all of this on every guest request, images and voice notes included. A waiting guest receives none of the story.
+
+Guests have no accounts, so a guest is a browser. Removing one deletes their votes, stickers and comments and refuses that browser. Someone who still has the link can clear their cookies or use another browser and arrive as a new guest. Approval or turning the link off closes that gap, and the sharing page says so. Names are chosen by guests and never verified.
+
+Answers lock the guest's session row, so nothing can be saved while they are being removed. Removed sessions are never dropped to make room for new guests.

@@ -29,6 +29,8 @@ export const draft = z.object({
   slideCount: z.number().int(),
   updatedAt: z.iso.datetime(),
   published: z.boolean(),
+  /** Guests waiting to be let in, across its working links. */
+  waiting: z.number().int().default(0),
 });
 // Writes name the revision they were based on, so a stale tab cannot overwrite
 // newer work.
@@ -114,6 +116,27 @@ export const linkInput = z.strictObject({
   label: z.string().trim().min(1).max(60),
   pin: pin.nullable(),
   days: z.union([z.literal(1), z.literal(7), z.literal(30)]).nullable(),
+  /** New guests give a name and wait for the creator. */
+  approval: z.boolean().default(false),
+  reactions: z.boolean().default(true),
+  comments: z.boolean().default(true),
+});
+/** What can still change after a link is sent. */
+export const linkSettings = z
+  .strictObject({
+    approval: z.boolean(),
+    reactions: z.boolean(),
+    comments: z.boolean(),
+  })
+  .partial();
+export const guestInput = z.strictObject({ status: z.enum(["in", "removed"]) });
+export const linkGuest = z.object({
+  id: z.uuid(),
+  /** Chosen by the guest and never checked. */
+  name: z.string().nullable(),
+  status: z.enum(["in", "waiting", "removed"]),
+  comments: z.number().int(),
+  joinedAt: z.iso.datetime(),
 });
 export const shareLink = z.object({
   id: z.uuid(),
@@ -121,6 +144,12 @@ export const shareLink = z.object({
   hasPin: z.boolean(),
   status: z.enum(["on", "off", "expired"]),
   expiresAt: z.iso.datetime().nullable(),
+  approval: z.boolean().default(false),
+  reactions: z.boolean().default(true),
+  comments: z.boolean().default(true),
+  /** The newest guests. guestCount includes any left out. */
+  guests: z.array(linkGuest).default([]),
+  guestCount: z.number().int().default(0),
 });
 export const sharing = z.object({
   title: z.string(),
@@ -134,7 +163,20 @@ export const sharing = z.object({
 // Link and guest tokens are 32 random bytes in base64url.
 export const secretToken = z.string().regex(/^[A-Za-z0-9_-]{43}$/);
 export const newLink = z.object({ id: z.uuid(), token: secretToken });
-export const guestInvitation = z.object({ needsPin: z.boolean() });
+export const guestInvitation = z.object({
+  needsPin: z.boolean(),
+  needsName: z.boolean().default(false),
+  state: z.enum(["new", "in", "waiting", "removed"]).default("new"),
+});
+const guestName = z.string().trim().min(1).max(30);
+export const guestEntry = z.strictObject({
+  pin: pin.nullable(),
+  name: guestName.nullable().default(null),
+});
+/** Why a known guest is refused. Sent with a 403. */
+export const guestRefusal = z.object({
+  reason: z.enum(["waiting", "removed", "closed"]),
+});
 export const guestTicket = z.object({
   session: secretToken,
   expiresAt: z.iso.datetime(),
@@ -167,11 +209,15 @@ export const reactionInput = z.strictObject({
   on: z.boolean(),
 });
 export const commentInput = z.strictObject({
-  name: z.string().trim().min(1).max(30),
+  name: guestName,
   text: z.string().trim().min(1).max(300),
 });
 const tally = z.record(z.string(), z.number().int());
 export const social = z.object({
+  /** What the creator allows on this link. */
+  can: z
+    .object({ react: z.boolean(), comment: z.boolean() })
+    .default({ react: true, comment: true }),
   name: z.string().nullable(),
   /** By poll element ID. Counts stay hidden until this guest has voted. */
   polls: z.record(z.string(), z.object({ choice: z.string(), counts: tally })),
@@ -211,6 +257,7 @@ export const responses = z.object({
       name: z.string(),
       text: z.string(),
       link: z.string(),
+      guest: z.uuid().optional(),
       createdAt: z.iso.datetime(),
     }),
   ),

@@ -1,12 +1,13 @@
 # Session handoff
 
-2026-12-27. A signed-in creator can go from a title through the gistboard to a preview, publish it, and send private links that friends open without an account. Friends can vote, react and comment, and the creator reads the results. The creator can also edit every slide by hand. Work happens on the local branch creator-workspace. main and GitHub hold everything up to Quick Spill.
+2026-12-27. A signed-in creator can go from a title through the gistboard to a preview, publish it, and send private links that friends open without an account. Friends can vote, react and comment, and the creator reads the results. The creator can also edit every slide by hand. Work happens on main, and every push deploys production.
 
 ## Where things are
 
 - Story schema, generator and version upgrades: packages/contracts/story.ts and spill.ts.
 - Draft answers and slide generation: apps/api/src/stories.ts. Titles and the draft list stay in workspace.ts.
 - Publishing and links: apps/api/src/sharing.ts. Guest access: guests.ts. Token and PIN hashing: secrets.ts. Web: Share.tsx, share-actions.ts, src/app/g and src/features/guest.
+- Guest approval, removal and per-link rules: changeLink and changeGuest in sharing.ts, refusals in guests.ts, src/components/workspace/Guests.tsx and Invitation.tsx.
 - Votes, reactions and comments: apps/api/src/social.ts. Web: GuestStory.tsx, Stickers.tsx, Comments.tsx and /desk/gists/:id/responses.
 - Slide editor: src/features/editor at /desk/gists/:id/edit. Pure edit functions: packages/contracts/edit.ts. Saving: saver.ts, with unsaved edits kept in IndexedDB by recovery.ts.
 - Permanent crop and cover: edit() in apps/api/src/receipts.ts and src/components/workspace/MarkReceipt.tsx, opened from the editor, Receipts and the gistboard.
@@ -19,7 +20,7 @@ Run `npm run build -w @allegedly/contracts`, `npm run generate -w @allegedly/api
 
 ## Blocked on the owner
 
-Neon project lucky-smoke-97599233 is linked and both connections were checked from this machine. Local work uses the non-expiring development branch, which has all seven migrations. Production has no tables. Do not migrate it without the owner’s approval.
+Neon project lucky-smoke-97599233 is linked and both connections were checked from this machine. Local work uses the non-expiring development branch, which has all eight migrations. Production has the first seven and holds real accounts. Apply 202612270008_guest_controls there before pushing the guest controls, and never migrate it without the owner’s approval.
 
 WorkOS is configured and the custom account pages in src/app/(auth) work against staging. Account emails go through Resend. The owner still needs to set RESEND_API_KEY, turn off the default WorkOS emails and verify a sending domain. See AUTHENTICATION.md. R2 is configured and upload, processing, signed reads and deletion were checked against the real bucket. Its CORS rule allows uploads from http://localhost:3000, and browser uploads were checked. Add the production origin before launch. See ENVIRONMENT.md.
 
@@ -30,5 +31,5 @@ The API is live on Railway and the web app on Cloudflare. Production has its own
 ## Next, in order
 
 1. Rest of the Phase 07 editor: drawing and image annotation. Gestures and microphone recording still need physical phones, iPhones above all.
-2. Rest of the social phase: notifications in the Inbox, live updates, replies, predictions, reporting, and per-link switches for reactions and comments. New answers appear when a guest reloads or answers something.
-3. Phase 08 leftovers: creator approval, removing one guest, saved viewing progress and Shared With Me.
+2. Rest of the social phase: notifications in the Inbox, live updates, replies, predictions, reporting and blocking. New answers appear when a guest reloads or answers something.
+3. Phase 08 leftovers: saved viewing progress and Shared With Me.

@@ -30,7 +30,7 @@ Both agents share ownership. The previous design and backend assignments describ
 - [x] My Gists lists published stories with sharing controls. Drafts lists the rest.
 - [x] Generic link previews and no indexing.
 - [x] Migration 202612270004_private_sharing. Tested on disposable PostgreSQL and applied to the Neon development branch.
-- [ ] Creator approval, removing one guest, saved viewing progress, and Shared With Me.
+- [ ] Saved viewing progress and Shared With Me.
 
 ## 2026-12-27 · Phase 09, first part
 
@@ -68,3 +68,12 @@ Both agents share ownership. The previous design and backend assignments describ
 - [x] Pictures and voice notes show on the board. Saves by itself, retries offline and refuses to overwrite another tab.
 - [x] Old drafts open as a board. No migration.
 - [ ] Dragging to reorder, and recovery of unsaved board changes after closing the tab offline.
+
+## 2026-12-27 · Guest controls
+
+- [x] Guest list on every link, with names when guests gave one.
+- [x] Remove one guest with everything they left, and let them back in.
+- [x] Approval per link: new guests give a name and wait. The Desk shows how many are waiting.
+- [x] Reactions and comments can be switched off per link, before or after sending it.
+- [x] Migration 202612270008_guest_controls. Tested on disposable PostgreSQL and applied to the Neon development branch. Production still needs it.
+- [ ] Reporting a story and blocking someone. Both need a person who reads reports.

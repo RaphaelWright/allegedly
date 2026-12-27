@@ -48,7 +48,9 @@ const gist = async () => {
 const link = (id, label = "Girls", days = null) =>
   sharing.createLink(owner, id, { label, pin: null, days });
 const arrive = async (token) => {
-  const { session, expiresAt } = await guests.open(token, { pin: null });
+  const { session, expiresAt } = await guests.open(token, undefined, {
+    pin: null,
+  });
   const load = () => guests.story(token, session);
   const poll = async () => {
     const { version, document } = await load();

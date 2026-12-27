@@ -15,20 +15,22 @@ The Nest API uses /v1. The web server forwards a verified session access token a
 | PUT /v1/drafts/:id/brief | Save the gistboard against a revision |
 | PUT /v1/drafts/:id/document | Save edited slides against a revision. Returns 409 if stale |
 | POST /v1/drafts/:id/generate | Replace the slides using the saved answers |
-| GET /v1/drafts/:id/sharing | Publishing state and links, without tokens |
+| GET /v1/drafts/:id/sharing | Publishing state, links and their guests, without tokens |
 | POST /v1/drafts/:id/publish | Publish a draft revision |
 | DELETE /v1/drafts/:id/publish | Unpublish and end guest sessions |
 | POST /v1/drafts/:id/links | Create a link. The only response with its token |
+| PATCH /v1/drafts/:id/links/:linkId | Change approval, reactions or comments on a link |
+| PUT /v1/drafts/:id/guests/:guestId | Let a guest in, or remove them and their answers |
 | DELETE /v1/drafts/:id/links/:linkId | Turn a link off permanently |
 | GET /v1/drafts/:id/responses | Vote totals, reactions and comments |
 | DELETE /v1/drafts/:id/comments/:commentId | Delete any comment on an owned gist |
 
-Guest routes need no account. The link token goes in X-Invitation and the guest session in X-Guest-Session, never in the path.
+Guest routes need no account. The link token goes in X-Invitation and the guest session in X-Guest-Session, never in the path. A known guest who is refused gets 403 with a reason: waiting, removed or closed.
 
 | Method and path | Result |
 | --- | --- |
-| GET /v1/guest/invitation | Whether a PIN is needed |
-| POST /v1/guest/session | Check the PIN and start a session |
+| GET /v1/guest/invitation | Whether a PIN or name is needed, and whether this guest is new, in, waiting or removed |
+| POST /v1/guest/session | Check the PIN and start a session. On an approval link the guest gives a name and waits |
 | GET /v1/guest/story | The published document, its version and the social state |
 | GET /v1/guest/media/:id | Stream an image or voice note from the published document |
 | PUT /v1/guest/vote | Save or change a vote |

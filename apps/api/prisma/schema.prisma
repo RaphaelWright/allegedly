@@ -93,6 +93,10 @@ model Invitation {
   lockedUntil DateTime?
   expiresAt DateTime?
   revokedAt DateTime?
+  // New guests wait until the creator lets them in.
+  approval Boolean @default(false)
+  reactions Boolean @default(true)
+  comments Boolean @default(true)
   sessions GuestSession[]
   createdAt DateTime @default(now())
   @@index([gistId, createdAt])
@@ -105,6 +109,9 @@ model GuestSession {
   invitation Invitation @relation(fields: [invitationId], references: [id], onDelete: Cascade)
   tokenHash String @unique
   name String?
+  waiting Boolean @default(false)
+  // Kept after removal, so the same browser cannot simply come back.
+  removedAt DateTime?
   expiresAt DateTime
   createdAt DateTime @default(now())
   votes PollVote[]

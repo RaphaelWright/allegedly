@@ -1,4 +1,4 @@
-import { deleteComment } from "@/app/desk/share-actions";
+import { deleteComment, removeCommenter } from "@/app/desk/share-actions";
 import { Wordmark } from "@/components/Brand";
 import { getResponses } from "@/lib/workspace";
 import "../../../workspace.css";
@@ -83,7 +83,7 @@ export default async function Page({
                   <small>VIA {comment.link}</small>
                   <p>{comment.text}</p>
                   <details>
-                    <summary>Delete</summary>
+                    <summary>Delete or remove</summary>
                     <form action={deleteComment}>
                       <input type="hidden" name="gist" value={id} />
                       <input type="hidden" name="comment" value={comment.id} />
@@ -91,9 +91,30 @@ export default async function Page({
                         className="text-link"
                         aria-label={"Delete the comment from " + comment.name}
                       >
-                        Yes, delete it
+                        Delete this comment
                       </button>
                     </form>
+                    {comment.guest && (
+                      <form action={removeCommenter}>
+                        <input type="hidden" name="gist" value={id} />
+                        <input
+                          type="hidden"
+                          name="guest"
+                          value={comment.guest}
+                        />
+                        <button
+                          className="text-link"
+                          aria-label={
+                            "Remove " + comment.name + " from this link"
+                          }
+                        >
+                          Remove this person
+                        </button>
+                        <small>
+                          Takes away their access, votes, stickers and comments.
+                        </small>
+                      </form>
+                    )}
                   </details>
                 </li>
               ))}
