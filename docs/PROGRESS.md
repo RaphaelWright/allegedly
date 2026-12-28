@@ -217,3 +217,4 @@ Both agents share ownership. The previous design and backend assignments describ
 
 - [x] Profile opens with a staff card and links to gists, drafts and receipts with their counts. Component: src/components/workspace/PersonnelFile.tsx. Sign out and account deletion sit together at the bottom.
 - Checked the components with sample data at 320px, 390px and 900px in Chrome. Typecheck and lint passed. Not checked with a signed-in account.
+- [x] The bottom tabs hide while an on-screen keyboard is open, so they no longer drift up the page. Checked with a simulated keyboard, not on a physical phone.

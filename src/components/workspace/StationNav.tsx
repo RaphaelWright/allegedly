@@ -1,6 +1,7 @@
 "use client";
 import Link, { useLinkStatus } from "next/link";
 import { usePathname } from "next/navigation";
+import { useKeyboard } from "./keyboard";
 import { StationIcon } from "./StationIcon";
 
 const tabs = [
@@ -25,8 +26,9 @@ function TabLabel({ label, icon }: Pick<(typeof tabs)[number], "icon" | "label">
 /** The bottom tabs. `news` is the Inbox count, or null when there is none. */
 export function StationNav({ news }: { news: string | null }) {
   const path = usePathname();
+  const typing = useKeyboard();
   return (
-    <nav className="station-nav" aria-label="Workspace">
+    <nav className="station-nav" aria-label="Workspace" hidden={typing}>
       {tabs.map(({ href, label, icon }) => (
         <Link
           key={href}
