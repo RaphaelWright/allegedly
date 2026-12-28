@@ -1,7 +1,7 @@
 "use client";
 import { createContext, useContext, useEffect, useRef, useState } from "react";
 import dynamic from "next/dynamic";
-import { templates } from "@/features/content";
+import { templates } from "@allegedly/contracts";
 import { Kiss } from "./Brand";
 import { Icon } from "./Icon";
 const Story = dynamic(() => import("@/features/Story"), {
@@ -126,19 +126,13 @@ export function Experience({ children }: { children: React.ReactNode }) {
                   <Icon name="out" />
                 </button>
               ))}
-              <Launch kind="launch" signIn>
+              <Launch kind="launch" signIn className="button menu-login">
                 Log in
-                <Icon name="out" />
+                <Icon name="right" />
               </Launch>
             </>
           ) : panel.kind === "demo" ? (
-            <Story
-              onLaunch={() =>
-                process.env.NEXT_PUBLIC_WORKSPACE_ENABLED === "true"
-                  ? window.location.assign("/sign-up")
-                  : setPanel({ kind: "launch" })
-              }
-            />
+            <Story />
           ) : panel.kind === "launch" ? (
             <>
               <small>PRIVATE INVITATION</small>
@@ -165,8 +159,16 @@ export function Experience({ children }: { children: React.ReactNode }) {
             <div className={"preview theme-" + panel.index}>
               <small>{sample.label}</small>
               <h2>{sample.title}</h2>
-              <p>{sample.sample}</p>
-              <b>{sample.name} · Sample page</b>
+              <p>{sample.purpose}</p>
+              <ol className="template-outline" aria-label={sample.name + " sample outline"}>
+                {sample.beats.map(([heading, example]) => (
+                  <li key={heading}>
+                    <strong>{heading}</strong>
+                    <p>{example}</p>
+                  </li>
+                ))}
+              </ol>
+              <b>{sample.name}</b>
             </div>
           )}
         </dialog>

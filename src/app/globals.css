@@ -618,8 +618,7 @@ em {
   background: var(--color-butter);
   transform: rotate(6deg);
 }
-.object-2,
-.envelope {
+.object-2 {
   background:
     linear-gradient(35deg, transparent 49%, #b86c87 50%, transparent 51%) left
       top/50% 90% no-repeat,
@@ -758,6 +757,26 @@ em {
 .theme-7 {
   background: #a41835;
   color: white;
+}
+.theme-8 {
+  color: #242118;
+  background: repeating-linear-gradient(120deg, #251f18 0 9px, transparent 9px 18px)
+    left bottom / 100% 8px no-repeat, #ffcf52;
+}
+.theme-8.template small {
+  align-self: flex-start;
+  border: 1px solid;
+  padding: 3px 7px;
+}
+.theme-9 {
+  color: #583b33;
+  background: #fff3d9 url("/assets/textures/grain.png");
+  outline: 3px double #9b7342;
+  outline-offset: -10px;
+}
+.theme-9.template strong {
+  font: italic 700 clamp(32px, 3.2vw, 50px)/1 Georgia, serif;
+  text-transform: none;
 }
 .deck-bar,
 .story-nav {
@@ -968,17 +987,15 @@ em {
 .privacy {
   background: #f2e4ee;
 }
-.envelope {
+.privacy-photo {
+  display: block;
   justify-self: center;
   width: 85%;
-  aspect-ratio: 1.55;
-  transform: rotate(-9deg);
-  display: grid;
-  place-items: center;
+  height: auto;
+  border: 8px solid white;
+  border-bottom-width: 24px;
+  transform: rotate(-6deg);
   box-shadow: 4px 5px 9px #0002;
-}
-.envelope .kiss {
-  width: 25%;
 }
 .privacy small {
   display: block;
@@ -1142,7 +1159,23 @@ footer .wordmark {
   border: 0;
 }
 .preview h2 {
-  margin-top: 40px;
+  margin-top: 24px;
+}
+.template-outline {
+  list-style: none;
+  padding: 0;
+  margin: 8px 0 12px;
+}
+.template-outline li {
+  padding: 12px 0;
+  border-top: 1px dashed currentColor;
+}
+.template-outline strong {
+  font: 700 12px/1.4 var(--mono);
+  text-transform: uppercase;
+}
+.modal .template-outline p {
+  margin: 4px 0 0;
 }
 .preview b {
   margin-top: 12px;
@@ -1180,6 +1213,63 @@ footer .wordmark {
 }
 .story h2 {
   font-size: clamp(36px, 7vh, 68px);
+}
+.demo-credit {
+  margin-top: 18px;
+}
+.demo-cast {
+  margin-top: 16px;
+  padding-top: 12px;
+  border-top: 1px dashed currentColor;
+}
+.demo-cast h3 {
+  margin: 0 0 8px;
+  font: 700 12px var(--mono);
+  text-transform: uppercase;
+}
+.demo-cast dl {
+  margin: 0;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px 16px;
+}
+.demo-cast dt {
+  font-weight: 700;
+}
+.demo-cast dd {
+  margin: 0;
+  font-size: 14px;
+}
+.demo-receipt,
+.demo-toast {
+  width: min(100%, 345px);
+  height: auto;
+  align-self: center;
+  margin-top: 14px;
+  box-shadow: 3px 4px 0 #261f29;
+  border: 1px solid #261f29;
+}
+.demo-receipt {
+  border-radius: 14px;
+}
+.demo-toast {
+  border: 6px solid white;
+  border-bottom-width: 16px;
+  transform: rotate(-2deg);
+}
+.demo-recording {
+  background: #fff6e9;
+  color: #241d23;
+  padding: 16px;
+  margin-top: 16px;
+}
+.demo-recording audio {
+  display: block;
+  width: 100%;
+  margin: 12px 0 8px;
+}
+.demo-recording p {
+  font-size: 14px;
 }
 .story-body > .button {
   align-self: start;
@@ -1259,6 +1349,12 @@ footer .wordmark {
   text-align: left;
   font: 400 clamp(24px, 7.8vw, 40px) var(--display);
   margin: 12px 0;
+}
+.menu-login {
+  width: 100%;
+  justify-content: space-between;
+  margin: 12px 0 24px;
+  min-height: 50px;
 }
 .contents-link i {
   font: 600 24px var(--hand);
@@ -1513,8 +1609,8 @@ footer .wordmark {
   .case-demo-clue {
     padding: 6px;
   }
-  .privacy .envelope {
-    width: 62%;
+  .privacy-photo {
+    width: 76%;
   }
   .privacy .split {
     gap: 36px;
@@ -1654,7 +1750,7 @@ footer .wordmark {
 .theme-1.template:after {
   width: 72%;
   height: 70%;
-  background: url("/assets/photography/whisper-thumb.webp") right bottom/contain
+  background: url("/assets/photography/reading-the-invite-thumb.webp") right bottom/contain
     no-repeat;
   right: -12%;
   top: 30%;
@@ -1669,7 +1765,7 @@ footer .wordmark {
 .theme-3.template:after {
   width: 65%;
   height: 36%;
-  background: url("/assets/photography/whisper-thumb.webp") center top/cover;
+  background: url("/assets/photography/brunch-prints-thumb.webp") center top/cover;
   filter: grayscale(1);
   opacity: 0.4;
   top: 10%;
@@ -1698,7 +1794,7 @@ footer .wordmark {
   height: 92px;
   border: 5px solid white;
   border-bottom-width: 14px;
-  background: #ffb8de url("/assets/photography/whisper-thumb.webp") center/cover;
+  background: #ffb8de url("/assets/photography/brunch-prints-thumb.webp") center/cover;
   transform: rotate(12deg);
   box-shadow: 1px 2px 3px #0004;
 }
@@ -1715,7 +1811,7 @@ footer .wordmark {
   bottom: 2%;
   width: 12%;
   aspect-ratio: 0.88;
-  background: #debef0 url("/assets/photography/whisper-thumb.webp") center/cover;
+  background: #debef0 url("/assets/photography/reading-the-invite-thumb.webp") center/cover;
   border: 6px solid white;
   border-bottom-width: 22px;
   box-shadow: 2px 4px 4px #0003;
@@ -1728,19 +1824,6 @@ footer .wordmark {
     border-width: 3px;
     border-bottom-width: 8px;
   }
-}
-.envelope {
-  position: relative;
-}
-.envelope:after {
-  content: "";
-  position: absolute;
-  width: 16%;
-  aspect-ratio: 1;
-  right: 7%;
-  bottom: 8%;
-  background: url("/assets/brand/chrome-heart.svg") center/contain no-repeat;
-  transform: rotate(14deg);
 }
 @media (max-width: 700px) {
   .cover-star {

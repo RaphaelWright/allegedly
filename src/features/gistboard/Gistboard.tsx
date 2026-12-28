@@ -4,6 +4,8 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import {
   aesthetics,
+  templateGuide,
+  templateBoard,
   boardSlides,
   maxMoments,
   maxSlides,
@@ -15,7 +17,6 @@ import { generateGist } from "@/app/desk/story-actions";
 import { newId } from "@/features/editor/store";
 import { AddMoment } from "./AddMoment";
 import { blank, kindOrder, kinds, type BoardFile, type Kind } from "./kinds";
-import { looks } from "./looks";
 import { MomentCard } from "./MomentCard";
 import { createBoardSaver, type BoardStatus } from "./saver";
 import "./gistboard.css";
@@ -103,6 +104,13 @@ export function Gistboard({
     setRemoved(null);
     setNote("");
     setFocus(`[data-moment="${moment.id}"] [data-first]`);
+  }
+  function startOutline() {
+    const outline = templateBoard(board.template).moments;
+    setMoments((all) => all.length ? all : outline);
+    setSpot(null);
+    setRemoved(null);
+    setFocus(`[data-moment="${outline[0].id}"] [data-first]`);
   }
   function pick(kind: Exclude<Kind, "image" | "voice">, before: string | null) {
     insert(blank(kind, newId()), before);
@@ -212,17 +220,26 @@ export function Gistboard({
               <span>
                 <b>{name}</b>
                 <br />
-                {looks[name]}
+                {templateGuide[name].purpose}
               </span>
             </label>
           ))}
         </fieldset>
       </details>
+      {!moments.length && (
+        <div className="board-outline">
+          <p>{templateGuide[board.template].beats.map(([heading]) => heading).join(" → ")}</p>
+          <button type="button" className="text-link" onClick={startOutline}>
+            Use the {board.template} outline
+          </button>
+        </div>
+      )}
       <ol className="board-line">
         {moments.map((m, i) => (
           <li key={m.id}>
             {adder(m.id, "Add something before moment " + (i + 1))}
             <MomentCard
+              example={templateGuide[board.template].beats.find(([heading]) => heading === m.when)?.[1]}
               moment={m}
               at={i}
               count={moments.length}

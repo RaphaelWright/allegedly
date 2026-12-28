@@ -13,6 +13,23 @@
   background: url(/assets/textures/grain.png);
   pointer-events: none;
 }
+/* Edge details leave the editable canvas and its coordinates intact. */
+.story-canvas[data-template="Trotro Diaries"]::before {
+  background: repeating-linear-gradient(125deg, #282016 0 1.5cqw, #ffcf52 1.5cqw 3cqw)
+    top / 100% 2.5cqw no-repeat, url(/assets/textures/grain.png);
+}
+.story-canvas[data-template="Wedding Programme"]::before {
+  inset: 2cqw;
+  border: .7cqw double #ab8956;
+}
+.story-canvas[data-template="The Documentary"]::before {
+  border-inline: 1.5cqw dashed #888;
+}
+.story-canvas[data-template="Corporate Baddie"]::before {
+  background-image: linear-gradient(#746e831a 1px, transparent 1px),
+    linear-gradient(90deg, #746e831a 1px, transparent 1px);
+  background-size: 5cqw 5cqw;
+}
 .canvas-item {
   position: absolute;
 }

@@ -6,6 +6,13 @@ export const aesthetics = [
   "Classified",
   "Hot Off The Press",
   "Dear Diary",
+  "The Documentary",
+  "Your Honour",
+  "Corporate Baddie",
+  "The Lore",
+  "Emergency Broadcast",
+  "Trotro Diaries",
+  "Wedding Programme",
 ] as const;
 
 const id = z.string().regex(/^[a-z0-9-]{1,64}$/);

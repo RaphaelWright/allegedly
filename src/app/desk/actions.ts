@@ -41,6 +41,7 @@ export async function saveDraft(form: FormData) {
   const data = newDraftInput.parse({
     title: form.get("title"),
     ...(scratch && { template: form.get("template") }),
+    ...(!id && form.get("start") === "outline" && { outline: form.get("template") }),
   });
   const response = await workspace(
     id ? "drafts/" + z.uuid().parse(id) : "drafts",

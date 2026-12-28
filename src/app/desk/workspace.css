@@ -294,7 +294,7 @@
   height: 52%;
   top: -10%;
   left: 12%;
-  background: var(--color-bubblegum) url(/assets/photography/whisper-thumb.webp)
+  background: var(--color-bubblegum) url(/assets/photography/brunch-prints-thumb.webp)
     center/cover;
   border: 5px solid white;
   box-shadow: 1px 2px 3px #0004;
@@ -505,7 +505,7 @@
   margin-bottom: 10px;
   font-weight: 700;
 }
-.spill-start:not(:has([value="scratch"]:checked)) .spill-looks {
+.spill-start:has([value="board"]:checked) .spill-looks {
   display: none;
 }
 .draft-card > .button {

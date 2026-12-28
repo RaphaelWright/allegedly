@@ -4,6 +4,7 @@ import { aesthetics } from "./story.js";
 
 export * from "./story.js";
 export * from "./spill.js";
+export * from "./templates.js";
 export * from "./edit.js";
 export * from "./draw.js";
 export * from "./cases.js";
@@ -35,7 +36,8 @@ export const draftInput = z.strictObject({
 /** With a template, the draft skips the gistboard and starts with blank slides. */
 export const newDraftInput = draftInput.extend({
   template: z.enum(aesthetics).optional(),
-});
+  outline: z.enum(aesthetics).optional(),
+}).refine((draft) => !(draft.template && draft.outline), "Choose one starting format.");
 export const draft = z.object({
   id: z.uuid(),
   title: z.string(),

@@ -37,11 +37,11 @@ export function Cover() {
         <div className="cover-art">
           <Image
             className="portrait"
-            src="/assets/photography/whisper.webp"
+            src="/assets/photography/cover-confidantes.webp"
             width={1200}
             height={1000}
             sizes="(max-width: 700px) 100vw, 61vw"
-            alt="Two friends sharing gossip, one peering over pink glasses in surprise"
+            alt="Two dark-skinned Black friends share a secret. One looks over her pink glasses, smartphone in hand."
             preload
           />
           <div className="burst">

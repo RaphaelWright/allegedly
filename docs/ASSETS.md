@@ -1,6 +1,6 @@
 # Issue 001 assets
 
-- public/assets/photography/whisper.webp — original transparent cover portrait created with built-in ImageGen, trimmed and encoded as WebP. Used responsively by Next Image.
+- public/assets/photography/cover-confidantes.webp — original transparent cover portrait created with built-in ImageGen, trimmed and encoded as WebP. Used responsively by Next Image.
 - public/assets/brand/chrome-star.svg — faceted silver star.
 - public/assets/textures/grain.png — deterministic repeating alpha grain.
 - src/components/Brand.tsx — scalable masthead, lipstick print, marker sparkles and arrow.
@@ -9,16 +9,18 @@
 - public/assets/brand/app-192.png, app-512.png and app-maskable.png — installed app icons. badge.png is the white Android notification mark.
 - Fonts are distributed locally through Fontsource packages with their included licenses.
 
-## Cover generation prompt
+## Photography and demo media
 
-Single isolated transparent cutout editorial flash photograph, horizontal 5:4 tight bust portrait of two fashionable adult Black women in their mid twenties sharing gossip. Left woman in lilac fitted top, long microbraids, silver hoop earrings, leans to whisper behind her cupped hand with long pink manicured nails and rings into her friend's ear. Right woman with smooth black high ponytail and pink narrow oval sunglasses lowered down her nose, wearing a vivid bubblegum pink top, looks straight into camera with eyes wide and mouth open in delighted disbelief. Direct flash, tactile real skin, styling of a 2002 teen gossip magazine cover. Tight close-up, fill canvas with faces and shoulders, no text no graphics, crisp silhouette completely isolated on transparency.
+The cover shows two deep-brown-skinned Ghanaian women sharing a secret over a modern smartphone. Template previews and decorative prints use the phone and brunch photos. The privacy section uses a sealed invitation. The three How It Works steps use the original CSS stationery illustrations. Smaller WebP files supply the template and folder prints.
+
+The fictional Poker Night demo uses two locally composed message screenshots, an birthday dinner photo and a five-second restaurant sound effect. Assets are in public/assets/demo. The recording starts from the native audio controls, with a text description on the same slide.
 
 ## Creative review
 
 The supplied attachment contains the written art direction. Approved desktop and mobile reference images are outstanding. Replace or refine the separate assets after comparing the cover to those references.
 
-The social preview is src/app/opengraph-image.jpg. The smaller whisper-thumb.webp supports the printed Polaroids and template covers. chrome-heart.svg is the silver fastening on the privacy envelope. The other cover and template decorations are editable CSS, including film perforations, chart bars, a paper clip and evidence marks.
+The social preview is src/app/opengraph-image.jpg. The other cover and template decorations are editable CSS, including film perforations, chart bars, a paper clip and evidence marks.
 
 The approved references were recovered from the product PDF on 2026-12-27. See references/README.md. For the remaining three decorative Desk prints, request isolated 240 × 200 editorial photos of leopard-print fabric, a lilac mirrored disco ball and a flash-lit concert respectively. Crop each inside the white insert frame behind the folder front. Use fictional decorative imagery, separate from private receipt previews.
 
-- public/assets/email/header.jpg — email header at 1200 × 460, composed from the wordmark, whisper.webp, kiss and chrome star on #faf6ed. It is flat JPEG because email apps lack support for WebP, SVG and web fonts.
+- public/assets/email/header.jpg — email header at 1200 × 460, composed from the wordmark, cover-confidantes.webp, kiss and chrome star on #faf6ed. It is flat JPEG because email apps lack support for WebP, SVG and web fonts.

@@ -2,6 +2,7 @@
 import { useState } from "react";
 import {
   aesthetics,
+  templateGuide,
   byTime,
   caseMoments,
   happenedLabel,
@@ -10,7 +11,6 @@ import {
   type CaseBoard,
   type SpillBoard,
 } from "@allegedly/contracts";
-import { looks } from "../gistboard/looks";
 import { brief, kindNames } from "./clues";
 
 /** Choose which clues make the story, and how it looks. */
@@ -83,7 +83,7 @@ export function WrapUp({
             />
             <span>
               {name}
-              <small>{looks[name]}</small>
+              <small>{templateGuide[name].purpose}</small>
             </span>
           </label>
         ))}

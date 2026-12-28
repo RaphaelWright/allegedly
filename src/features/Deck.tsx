@@ -1,6 +1,6 @@
 "use client";
 import { useRef, useState } from "react";
-import { templates } from "./content";
+import { templates } from "@allegedly/contracts";
 import { Launch } from "@/components/Interactions";
 import { Icon } from "@/components/Icon";
 export default function Deck() {
@@ -47,7 +47,7 @@ export default function Deck() {
             e.preventDefault();
             const k = Math.max(
               0,
-              Math.min(7, index + (e.key === "ArrowRight" ? 1 : -1)),
+              Math.min(templates.length - 1, index + (e.key === "ArrowRight" ? 1 : -1)),
             );
             choose(k);
             (row.current?.children[k] as HTMLElement)?.focus({
@@ -82,7 +82,7 @@ export default function Deck() {
           </button>
           <button
             aria-label="Next template"
-            disabled={index === 7}
+            disabled={index === templates.length - 1}
             onClick={() => choose(index + 1)}
           >
             <Icon name="right" alone />

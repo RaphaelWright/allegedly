@@ -195,4 +195,9 @@ Both agents share ownership. The previous design and backend assignments describ
 - [ ] Needs VAPID keys on Railway. Until then the option is hidden. See DEPLOYMENT.md.
 - [ ] Not tried on a physical phone, in Safari or Firefox, or on the Cloudflare build.
 - [ ] Friends without an account cannot get notifications.
-- [ ] More photography for variety. The owner set it aside for now.
+- [x] Added editorial photos of receipts, a reader’s reaction and a private invitation to the homepage, template previews, account screens and Desk. Checked the homepage at 390px and 1440px. Typecheck passed. Lint reported one existing navigation warning.
+
+- [x] Updated the cast and phones across editorial imagery and rebuilt the interactive demo around Table Six. Checked both chat screenshots, audio playback, voting, tap-to-reveal, restart and closing in Chrome at 390px and 1440px.
+
+- [x] Replaced Table Six with the 13-chapter fictional story Nobody Was Playing Poker. Chat screenshots and the birthday photo appear directly in the story. Verified every chapter, the audio, back navigation and restart at 390px and 1440px in Chrome.
+- [x] Added a text-only cast list to the opening chapter and verified the names and roles on mobile and desktop.

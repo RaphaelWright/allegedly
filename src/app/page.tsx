@@ -1,3 +1,4 @@
+import Image from "next/image";
 import { Cover, Navigation, Ticker } from "@/components/Cover";
 import { Wordmark, Kiss } from "@/components/Brand";
 import { Icon } from "@/components/Icon";
@@ -133,9 +134,14 @@ function Privacy() {
   return (
     <section id="privacy" tabIndex={-1} className="privacy">
       <div className="section split">
-        <div className="envelope">
-          <Kiss />
-        </div>
+        <Image
+          className="privacy-photo"
+          src="/assets/photography/sealed-invitation.webp"
+          width={960}
+          height={640}
+          sizes="(max-width: 700px) 76vw, 460px"
+          alt="A sealed pink envelope passing from one hand to another"
+        />
         <div>
           <h2>
             Between us.
@@ -188,20 +194,20 @@ export default function Home() {
                 <br />
                 be there.
               </h2>
-              <p>Actually, you didn’t. Here’s the whole story.</p>
+              <p>A birthday cake, a missing front tooth, and the truth about our dads’ Friday nights.</p>
               <Launch kind="demo" className="button">
                 Watch a demo
                 <Icon name="play" />
               </Launch>
             </div>
             <Launch kind="demo" className="demo-cover">
-              <small>THE COUSIN FILES　/　01</small>
+              <small>POKER NIGHT　/　01</small>
               <strong>
-                He said she
+                Nobody
                 <br />
-                was his
+                was playing
                 <br />
-                <i>cousin.</i>
+                <i>poker.</i>
               </strong>
               <span>
                 Open the story

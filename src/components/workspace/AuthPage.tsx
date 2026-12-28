@@ -48,10 +48,10 @@ export function AuthPage({
       <div className="auth-spread">
         <figure aria-hidden="true">
           <Image
-            src="/assets/photography/whisper.webp"
+            src="/assets/photography/sealed-invitation.webp"
             alt=""
-            width={640}
-            height={512}
+            width={960}
+            height={640}
             sizes="(max-width: 800px) 60vw, 420px"
             priority
           />

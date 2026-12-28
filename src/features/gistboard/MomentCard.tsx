@@ -17,6 +17,7 @@ const unfinished: Record<Moment["type"], string> = {
 
 export function MomentCard({
   moment: m,
+  example,
   at,
   count,
   onChange,
@@ -25,6 +26,7 @@ export function MomentCard({
   onNote,
 }: {
   moment: Moment;
+  example?: string;
   at: number;
   count: number;
   onChange: (next: Moment) => void;
@@ -70,9 +72,9 @@ export function MomentCard({
       </div>
       <input
         className="board-when"
-        aria-label={"When was this? " + spot}
+        aria-label={"Time or section heading for " + spot}
         maxLength={40}
-        placeholder="When? Like “Tuesday, 9pm”"
+        placeholder="Time or section heading"
         value={m.when}
         onChange={(e) => onChange({ ...m, when: e.target.value })}
       />
@@ -83,6 +85,7 @@ export function MomentCard({
             data-first
             rows={m.type === "text" ? 4 : 3}
             maxLength={m.type === "text" ? 1500 : 400}
+            placeholder={example}
             value={m.text}
             onChange={(e) => onChange({ ...m, text: e.target.value })}
           />

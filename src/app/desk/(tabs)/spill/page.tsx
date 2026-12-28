@@ -1,8 +1,7 @@
 import Link from "next/link";
-import { aesthetics } from "@allegedly/contracts";
+import { aesthetics, templateGuide } from "@allegedly/contracts";
 import { saveDraft } from "@/app/desk/actions";
 import { Icon } from "@/components/Icon";
-import { looks } from "@/features/gistboard/looks";
 import { getProfile } from "@/lib/workspace";
 
 export const metadata = { title: "New gist" };
@@ -12,6 +11,7 @@ const starts = [
     "Help me tell it",
     "Add what happened, bit by bit. We make the slides.",
   ],
+  ["outline", "Start from a template", "Choose a format and fill in its three story beats."],
   [
     "scratch",
     "Start from scratch",
@@ -48,7 +48,6 @@ export default async function Page() {
             </label>
           ))}
         </fieldset>
-        {/* Shown by CSS once Start from scratch is picked. */}
         <fieldset className="spill-looks">
           <legend>Pick a look</legend>
           {aesthetics.map((name) => (
@@ -62,7 +61,7 @@ export default async function Page() {
               <span>
                 <b>{name}</b>
                 <br />
-                {looks[name]}
+                {templateGuide[name].purpose}
               </span>
             </label>
           ))}

@@ -19,6 +19,7 @@ import { ApiBearerAuth } from "@nestjs/swagger";
 import { Prisma } from "@prisma/client";
 import {
   blankStory,
+  templateBoard,
   draftInput,
   newDraftInput,
   profileInput,
@@ -145,7 +146,7 @@ export class WorkspaceService {
     const parsed = newDraftInput.safeParse(body);
     if (!parsed.success)
       throw new BadRequestException("Check the title and look.");
-    const { title, template } = parsed.data;
+    const { title, template, outline } = parsed.data;
     const owner = await this.user(subject);
     const id = randomUUID();
     const document = template && blankStory({ id, title, template });
@@ -155,6 +156,7 @@ export class WorkspaceService {
           id,
           ownerId: owner.id,
           title,
+          ...(outline && { brief: templateBoard(outline) }),
           // Counts as edited, so the gistboard asks before replacing it.
           ...(document && {
             document,
