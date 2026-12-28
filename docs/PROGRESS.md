@@ -212,3 +212,8 @@ Both agents share ownership. The previous design and backend assignments describ
 - Added pending states to account navigation, Desk navigation and form actions, publishing, private links, receipt previews and invitation checks.
 - The public deck remembers a template by name. Each gistboard keeps its unsent edits in tab storage, checks the server revision before retrying, and clears the copy after a successful save.
 - Verified the template preference in Chrome. Exercised delayed submissions, media failure and retry, and gistboard reload and reconnect with simulated services. Checked concurrent revisions and unavailable storage in isolation.
+
+## 2026-12-28 · Profile page
+
+- [x] Profile opens with a staff card and links to gists, drafts and receipts with their counts. Component: src/components/workspace/PersonnelFile.tsx. Sign out and account deletion sit together at the bottom.
+- Checked the components with sample data at 320px, 390px and 900px in Chrome. Typecheck and lint passed. Not checked with a signed-in account.

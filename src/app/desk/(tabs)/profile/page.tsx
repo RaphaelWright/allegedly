@@ -1,5 +1,6 @@
 import { Alerts } from "@/components/workspace/Alerts";
 import { DeleteAccount } from "@/components/workspace/DeleteAccount";
+import { PersonnelFile } from "@/components/workspace/PersonnelFile";
 import { SignOut } from "@/components/workspace/SignOut";
 import {
   getDrafts,
@@ -16,21 +17,28 @@ export default async function Page() {
     getReceipts(),
     getPushKey(),
   ]);
+  const published = gists.filter((gist) => gist.published).length;
   return (
     <section className="file-content">
       <h1>Personnel file</h1>
-      <p>
-        {user.displayName} · @{user.username}
-      </p>
-      <p>{user.aesthetic}</p>
-      <Alerts pushKey={pushKey} />
-      <SignOut />
-      <DeleteAccount
-        username={user.username ?? ""}
-        gists={gists.map((gist) => gist.id)}
-        published={gists.filter((gist) => gist.published).length}
+      <PersonnelFile
+        displayName={user.displayName}
+        username={user.username}
+        aesthetic={user.aesthetic}
+        published={published}
+        drafts={gists.length - published}
         receipts={receipts.length}
       />
+      <Alerts pushKey={pushKey} />
+      <div className="staff-exit">
+        <SignOut />
+        <DeleteAccount
+          username={user.username ?? ""}
+          gists={gists.map((gist) => gist.id)}
+          published={published}
+          receipts={receipts.length}
+        />
+      </div>
     </section>
   );
 }
