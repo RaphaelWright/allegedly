@@ -2,6 +2,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { Wordmark } from "@/components/Brand";
 import { Live } from "@/components/workspace/Live";
+import { Pwa } from "@/components/workspace/Pwa";
 import { StationIcon } from "@/components/workspace/StationIcon";
 import { StationNav } from "@/components/workspace/StationNav";
 import { getInbox, getProfile } from "@/lib/workspace";
@@ -26,6 +27,7 @@ export default async function Layout({
   return (
     <main className="workstation">
       <Live />
+      <Pwa />
       <header className="station-head">
         <Link href="/desk" aria-label="My Desk">
           <Wordmark />

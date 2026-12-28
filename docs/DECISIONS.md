@@ -169,3 +169,15 @@ Taking down and suspending are marks on the row, checked by openLink and WorkOSG
 AdminAction has no foreign keys, so the record outlives what it is about. The reporter's email address is erased when a report is closed.
 
 Blocking a guest from all of a creator's stories was not part of this and is still open.
+
+## 2026-12-28 · Push notifications
+
+Standard web push with the web-push package, sent from Nest. No push provider was added. This overrides the deferral in PRODUCT_SPEC.md, at the owner's request.
+
+Notifications say what kind of thing happened and nothing else, because phones show them while locked.
+
+Stickers do not notify, and changing a vote is not news. The first note about a gist or case goes at once, then at most one a minute. That count is in memory, like LiveHub, so a second replica would keep its own.
+
+The API posts to an address the browser supplies, so it only accepts the hosts of known push services. A new browser with its own service must be added in push.ts.
+
+The service worker caches nothing. Stories are private and links can be turned off, so no copy may stay behind on a device.

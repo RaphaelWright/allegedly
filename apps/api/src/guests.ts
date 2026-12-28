@@ -33,6 +33,7 @@ import {
 } from "@allegedly/contracts";
 import { z } from "zod";
 import { LiveHub, room } from "./live.js";
+import { notes, PushService } from "./push.js";
 import { ReceiptService } from "./receipts.js";
 import { checkPin, hashToken, newToken } from "./secrets.js";
 import { type AuthRequest, Subject, WorkOSGuard } from "./auth.js";
@@ -85,6 +86,7 @@ export class GuestService {
     private readonly receipts: ReceiptService,
     private readonly social: SocialService,
     private readonly live: LiveHub = new LiveHub(),
+    private readonly push: PushService = new PushService(db),
   ) {}
 
   /** A kept story opens with the account that kept it, not the link. */
@@ -215,6 +217,11 @@ export class GuestService {
       },
     });
     this.live.ping(room.owner(invitation.gist.ownerId));
+    if (invitation.approval)
+      this.push.tell(
+        [invitation.gist.ownerId],
+        notes.waiting(invitation.gistId),
+      );
     return { session: ticket, expiresAt };
   }
 

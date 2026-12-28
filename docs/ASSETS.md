@@ -6,6 +6,7 @@
 - src/components/Brand.tsx — scalable masthead, lipstick print, marker sparkles and arrow.
 - src/app/globals.css — burst, underline, taped note, barcode, envelope folds, folder and scrapbook pieces.
 - src/app/icon.svg and apple-icon.png — brand monogram.
+- public/assets/brand/app-192.png, app-512.png and app-maskable.png — installed app icons. badge.png is the white Android notification mark.
 - Fonts are distributed locally through Fontsource packages with their included licenses.
 
 ## Cover generation prompt

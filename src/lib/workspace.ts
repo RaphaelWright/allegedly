@@ -10,6 +10,7 @@ import {
   draftDetail,
   inbox,
   profile,
+  pushKey,
   receipt,
   responses,
   sharedGist,
@@ -95,6 +96,9 @@ async function optional<T>(path: string, schema: z.ZodType<T>) {
   }
 }
 export const getInbox = cache(() => optional("inbox", inbox));
+/** What browsers need to subscribe. Null when notifications are not set up. */
+export const getPushKey = async () =>
+  (await optional("push", pushKey))?.key ?? null;
 export const getShared = () => optional("shared", z.array(sharedGist));
 export async function getResponses(id: string) {
   return responses.parse(await owned(id, "/responses"));

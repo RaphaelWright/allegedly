@@ -1,0 +1,27 @@
+.alerts {
+  display: grid;
+  justify-items: start;
+  gap: 14px;
+  max-width: 560px;
+  margin: 2rem 0;
+  padding: 18px;
+  border: 2px solid;
+  background: var(--color-butter);
+  box-shadow: 4px 5px 0 var(--color-ink);
+}
+.file-content .alerts :is(h2, p) {
+  margin: 0;
+}
+.alerts .plain {
+  background: white;
+}
+.alerts .button:disabled {
+  opacity: 0.45;
+}
+.alerts [role="alert"] {
+  font-weight: 700;
+  color: #9b143a;
+}
+.alerts [role="alert"]:empty {
+  display: none;
+}

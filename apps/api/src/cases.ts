@@ -40,6 +40,7 @@ import {
 import { z } from "zod";
 import { Subject, WorkOSGuard } from "./auth.js";
 import { LiveHub, room } from "./live.js";
+import { type Note, notes, PushService } from "./push.js";
 import { ReceiptService, versionOf } from "./receipts.js";
 import { hashToken, newToken } from "./secrets.js";
 import { keepReceipts } from "./stories.js";
@@ -103,6 +104,7 @@ export class CaseService {
     private readonly users: WorkspaceService,
     private readonly receipts: ReceiptService,
     private readonly live: LiveHub = new LiveHub(),
+    private readonly push: PushService = new PushService(db),
   ) {}
 
   /** The caller's place on a case. Everyone else gets the same 404. */
@@ -164,6 +166,23 @@ export class CaseService {
       )
         throw new BadRequestException(unavailable);
       throw error;
+    }
+  }
+
+  /** Notify the rest of the squad. */
+  private async alert(subject: string, caseId: string, note: Note) {
+    try {
+      const others = await this.db.caseMember.findMany({
+        where: { caseId, user: { subject: { not: subject } } },
+        select: { userId: true },
+      });
+      this.push.tell(
+        others.map(({ userId }) => userId),
+        note,
+      );
+    } catch {
+      // What they wrote is saved, which is the part that matters.
+      console.error("A squad could not be notified");
     }
   }
 
@@ -409,7 +428,7 @@ export class CaseService {
 
   async pin(subject: string, id: string, body: unknown) {
     const { clue, x, y } = parse(clueInput, body, "Check the clue.");
-    return this.change(subject, id, async (tx, { userId }) => {
+    const pinned = await this.change(subject, id, async (tx, { userId }) => {
       if ((await tx.clue.count({ where: { caseId: id } })) >= caseLimits.clues)
         throw new ConflictException("This board is full.");
       if ("assetId" in clue) {
@@ -429,6 +448,8 @@ export class CaseService {
         select: { id: true },
       });
     });
+    void this.alert(subject, id, notes.clue(id));
+    return pinned;
   }
   /** A clue on this board that the caller may change: their own, or any for the lead. */
   private async ownClue(tx: Tx, caseId: string, id: string, me: Member) {
@@ -538,6 +559,7 @@ export class CaseService {
           where: { id: { in: old.map((m) => m.id) } },
         });
     });
+    void this.alert(subject, id, notes.message(id));
   }
   async unsay(subject: string, id: string, messageId: string) {
     await this.change(subject, id, async (tx, { userId, lead }) => {

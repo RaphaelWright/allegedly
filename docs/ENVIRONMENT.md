@@ -22,3 +22,7 @@ Set DATABASE_URL and DATABASE_URL_UNPOOLED to a disposable, migrated PostgreSQL 
 ## Admin panel
 
 The panel is the allegedly-admin repository. Set ADMIN_SUBJECTS on Nest to the WorkOS user IDs that may use it, separated by commas. Set ADMIN_URL on the web app so report emails link to it. Each WorkOS environment has its own user IDs.
+
+## Push notifications
+
+Set VAPID_PUBLIC_KEY, VAPID_PRIVATE_KEY and VAPID_SUBJECT on Nest only. Make a pair with `npx web-push generate-vapid-keys`, one per environment. The subject is the site's https address. Notifications stay hidden until all three are set. Changing the keys makes each browser subscribe again on its next visit.

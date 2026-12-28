@@ -22,6 +22,7 @@
 - Voice notes: recording and conversion in src/components/workspace/VoiceRecorder.tsx and voice.ts, encoding in apps/api/src/voice.ts, playback in src/features/story/VoiceNote.tsx.
 - Detective Mode: packages/contracts/cases.ts, apps/api/src/cases.ts, copy() and thumbnail() in receipts.ts, src/features/cases, src/app/desk/case-actions.ts, /desk/cases, /desk/cases/:id and /desk/join/:token. An invite is held through sign-in by src/lib/case-invite.ts.
 - Reports and moderation: packages/contracts/moderation.ts, report in guests.ts, apps/api/src/admin.ts and evidence.ts, /g/:token/report, /suspended, and the allegedly-admin repository.
+- App install and notifications: apps/api/src/push.ts, src/app/manifest.ts, public/sw.js, /desk/push, and Pwa, Alerts, SignOut, push.ts and install.ts in src/components/workspace.
 - Shared renderer and player: src/features/story. Gistboard: src/features/gistboard, saved in Gist.brief. Routes: /desk/gists/:id and /desk/gists/:id/spill.
 
 ## Before running locally
@@ -30,7 +31,7 @@ Run `npm run build -w @allegedly/contracts`, `npm run generate -w @allegedly/api
 
 ## Blocked on the owner
 
-Neon project lucky-smoke-97599233 is linked and both connections were checked from this machine. Local work uses the non-expiring development branch, which has all fifteen migrations. Production has the same fifteen and holds real accounts. Apply new migrations there before pushing code that needs them, and never migrate it without the owner’s approval.
+Neon project lucky-smoke-97599233 is linked and both connections were checked from this machine. Local work uses the non-expiring development branch, which has all sixteen migrations. Production has the same sixteen and holds real accounts. Apply new migrations there before pushing code that needs them, and never migrate it without the owner’s approval.
 
 WorkOS is configured and the custom account pages in src/app/(auth) work against staging. Account emails go through Resend. The owner still needs to set RESEND_API_KEY, turn off the default WorkOS emails and verify a sending domain. See AUTHENTICATION.md. R2 is configured and upload, processing, signed reads and deletion were checked against the real bucket. Its CORS rule allows uploads from http://localhost:3000, and browser uploads were checked. Add the production origin before launch. See ENVIRONMENT.md.
 
@@ -57,6 +58,8 @@ Still open: blocking a guest from all of a creator's stories, and reporting a de
 
 ## Waiting on the owner
 
+- VAPID keys on both Railway environments, or notifications stay hidden. See DEPLOYMENT.md.
+- A phone test of installing and notifications, iPhones above all.
 - The country Allegedly Inc. is based in, and that the name matches its registration.
 - A qualified review of /privacy and /terms before inviting people.
 - The R2 lifecycle rule for incoming/.

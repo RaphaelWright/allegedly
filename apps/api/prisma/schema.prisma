@@ -25,6 +25,20 @@ model User {
   cases CaseMember[]
   clues Clue[]
   caseMessages CaseMessage[]
+  pushDevices PushDevice[]
+  @@schema("allegedly")
+}
+// A browser that asked for notifications. The endpoint is a secret address at
+// its push service, and the keys encrypt what we send there.
+model PushDevice {
+  id String @id @default(uuid()) @db.Uuid
+  userId String @db.Uuid
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  endpoint String @unique
+  p256dh String
+  auth String
+  seenAt DateTime @default(now())
+  @@index([userId, seenAt])
   @@schema("allegedly")
 }
 // Stops a device that is still signed in from bringing a deleted account back.

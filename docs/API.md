@@ -111,3 +111,11 @@ Admin routes need a user ID listed in ADMIN_SUBJECTS. Everyone else gets 403 wit
 | GET /v1/admin/reports, /reports/:id | Open reports, urgent first, or status=closed |
 | POST /v1/admin/reports/:id/close | Close with an outcome and a note. Erases the reporter's email address |
 | GET /v1/admin/log | Everything admins did, newest first |
+
+## Push notifications
+
+| Method and path | Result |
+| --- | --- |
+| GET /v1/push | The public key browsers subscribe with, or null when none is set |
+| POST /v1/push | Save this browser's subscription for the account and return the key. Moves it from any other account. Keeps the last ten browsers. 400 for an unknown push service |
+| DELETE /v1/push | Remove a browser by endpoint. Works while suspended |

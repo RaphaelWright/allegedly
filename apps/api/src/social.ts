@@ -33,6 +33,7 @@ import {
 } from "@allegedly/contracts";
 import { Subject, WorkOSGuard } from "./auth.js";
 import { LiveHub, room } from "./live.js";
+import { notes, PushService } from "./push.js";
 import { Database, lockGist } from "./workspace.js";
 
 /** A guest who has been let in, and the published story they may see. */
@@ -136,6 +137,7 @@ export class SocialService {
   constructor(
     private readonly db: Database,
     private readonly live: LiveHub = new LiveHub(),
+    private readonly push: PushService = new PushService(db),
   ) {}
 
   private async tallies(gistId: string) {
@@ -291,14 +293,19 @@ export class SocialService {
     if (!found?.poll.options.some((option) => option.id === optionId))
       throw new BadRequestException("Pick an option.");
     const id = { sessionId: visit.guest.id, pollKey: found.key };
-    await this.act(visit, (tx) =>
-      tx.pollVote.upsert({
-        where: { sessionId_pollKey: id },
+    let first = false;
+    await this.act(visit, async (tx) => {
+      const where = { sessionId_pollKey: id };
+      first = !(await tx.pollVote.findUnique({ where }));
+      await tx.pollVote.upsert({
+        where,
         create: { ...id, gistId: visit.gistId, optionId },
         update: { optionId },
-      }),
-    );
+      });
+    });
     this.tell(visit, "totals");
+    // Changing a vote is not another vote.
+    if (first) this.push.tell([visit.ownerId], notes.vote(visit.gistId));
     return this.view(visit);
   }
 
@@ -330,6 +337,7 @@ export class SocialService {
       throw new BadRequestException("Add a name and a comment.");
     const { name, text, replyTo } = parsed.data;
     const sessionId = visit.guest.id;
+    let answered: Pick<GuestSession, "id" | "userId"> | null | undefined;
     await this.act(visit, async (tx) => {
       const total = await tx.comment.count({ where: { sessionId } });
       const recent = await tx.comment.count({
@@ -340,7 +348,14 @@ export class SocialService {
           "Too many comments.",
           HttpStatus.TOO_MANY_REQUESTS,
         );
-      if (replyTo) await holdComment(tx, replyTo, visit.guest.invitationId);
+      if (replyTo) {
+        await holdComment(tx, replyTo, visit.guest.invitationId);
+        const parent = await tx.comment.findUnique({
+          where: { id: replyTo },
+          select: { session: { select: { id: true, userId: true } } },
+        });
+        answered = parent?.session;
+      }
       await tx.guestSession.update({
         where: { id: sessionId },
         data: { name },
@@ -356,7 +371,14 @@ export class SocialService {
       });
     });
     this.tell(visit, "comments");
+    this.push.tell([visit.ownerId], notes.comment(visit.gistId));
+    if (answered && answered.id !== sessionId) this.answered(answered);
     return this.view(visit);
+  }
+
+  /** Only friends who kept the story have an account to notify. */
+  private answered({ id, userId }: Pick<GuestSession, "id" | "userId">) {
+    if (userId) this.push.tell([userId], notes.reply(id));
   }
 
   async removeOwn(visit: Visit, id: string) {
@@ -451,9 +473,12 @@ export class SocialService {
       const gist = await lockGist(tx, subject, id);
       const parent = await tx.comment.findFirst({
         where: { id: commentId, gistId: id, parentId: null },
-        include: { session: { select: { invitation: true } } },
+        include: {
+          session: { select: { id: true, userId: true, invitation: true } },
+        },
       });
-      const invitation = parent?.session?.invitation;
+      const guest = parent?.session;
+      const invitation = guest?.invitation;
       if (!invitation) throw new GoneException("That comment was deleted.");
       if (
         !gist.publishedId ||
@@ -482,9 +507,10 @@ export class SocialService {
           text: parsed.data.text,
         },
       });
-      return { room: room.link(invitation.id), owner: gist.ownerId };
+      return { room: room.link(invitation.id), owner: gist.ownerId, guest };
     });
     this.live.ping(link.room, room.owner(link.owner));
+    this.answered(link.guest);
   }
 
   async removeAny(subject: string, id: string, commentId: string) {

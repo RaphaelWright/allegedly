@@ -1,13 +1,20 @@
-import { logout } from "@/app/desk/actions";
+import { Alerts } from "@/components/workspace/Alerts";
 import { DeleteAccount } from "@/components/workspace/DeleteAccount";
-import { getDrafts, getProfile, getReceipts } from "@/lib/workspace";
+import { SignOut } from "@/components/workspace/SignOut";
+import {
+  getDrafts,
+  getProfile,
+  getPushKey,
+  getReceipts,
+} from "@/lib/workspace";
 
 export const metadata = { title: "Profile" };
 export default async function Page() {
-  const [user, gists, receipts] = await Promise.all([
+  const [user, gists, receipts, pushKey] = await Promise.all([
     getProfile(),
     getDrafts(),
     getReceipts(),
+    getPushKey(),
   ]);
   return (
     <section className="file-content">
@@ -16,9 +23,8 @@ export default async function Page() {
         {user.displayName} · @{user.username}
       </p>
       <p>{user.aesthetic}</p>
-      <form action={logout}>
-        <button className="text-link">Sign out</button>
-      </form>
+      <Alerts pushKey={pushKey} />
+      <SignOut />
       <DeleteAccount
         username={user.username ?? ""}
         gists={gists.map((gist) => gist.id)}

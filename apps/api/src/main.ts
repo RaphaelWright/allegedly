@@ -10,6 +10,7 @@ import { LiveController, LiveGateway, LiveHub } from "./live.js";
 import { ReceiptController, ReceiptService } from "./receipts.js";
 import { StoryController, StoryService } from "./stories.js";
 import { GuestController, GuestGuard, GuestService } from "./guests.js";
+import { PushController, PushService } from "./push.js";
 import { ResponseController, SocialService } from "./social.js";
 import { CaseController, CaseService } from "./cases.js";
 import { InboxController, InboxService } from "./inbox.js";
@@ -42,6 +43,7 @@ class Health {
     SharedController,
     CaseController,
     LiveController,
+    PushController,
     AdminController,
   ],
   providers: [
@@ -61,6 +63,7 @@ class Health {
     CaseService,
     GuestGuard,
     LiveHub,
+    PushService,
     LiveGateway,
   ],
 })

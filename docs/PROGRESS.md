@@ -184,3 +184,15 @@ Both agents share ownership. The previous design and backend assignments describ
 - [ ] Not tried with real WorkOS sign-in, R2 or Resend.
 - [ ] Nobody is emailed when their story is taken down or their account is suspended.
 - [ ] Detective cases cannot be reported. Guests cannot be blocked across stories.
+
+## 2026-12-28 · Installable app and push notifications
+
+- [x] The site installs as an app and opens on the Desk. Profile has Install the app, or the Home Screen steps on an iPhone. Offline pages say so.
+- [x] Notifications for new comments, first votes, guests at the door, replies to a friend who kept the story, and case clues and messages. Turned on per browser from Profile or the Inbox, and off by signing out.
+- [x] They never show titles, names or what was written.
+- [x] /privacy covers the browser's address and the companies that deliver notifications.
+- [x] Migration 202612280001_push, tested on disposable PostgreSQL. Applied to Neon development and production.
+- [ ] Needs VAPID keys on Railway. Until then the option is hidden. See DEPLOYMENT.md.
+- [ ] Not tried on a physical phone, in Safari or Firefox, or on the Cloudflare build.
+- [ ] Friends without an account cannot get notifications.
+- [ ] More photography for variety. The owner set it aside for now.

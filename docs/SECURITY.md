@@ -65,3 +65,7 @@ AdminGuard runs after WorkOSGuard on every /v1/admin route, and a test calls eac
 WorkOSGuard looks up the account on every signed-in request, so a suspension works at once and not when the session ends. Someone suspended can still open other people's links as a guest without an account, or sign up again with another email address.
 
 A report holds no guest session or IP address. Report emails go to the address in legal.ts with the reason only.
+
+## Push notifications
+
+A push endpoint is a secret address, so it is never logged. The API only posts to known push services over HTTPS on the usual port, or a made-up endpoint could aim it at an internal address. Payloads are encrypted for one browser and hold no story content. The service worker only opens pages of this site. Signing out removes the browser on both sides, and suspended accounts are not notified.

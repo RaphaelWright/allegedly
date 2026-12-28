@@ -54,6 +54,12 @@ export default function Page() {
           <b>Stories you keep:</b> if you save a friend’s story to your Desk, we
           connect it to your account. We don’t tell them.
         </li>
+        <li>
+          <b>Notifications, if you turn them on:</b> the address your browser
+          gives us for sending them, and the keys that encrypt them. They never
+          include titles, names or what anyone wrote. We delete the address when
+          you turn them off, sign out or delete your account.
+        </li>
       </ul>
 
       <h2>If you work on a case</h2>
@@ -137,6 +143,11 @@ export default function Page() {
         </li>
         <li>
           <b>Resend</b> sends account emails, such as sign-in codes
+        </li>
+        <li>
+          <b>Your browser’s maker</b>, such as Google, Apple, Mozilla or
+          Microsoft, delivers notifications if you turn them on. They are
+          encrypted, so it sees when one is sent but not what it says
         </li>
       </ul>
       <p>

@@ -14,6 +14,7 @@ export const metadata: Metadata = {
   title,
   description,
   openGraph: { title, description, type: "website" },
+  appleWebApp: { capable: true, title: "Allegedly." },
   twitter: { card: "summary_large_image", title, description },
 };
 export const viewport: Viewport = {

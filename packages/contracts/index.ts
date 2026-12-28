@@ -356,3 +356,14 @@ export const responses = z.object({
     }),
   ),
 });
+/** One browser's address for push notifications, as the browser hands it over. */
+export const pushInput = z.object({
+  endpoint: z.url({ protocol: /^https$/ }).max(2000),
+  keys: z.object({
+    p256dh: z.string().regex(/^[\w-]{87}=?$/),
+    auth: z.string().regex(/^[\w-]{22}(==)?$/),
+  }),
+});
+export const pushGone = z.object({ endpoint: z.string().max(2000) });
+/** Null while the server has no keys, which hides notifications. */
+export const pushKey = z.object({ key: z.string().nullable() });
