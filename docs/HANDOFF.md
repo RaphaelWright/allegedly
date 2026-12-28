@@ -30,7 +30,7 @@ Run `npm run build -w @allegedly/contracts`, `npm run generate -w @allegedly/api
 
 ## Blocked on the owner
 
-Neon project lucky-smoke-97599233 is linked and both connections were checked from this machine. Local work uses the non-expiring development branch, which has all fifteen migrations. Production has the first fourteen and holds real accounts. Apply new migrations there before pushing code that needs them, and never migrate it without the owner’s approval.
+Neon project lucky-smoke-97599233 is linked and both connections were checked from this machine. Local work uses the non-expiring development branch, which has all fifteen migrations. Production has the same fifteen and holds real accounts. Apply new migrations there before pushing code that needs them, and never migrate it without the owner’s approval.
 
 WorkOS is configured and the custom account pages in src/app/(auth) work against staging. Account emails go through Resend. The owner still needs to set RESEND_API_KEY, turn off the default WorkOS emails and verify a sending domain. See AUTHENTICATION.md. R2 is configured and upload, processing, signed reads and deletion were checked against the real bucket. Its CORS rule allows uploads from http://localhost:3000, and browser uploads were checked. Add the production origin before launch. See ENVIRONMENT.md.
 
@@ -45,12 +45,12 @@ The API is live on Railway and the web app on Cloudflare. Production has its own
 
 ## Before the admin panel works anywhere but locally
 
-The code is on the branch moderation-admin-panel, not pushed or deployed. In this order:
+The code is on main and both Neon branches have its migration. The panel is at https://allegedly-admin.0xt00thlesss.workers.dev, but nobody can sign in until this is done:
 
-1. Apply migration 202612270015_moderation to Neon production, with the owner's approval, before merging to main. Development already has it. A push to main deploys at once.
+1. Build the panel with NEXT_PUBLIC_WORKOS_REDIRECT_URI set to its own /callback address, and give it the production WorkOS client ID, API key and API_BASE_URL.
 2. Set ADMIN_SUBJECTS on both Railway environments. The panel shows people their ID when it turns them away.
 3. In WorkOS, add the panel's /callback address and check that hosted sign-in works. The panel uses the hosted page, not ours.
-4. Deploy allegedly-admin, see its README, and set ADMIN_URL on the web app.
+4. Set ADMIN_URL on the web app.
 5. Verify a domain in Resend, or report emails only reach the Resend account's own address.
 
 Still open: blocking a guest from all of a creator's stories, and reporting a detective case.

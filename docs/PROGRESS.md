@@ -180,8 +180,7 @@ Both agents share ownership. The previous design and backend assignments describ
 - [x] Accounts can be suspended and let back in. A suspended person sees why and can still delete the account.
 - [x] The creator sees that a story was taken down and why, never that it was reported.
 - [x] /privacy and /terms describe all of this.
-- [x] Migration 202612270015_moderation. Tested on disposable PostgreSQL and applied to Neon development.
-- [ ] Neon production still needs that migration.
-- [ ] Not tried with real WorkOS sign-in, R2 or Resend, and not deployed.
+- [x] Migration 202612270015_moderation. Tested on disposable PostgreSQL and applied to Neon development and production.
+- [ ] Not tried with real WorkOS sign-in, R2 or Resend.
 - [ ] Nobody is emailed when their story is taken down or their account is suspended.
 - [ ] Detective cases cannot be reported. Guests cannot be blocked across stories.
