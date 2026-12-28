@@ -1,4 +1,5 @@
 import { spillBoard, type SpillBoard } from "@allegedly/contracts";
+import { boardRecovery } from "./recovery";
 import { latestDraft, saveBoard } from "@/app/desk/story-actions";
 
 export type BoardStatus =
@@ -6,7 +7,7 @@ export type BoardStatus =
 const pause = 1000;
 const retry = 8000;
 const same = (a: SpillBoard | null, b: SpillBoard) =>
-  JSON.stringify(a) === JSON.stringify(spillBoard.parse(b));
+  a !== null && JSON.stringify(spillBoard.parse(a)) === JSON.stringify(spillBoard.parse(b));
 
 /** Saves the board shortly after each change, one save at a time. */
 export function createBoardSaver(
@@ -14,6 +15,8 @@ export function createBoardSaver(
   start: { revision: number; board: SpillBoard },
   report: (status: BoardStatus) => void,
 ) {
+  const backup = boardRecovery(id);
+  let active = false;
   let revision = start.revision;
   let saved = start.board;
   let latest = start.board;
@@ -38,6 +41,8 @@ export function createBoardSaver(
         revision = other.revision;
       } else revision = result.revision;
       saved = board;
+      if (latest === saved) backup.forget();
+      else if (active) backup.keep(revision, latest);
       return "saved";
     } catch {
       return "offline";
@@ -56,7 +61,7 @@ export function createBoardSaver(
         outcome = await send(latest);
       running = null;
       tell(outcome);
-      if (outcome === "offline") later(retry);
+      if (active && outcome === "offline") later(retry);
       return outcome === "saved";
     })();
     return running;
@@ -66,22 +71,43 @@ export function createBoardSaver(
     timer = setTimeout(() => void flush(), delay);
   }
   return {
+    restore() {
+      const kept = backup.read();
+      if (!kept) return;
+      if (same(saved, kept.board)) {
+        backup.forget();
+        return;
+      }
+      latest = kept.board;
+      if (kept.revision !== revision) {
+        revision = kept.revision;
+        tell("conflict");
+      } else {
+        tell("waiting");
+        later(pause);
+      }
+      return kept.board;
+    },
+    discard: () => backup.forget(),
     flush,
     revision: () => revision,
     change(board: SpillBoard) {
       if (board === latest) return;
       latest = board;
+      backup.keep(revision, board);
       if (status === "conflict") return;
       if (status !== "saving") tell("waiting");
       later(pause);
     },
     /** Retry when the connection returns or the page is put away. */
     watch() {
+      active = true;
       const now = () => void flush();
       const hidden = () => document.hidden && now();
       window.addEventListener("online", now);
       document.addEventListener("visibilitychange", hidden);
       return () => {
+        active = false;
         clearTimeout(timer);
         window.removeEventListener("online", now);
         document.removeEventListener("visibilitychange", hidden);

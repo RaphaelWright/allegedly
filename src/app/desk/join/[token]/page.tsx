@@ -1,3 +1,4 @@
+import { SubmitButton } from "@/components/workspace/SubmitButton";
 import { redirect } from "next/navigation";
 import { secretToken } from "@allegedly/contracts";
 import { declineCase, signInToJoin } from "@/app/desk/case-actions";
@@ -46,7 +47,7 @@ export default async function Page({
           <HouseRules />
           <JoinCase token={token} />
           <form action={declineCase}>
-            <button className="text-link">Not this time</button>
+            <SubmitButton className="text-link" pendingLabel="Closing invitation…">Not this time</SubmitButton>
           </form>
         </section>
       ) : valid && !member ? (
@@ -58,7 +59,7 @@ export default async function Page({
           </p>
           <form action={signInToJoin}>
             <input type="hidden" name="token" value={token} />
-            <button className="button">Sign in to join</button>
+            <SubmitButton className="button" pendingLabel="Opening sign-in…">Sign in to join</SubmitButton>
           </form>
         </section>
       ) : (
@@ -66,7 +67,7 @@ export default async function Page({
           <h1>This invite has gone cold.</h1>
           <p>It expired or was replaced. Ask your friend for a new one.</p>
           <form action={declineCase}>
-            <button className="button">Back to my Desk</button>
+            <SubmitButton className="button" pendingLabel="Opening your Desk…">Back to my Desk</SubmitButton>
           </form>
         </section>
       )}

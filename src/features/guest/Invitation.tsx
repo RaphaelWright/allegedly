@@ -27,6 +27,7 @@ function Waiting({
   onAnswer: (state: "in" | "removed" | "gone") => void;
 }) {
   const [message, setMessage] = useState("");
+  const [checking, startCheck] = useTransition();
   const check = useCallback(
     async (asked: boolean) => {
       try {
@@ -52,8 +53,8 @@ function Waiting({
         back later in the same browser.
       </p>
       <p role="status">{message}</p>
-      <button type="button" className="button" onClick={() => check(true)}>
-        Check again
+      <button type="button" className="button" disabled={checking} onClick={() => startCheck(() => check(true))}>
+        {checking ? "Checking approval…" : "Check again"}
       </button>
     </>
   );

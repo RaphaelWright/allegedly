@@ -1,7 +1,9 @@
+import { LoadingPanel } from "@/components/LoadingPanel";
+
 export default function Loading() {
   return (
-    <p className="file-content" role="status">
-      Gathering the facts…
-    </p>
+    <div className="file-content">
+      <LoadingPanel label="Loading this folder…" />
+    </div>
   );
 }

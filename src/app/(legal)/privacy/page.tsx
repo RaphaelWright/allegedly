@@ -163,9 +163,11 @@ export default function Page() {
         your place for ten minutes while you confirm your email, one keeps a
         case invite for up to half an hour while you sign in, and one remembers
         each private link you’ve opened, for as long as the link works and up to
-        400 days. While you edit, changes that haven’t saved yet are kept in
-        your browser until they reach us. Signing out doesn’t remove them, so be
-        careful on a shared computer.
+        400 days. This browser remembers your last selection in the public template
+        gallery. This tab keeps unsent gistboard edits until they save or you
+        sign out here. The slide editor also keeps unsent edits in this browser.
+        Signing out doesn’t remove those slide edits, so be careful on a shared
+        computer.
       </p>
 
       <h2>How long we keep it</h2>

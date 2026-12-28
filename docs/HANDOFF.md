@@ -71,3 +71,11 @@ Still open: blocking a guest from all of a creator's stories, and reporting a de
 The cover, social card and email header use the updated smartphone portrait. The 13-chapter Poker Night demo in src/features/Story.tsx uses public/assets/demo for its two fictional chats, birthday recording and photo. The recording plays on demand and includes a written description.
 
 The opener lists the names and roles of Ama, Esi, Kwame and Kojo.
+
+## Story templates
+
+The homepage deck, draft form and gistboard use the ten-template catalog in packages/contracts/templates.ts. Each entry has a worked example and three editable headings. New drafts accept an outline for a guided board or a template for a blank editor document. Rebuild the shared contracts before starting Nest and Next.
+
+## Loading and reload recovery
+
+Workspace server-action forms use SubmitButton for pending feedback. Gistboard recovery is per draft and tab, and the existing server revision remains authoritative. The separate slide editor continues to use IndexedDB. Only the public template name is kept in localStorage.

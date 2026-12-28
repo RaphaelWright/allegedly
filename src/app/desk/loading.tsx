@@ -1,7 +1,9 @@
+import { LoadingPanel } from "@/components/LoadingPanel";
+
 export default function Loading() {
   return (
-    <main className="workstation" role="status">
-      Gathering the facts…
+    <main className="workstation">
+      <LoadingPanel label="Opening your Desk…" />
     </main>
   );
 }

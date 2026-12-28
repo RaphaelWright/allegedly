@@ -1,5 +1,5 @@
 "use client";
-import Link from "next/link";
+import Link, { useLinkStatus } from "next/link";
 import { usePathname } from "next/navigation";
 import { StationIcon } from "./StationIcon";
 
@@ -10,6 +10,17 @@ const tabs = [
   { href: "/desk/inbox", label: "Inbox", icon: "inbox" },
   { href: "/desk/profile", label: "Profile", icon: "profile" },
 ] as const;
+
+function TabLabel({ label, icon }: Pick<(typeof tabs)[number], "icon" | "label">) {
+  const { pending } = useLinkStatus();
+  return (
+    <>
+      {pending ? <span className="loading-mark" aria-hidden="true" /> : icon && <StationIcon name={icon} />}
+      {" "}{label}
+      {pending && <span className="sr-only" role="status">Opening {label}</span>}
+    </>
+  );
+}
 
 /** The bottom tabs. `news` is the Inbox count, or null when there is none. */
 export function StationNav({ news }: { news: string | null }) {
@@ -22,7 +33,7 @@ export function StationNav({ news }: { news: string | null }) {
           href={href}
           aria-current={path === href ? "page" : undefined}
         >
-          {icon && <StationIcon name={icon} />} {label}
+          <TabLabel label={label} icon={icon} />
           {icon === "inbox" && news && (
             <b className="news">
               {news}

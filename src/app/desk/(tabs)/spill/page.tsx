@@ -1,3 +1,4 @@
+import { SubmitButton } from "@/components/workspace/SubmitButton";
 import Link from "next/link";
 import { aesthetics, templateGuide } from "@allegedly/contracts";
 import { saveDraft } from "@/app/desk/actions";
@@ -66,10 +67,10 @@ export default async function Page() {
             </label>
           ))}
         </fieldset>
-        <button className="button">
+        <SubmitButton className="button" pendingLabel="Creating your draft…">
           Start a draft
           <Icon name="out" />
-        </button>
+        </SubmitButton>
       </form>
       <p>
         Still working out what happened?{" "}

@@ -1,15 +1,22 @@
 "use client";
 import { createContext, useContext, useEffect, useRef, useState } from "react";
+import Link, { useLinkStatus } from "next/link";
 import dynamic from "next/dynamic";
 import { templates } from "@allegedly/contracts";
+import { LoadingPanel } from "./LoadingPanel";
 import { Kiss } from "./Brand";
 import { Icon } from "./Icon";
 const Story = dynamic(() => import("@/features/Story"), {
-  loading: () => <p>Gathering the facts…</p>,
+  loading: () => <LoadingPanel label="Opening the story…" />,
 });
 type Kind = "menu" | "launch" | "demo" | "template";
 type Panel = { kind: Kind; index?: number };
 const Panels = createContext<(p: Panel) => void>(() => {});
+function LaunchLabel({ children }: { children: React.ReactNode }) {
+  const { pending } = useLinkStatus();
+  return pending ? <span role="status">Opening…</span> : children;
+}
+
 export function Launch({
   kind,
   className,
@@ -29,9 +36,9 @@ export function Launch({
   const open = useContext(Panels);
   if (kind === "launch" && process.env.NEXT_PUBLIC_WORKSPACE_ENABLED === "true")
     return (
-      <a className={className} href={signIn ? "/sign-in" : "/sign-up"}>
-        {children}
-      </a>
+      <Link className={className} href={signIn ? "/sign-in" : "/sign-up"} prefetch={false}>
+        <LaunchLabel>{children}</LaunchLabel>
+      </Link>
     );
   return (
     <button

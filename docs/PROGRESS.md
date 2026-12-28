@@ -201,3 +201,14 @@ Both agents share ownership. The previous design and backend assignments describ
 
 - [x] Replaced Table Six with the 13-chapter fictional story Nobody Was Playing Poker. Chat screenshots and the birthday photo appear directly in the story. Verified every chapter, the audio, back navigation and restart at 390px and 1440px in Chrome.
 - [x] Added a text-only cast list to the opening chapter and verified the names and roles on mobile and desktop.
+
+## Story templates
+
+- All eight original designs and the new Trotro Diaries and Wedding Programme formats support story generation, blank editor drafts and editable three-part outlines.
+- Verified all ten public previews at 390px and 1440px. Checked draft creation through WorkspaceService with an in-memory database substitute and validated the resulting stories against the shared schema.
+
+## Loading and reload recovery
+
+- Added pending states to account navigation, Desk navigation and form actions, publishing, private links, receipt previews and invitation checks.
+- The public deck remembers a template by name. Each gistboard keeps its unsent edits in tab storage, checks the server revision before retrying, and clears the copy after a successful save.
+- Verified the template preference in Chrome. Exercised delayed submissions, media failure and retry, and gistboard reload and reconnect with simulated services. Checked concurrent revisions and unavailable storage in isolation.

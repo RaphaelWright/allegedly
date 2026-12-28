@@ -53,6 +53,7 @@ export function Gistboard({
   const router = useRouter();
   const root = useRef<HTMLDivElement>(null);
   const [board, setBoard] = useState(initial);
+  const [ready, setReady] = useState(false);
   const [status, setStatus] = useState<BoardStatus>("saved");
   const [saver] = useState(() =>
     createBoardSaver(id, { revision, board: initial }, setStatus),
@@ -79,8 +80,24 @@ export function Gistboard({
   const full = moments.length >= maxMoments;
   const long = slides > maxSlides;
 
-  useEffect(() => saver.watch(), [saver]);
-  useEffect(() => saver.change(board), [saver, board]);
+  useEffect(() => {
+    const stop = saver.watch();
+    const frame = requestAnimationFrame(() => {
+      const recovered = saver.restore();
+      if (recovered) {
+        setBoard(recovered);
+        setNote("Restored your unsent edits from this tab.");
+      }
+      setReady(true);
+    });
+    return () => {
+      cancelAnimationFrame(frame);
+      stop();
+    };
+  }, [saver]);
+  useEffect(() => {
+    if (ready) saver.change(board);
+  }, [saver, board, ready]);
   useEffect(() => {
     if (status === "saved") return;
     const warn = (e: BeforeUnloadEvent) => e.preventDefault();
@@ -195,6 +212,7 @@ export function Gistboard({
   const nudges = kindOrder
     .filter((kind) => !moments.some((m) => m.type === kind))
     .slice(0, 3);
+  if (!ready) return <p role="status">Opening your gistboard…</p>;
   return (
     <div ref={root} className="spill board">
       <small>GISTBOARD · {title}</small>
@@ -324,9 +342,12 @@ export function Gistboard({
             <button
               type="button"
               className="text-link"
-              onClick={() => window.location.reload()}
+              onClick={() => {
+                saver.discard();
+                window.location.reload();
+              }}
             >
-              Load the latest version
+              Discard my local edits and load the latest version
             </button>
           )}
           <p role="alert">

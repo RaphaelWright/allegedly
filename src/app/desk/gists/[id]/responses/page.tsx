@@ -1,3 +1,4 @@
+import { SubmitButton } from "@/components/workspace/SubmitButton";
 import { deleteComment, removeCommenter } from "@/app/desk/share-actions";
 import { Wordmark } from "@/components/Brand";
 import { Live } from "@/components/workspace/Live";
@@ -26,24 +27,24 @@ function Remove({
       <form action={deleteComment}>
         <input type="hidden" name="gist" value={gist} />
         <input type="hidden" name="comment" value={comment} />
-        <button
+        <SubmitButton pendingLabel="Deleting comment…"
           className="text-link"
           aria-label={"Delete the comment from " + name}
         >
           Delete this comment
-        </button>
+        </SubmitButton>
         {replies > 0 && <small>The replies under it go too.</small>}
       </form>
       {guest && (
         <form action={removeCommenter}>
           <input type="hidden" name="gist" value={gist} />
           <input type="hidden" name="guest" value={guest} />
-          <button
+          <SubmitButton pendingLabel="Removing person…"
             className="text-link"
             aria-label={"Remove " + name + " from this link"}
           >
             Remove this person
-          </button>
+          </SubmitButton>
           <small>
             Takes away their access, votes, stickers and comments, with any
             replies to them.

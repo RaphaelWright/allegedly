@@ -1,3 +1,4 @@
+import { SubmitButton } from "@/components/workspace/SubmitButton";
 import type { z } from "zod";
 import type { draft } from "@allegedly/contracts";
 import { deleteDraft, saveDraft } from "@/app/desk/actions";
@@ -53,14 +54,14 @@ export function GistCard({ gist }: { gist: z.infer<typeof draft> }) {
           {gist.published && (
             <small>Friends see the new title when you republish.</small>
           )}
-          <button className="text-link">Save title</button>
+          <SubmitButton className="text-link" pendingLabel="Saving title…">Save title</SubmitButton>
         </form>
         <details>
           <summary>Delete gist</summary>
           {gist.published && <p>Its links stop working too.</p>}
           <form action={deleteDraft}>
             <input type="hidden" name="id" value={gist.id} />
-            <button>Confirm deletion</button>
+            <SubmitButton pendingLabel="Deleting gist…">Confirm deletion</SubmitButton>
           </form>
         </details>
       </details>

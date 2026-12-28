@@ -3,7 +3,9 @@ import { Icon } from "@/components/Icon";
 import { useState } from "react";
 import type { z } from "zod";
 import type { receipt } from "@allegedly/contracts";
-import { removeReceipt, viewReceipt } from "@/app/desk/receipt-actions";
+import { Attachment } from "@/features/gistboard/Attachment";
+import { SubmitButton } from "./SubmitButton";
+import { removeReceipt } from "@/app/desk/receipt-actions";
 import { MarkReceipt } from "./MarkReceipt";
 import { uploadReceipt } from "./upload";
 import { VoiceRecorder } from "./VoiceRecorder";
@@ -12,9 +14,7 @@ export function Receipts({ items }: { items: z.infer<typeof receipt>[] }) {
   const [search, setSearch] = useState("");
   const [message, setMessage] = useState("");
   const [busy, setBusy] = useState(false);
-  const [selected, setSelected] = useState<{ id: string; url: string } | null>(
-    null,
-  );
+  const [selected, setSelected] = useState<string | null>(null);
   const [marking, setMarking] = useState<string | null>(null);
   async function upload(form: FormData) {
     const file = form.get("file");
@@ -45,7 +45,7 @@ export function Receipts({ items }: { items: z.infer<typeof receipt>[] }) {
           />
         </label>
         <button disabled={busy} className="button">
-          File receipt
+          {busy ? "Filing receipt…" : "File receipt"}
           <Icon name="out" />
         </button>
       </form>
@@ -68,15 +68,10 @@ export function Receipts({ items }: { items: z.infer<typeof receipt>[] }) {
         <details key={item.id}>
           <summary>{item.label}</summary>
           <button
-            onClick={async () => {
-              try {
-                setSelected({ id: item.id, ...(await viewReceipt(item.id)) });
-              } catch {
-                setMessage("Couldn’t open this receipt.");
-              }
-            }}
+            aria-expanded={selected === item.id}
+            onClick={() => setSelected(selected === item.id ? null : item.id)}
           >
-            {item.kind === "voice" ? "Listen" : "View image"}
+            {selected === item.id ? "Close preview" : item.kind === "voice" ? "Listen" : "View image"}
           </button>{" "}
           {item.kind === "image" && (
             <button onClick={() => setMarking(item.id)}>Crop or cover</button>
@@ -93,24 +88,14 @@ export function Receipts({ items }: { items: z.infer<typeof receipt>[] }) {
               }}
             />
           )}
-          {selected?.id === item.id && item.kind === "voice" && (
-            <audio controls src={selected.url} aria-label={item.label} />
-          )}
-          {selected?.id === item.id && item.kind === "image" && (
-            <picture>
-              <img
-                src={selected.url}
-                alt={item.label}
-                referrerPolicy="no-referrer"
-                style={{ maxWidth: "100%", maxHeight: 400 }}
-              />
-            </picture>
+          {selected === item.id && (
+            <Attachment key={item.id} id={item.id} kind={item.kind} label={item.label} />
           )}
           <details>
             <summary>Delete receipt</summary>
             <p>If it’s pinned to a case board, that clue goes too.</p>
-            <button
-              onClick={async () => {
+            <form
+              action={async () => {
                 try {
                   const { inUse } = await removeReceipt(item.id);
                   if (inUse) {
@@ -126,8 +111,8 @@ export function Receipts({ items }: { items: z.infer<typeof receipt>[] }) {
                 }
               }}
             >
-              Confirm deletion
-            </button>
+              <SubmitButton pendingLabel="Deleting receipt…">Confirm deletion</SubmitButton>
+            </form>
           </details>
         </details>
       ))}

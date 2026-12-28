@@ -13,6 +13,7 @@ export function Attachment({
   label: string;
 }) {
   const [url, setUrl] = useState("");
+  const [loaded, setLoaded] = useState(false);
   const [failed, setFailed] = useState(false);
   const [attempt, setAttempt] = useState(0);
   useEffect(() => {
@@ -32,6 +33,7 @@ export function Attachment({
         className="board-file"
         onClick={() => {
           setFailed(false);
+          setLoaded(false);
           setUrl("");
           setAttempt((n) => n + 1);
         }}
@@ -39,24 +41,31 @@ export function Attachment({
         Couldn’t open it. Tap to try again
       </button>
     );
-  if (!url) return <p className="board-file">Finding the file…</p>;
-  return kind === "voice" ? (
-    <audio
-      controls
-      // Loaded in full, because the address may expire before it is played.
-      preload="auto"
-      src={url}
-      aria-label={label}
-      onError={() => setFailed(true)}
-    />
-  ) : (
-    <picture>
-      <img
-        src={url}
-        alt={label}
-        referrerPolicy="no-referrer"
-        onError={() => setFailed(true)}
-      />
-    </picture>
+  return (
+    <>
+      {!loaded && <p className="board-file" role="status">{kind === "voice" ? "Loading voice note…" : "Loading image…"}</p>}
+      {url && (kind === "voice" ? (
+        <audio
+          controls
+          preload="auto"
+          src={url}
+          aria-label={label}
+          onLoadedMetadata={() => setLoaded(true)}
+          onPlaying={() => setLoaded(true)}
+          onError={() => setFailed(true)}
+        />
+      ) : (
+        <picture>
+          <img
+            src={url}
+            alt={label}
+            referrerPolicy="no-referrer"
+            style={{ maxWidth: "100%", maxHeight: 400 }}
+            onLoad={() => setLoaded(true)}
+            onError={() => setFailed(true)}
+          />
+        </picture>
+      ))}
+    </>
   );
 }

@@ -1831,3 +1831,26 @@ footer .wordmark {
     right: 2%;
   }
 }
+
+.loading-panel {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 24px 0;
+  font-weight: 700;
+}
+.loading-mark {
+  display: inline-block;
+  width: 1em;
+  height: 1em;
+  border: 2px solid currentColor;
+  border-right-color: transparent;
+  border-radius: 50%;
+  animation: loading-turn .8s linear infinite;
+}
+@keyframes loading-turn {
+  to { transform: rotate(1turn); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .loading-mark { animation: none; }
+}

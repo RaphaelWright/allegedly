@@ -55,10 +55,12 @@ export function Share({
   const [fresh, setFresh] = useState<{ label: string; url: string }>();
   const live = Boolean(state.publishedAt) && !state.takenDown;
   const [done, setDone] = useState("");
-  const run = (work: () => Promise<{ error?: string }>, message = "") =>
+  const [activity, setActivity] = useState("");
+  function run(label: string, work: () => Promise<{ error?: string }>, message = "") {
+    setActivity(label);
+    setError("");
+    setDone("");
     start(async () => {
-      setError("");
-      setDone("");
       try {
         const result = await work();
         if (result.error) setError(result.error);
@@ -68,11 +70,12 @@ export function Share({
         setError(failed);
       }
     });
+  }
   function add(element: HTMLFormElement) {
     const form = new FormData(element);
     const days = Number(form.get("days"));
     const label = String(form.get("label")).trim();
-    run(async () => {
+    run("Creating private link…", async () => {
       const result = await createLink(id, {
         label,
         pin: String(form.get("pin")) || null,
@@ -123,9 +126,9 @@ export function Share({
             <button
               className="button"
               disabled={busy}
-              onClick={() => run(() => publishGist(id, state.revision))}
+              onClick={() => run("Publishing…", () => publishGist(id, state.revision))}
             >
-              {live ? "Publish the changes" : "Publish it"}
+              {busy && activity === "Publishing…" ? activity : live ? "Publish the changes" : "Publish it"}
               <Icon name="out" />
             </button>
           )}
@@ -141,7 +144,7 @@ export function Share({
                 disabled={busy}
                 onClick={() => {
                   setFresh(undefined);
-                  run(() => unpublishGist(id));
+                  run("Unpublishing…", () => unpublishGist(id));
                 }}
               >
                 Yes, unpublish it
@@ -154,7 +157,7 @@ export function Share({
         {error}
       </p>
       <p className="share-done" role="status">
-        {done}
+        {busy ? activity : done}
       </p>
       {live && (
         <section aria-labelledby="links-heading">
@@ -200,7 +203,7 @@ export function Share({
             <Switches />
             {/* Sent too early, the browser would put the PIN in the address. */}
             <button className="button" disabled={busy || !device}>
-              Make a link
+              {busy && activity === "Creating private link…" ? activity : "Make a link"}
               <Icon name="out" />
             </button>
           </form>
@@ -225,7 +228,7 @@ export function Share({
                   busy={busy}
                   device={device}
                   onChange={(guest, status, message) =>
-                    run(() => changeGuest(id, guest, status), message)
+                    run("Updating guest access…", () => changeGuest(id, guest, status), message)
                   }
                 />
                 {link.status === "on" && (
@@ -234,6 +237,7 @@ export function Share({
                     busy={busy || !device}
                     onSave={(settings) =>
                       run(
+                        "Saving link rules…",
                         () => changeLink(id, link.id, settings),
                         "Saved for " + link.label + ".",
                       )
@@ -253,7 +257,7 @@ export function Share({
                       aria-label={"Turn off the link for " + link.label}
                       onClick={() => {
                         if (fresh?.label === link.label) setFresh(undefined);
-                        run(() => turnOffLink(id, link.id));
+                        run("Turning off link…", () => turnOffLink(id, link.id));
                       }}
                     >
                       Yes, turn it off

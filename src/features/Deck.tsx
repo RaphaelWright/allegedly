@@ -1,16 +1,43 @@
 "use client";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { templates } from "@allegedly/contracts";
 import { Launch } from "@/components/Interactions";
 import { Icon } from "@/components/Icon";
+const preferenceKey = "allegedly:template";
+function savedTemplate() {
+  try {
+    const name = localStorage.getItem(preferenceKey);
+    return Math.max(0, templates.findIndex((template) => template.name === name));
+  } catch {
+    return 0;
+  }
+}
+function subscribeToPreferences(update: () => void) {
+  window.addEventListener("storage", update);
+  return () => window.removeEventListener("storage", update);
+}
+
 export default function Deck() {
   const row = useRef<HTMLDivElement>(null),
     drag = useRef<{ x: number; left: number } | null>(null),
     moved = useRef(false);
-  const [index, setIndex] = useState(0);
+  const saved = useSyncExternalStore(subscribeToPreferences, savedTemplate, () => 0);
+  const [selection, setIndex] = useState<number | null>(null);
+  const index = selection ?? saved;
+  useEffect(() => {
+    if (selection !== null) return;
+    const deck = row.current;
+    const card = deck?.children[saved] as HTMLElement | undefined;
+    if (deck && card) deck.scrollTo({ left: card.offsetLeft - deck.offsetLeft - 24, behavior: "instant" });
+  }, [saved, selection]);
   function choose(i: number) {
     const k = Math.max(0, Math.min(templates.length - 1, i));
     setIndex(k);
+    try {
+      localStorage.setItem(preferenceKey, templates[k].name);
+    } catch {
+      // Remembering a public template is optional.
+    }
     const el = row.current?.children[k] as HTMLElement | undefined;
     if (el && row.current)
       row.current.scrollTo({

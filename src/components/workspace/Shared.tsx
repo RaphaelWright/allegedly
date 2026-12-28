@@ -1,3 +1,4 @@
+import { SubmitButton } from "@/components/workspace/SubmitButton";
 import type { SharedGist } from "@allegedly/contracts";
 import { dropShared } from "@/app/desk/shared-actions";
 import { Icon } from "@/components/Icon";
@@ -38,12 +39,12 @@ export function Shared({ items }: { items: SharedGist[] | null }) {
             <p>You can still open it from your friend’s link.</p>
             <form action={dropShared}>
               <input type="hidden" name="id" value={gist.id} />
-              <button
+              <SubmitButton pendingLabel="Removing gist…"
                 className="text-link"
                 aria-label={"Take " + gist.title + " off my Desk"}
               >
                 Yes, take it off
-              </button>
+              </SubmitButton>
             </form>
           </details>
         </article>

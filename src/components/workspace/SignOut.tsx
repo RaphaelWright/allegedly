@@ -1,4 +1,6 @@
 "use client";
+import { clearBoardRecovery } from "@/features/gistboard/recovery";
+import { SubmitButton } from "@/components/workspace/SubmitButton";
 import { logout } from "@/app/desk/actions";
 import { turnOff } from "./push";
 
@@ -8,10 +10,11 @@ export function SignOut() {
     <form
       action={async () => {
         await turnOff();
+        clearBoardRecovery();
         await logout();
       }}
     >
-      <button className="text-link">Sign out</button>
+      <SubmitButton className="text-link" pendingLabel="Signing out…">Sign out</SubmitButton>
     </form>
   );
 }

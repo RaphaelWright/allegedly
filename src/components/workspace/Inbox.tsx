@@ -1,4 +1,5 @@
 "use client";
+import { SubmitButton } from "@/components/workspace/SubmitButton";
 import { useEffect } from "react";
 import type { Inbox as Contents } from "@allegedly/contracts";
 import { markAllSeen, markSeen } from "@/app/desk/inbox-actions";
@@ -43,7 +44,7 @@ export function Inbox({ inbox }: { inbox: Contents | null }) {
     <>
       {inbox.items.some((item) => news(item).length) && (
         <form action={markAllSeen.bind(null, inbox.asOf)}>
-          <button className="text-link inbox-clear">Mark all as read</button>
+          <SubmitButton className="text-link inbox-clear" pendingLabel="Marking as read…">Mark all as read</SubmitButton>
         </form>
       )}
       <ul className="inbox">
