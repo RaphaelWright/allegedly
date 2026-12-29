@@ -405,3 +405,8 @@
   text-decoration: underline;
   overflow-wrap: anywhere;
 }
+.seal .seal-mark {
+  max-width: 340px;
+  font-size: 14px;
+  text-align: center;
+}

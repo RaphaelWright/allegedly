@@ -30,6 +30,7 @@ import {
   type Social,
   type StoryDocument,
   type StorySlide,
+  type Watermark,
 } from "@allegedly/contracts";
 import { Subject, WorkOSGuard } from "./auth.js";
 import { LiveHub, room } from "./live.js";
@@ -42,6 +43,7 @@ export type Visit = {
   gistId: string;
   ownerId: string;
   can: { react: boolean; comment: boolean };
+  watermark: Watermark;
   version: number;
   story: StoryDocument;
 };

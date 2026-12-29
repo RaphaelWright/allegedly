@@ -69,6 +69,7 @@ export function Invitation({
   token,
   needsPin,
   needsName,
+  watermark,
   state: arrived,
   spill,
   friend,
@@ -188,6 +189,12 @@ export function Invitation({
               maxLength={8}
             />
           </label>
+        )}
+        {watermark && (
+          <p className="seal-mark">
+            Your copy will have a code on it, and your name if you give one, so
+            whoever sent this can tell whose screenshot got out.
+          </p>
         )}
         <p role="alert">{error}</p>
         <button className="button" disabled={busy}>

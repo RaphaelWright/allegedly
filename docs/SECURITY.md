@@ -10,6 +10,8 @@ Every guest request checks that the link is on, unexpired and leads to a publish
 
 Text and images already loaded in an open tab cannot be recalled, and screenshots cannot be prevented. Scratch and envelope text is in the document sent to every guest. The sharing page says so.
 
+A link can mark each guest's copy with the name they gave and a code, the first eight characters of their session ID. That ID opens nothing without its token or account. Guests are told before the story opens. The mark is drawn by the page, so it discourages leaks and helps trace them but proves nothing: anyone can crop it, edit it out, fake another code, read the page data or save a picture on its own, unmarked. New links have it on. Links made before it existed have it off, because their guests were never told.
+
 Tokens travel to Nest in headers. Next.js request logging skips /g in development. Hosting providers may log request paths, which include the token, so restrict or filter access logs before launch. /g sends noindex, no-referrer and no-store. robots.txt must not block /g, or crawlers never see noindex. Do not add analytics to /g.
 
 Votes, reactions and comments pass the same checks as the story. A guest sends the version they are viewing and gets 409 after a republish, so an old page cannot vote on a different poll. Guests post at most 5 comments a minute and 50 in total. A link keeps at most 500 browsers and forgets idle ones first. Commenter names are chosen by the guest and are not verified. Comment text is never logged. Sending comments to the end of the story avoids spoilers but does not hide them from someone inspecting the page data.
@@ -76,7 +78,7 @@ AdminGuard runs after WorkOSGuard on every /v1/admin route, and a test calls eac
 
 WorkOSGuard looks up the account on every signed-in request, so a suspension works at once and not when the session ends. Someone suspended can still open other people's links as a guest without an account, or sign up again with another email address.
 
-A report holds no guest session or IP address. Report emails go to the address in legal.ts with the reason only.
+A report from a guest holds no guest session or IP address. A leak report comes from the creator and points at the guest whose code they typed, searched only among that story's guests. An admin can suspend that guest's account from the report, if they kept the story on their Desk. Creators can file five a day per story, counted apart so they cannot use up the room for reports about them. Report emails go to the address in legal.ts with the reason only.
 
 ## Push notifications
 

@@ -156,3 +156,9 @@ Headless Chrome ran a production build with stand-in storage, a slowed connectio
 ## Pinch to zoom a case board
 
 Headless Chrome with simulated fingers at 390px, on a production build, for the squad's board and a viewing link: pinching both ways around a fixed point, both limits, two-finger panning, one-finger scrolling, a pinch that starts during a scroll or on a pin, dragging a pin while zoomed, tapping a clue, and the page itself staying put. The picture upload checks passed again on the same build.
+
+## Marked copies and leak reports
+
+All 143 API tests passed on disposable PostgreSQL with twenty migrations. The three new ones cover the notice, different codes per guest, switching the mark off, matching a code only within its story, reporting after unpublishing, suspending only the guest named, and both limits.
+
+Headless Chrome ran the web app, API and admin panel in development mode with locally signed sessions: the notice before opening, approval, a name containing HTML, taps passing through the mark, the mark switched off and on in an open story, a mistyped code, a matched leak and the report in the panel. The story fits at 320 and 1280px, the sharing page at 320px and the panel at 390px. Email was off. Axe was not run.

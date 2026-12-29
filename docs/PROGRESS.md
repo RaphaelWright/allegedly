@@ -275,3 +275,16 @@ Both agents share ownership. The previous design and backend assignments describ
 - [x] All 140 API tests passed on a disposable PostgreSQL, with typecheck, lint and the production build. The limits were also checked over HTTP against a local API. No database changes.
 - [ ] WEB_KEY is not set anywhere yet. Not tried on Cloudflare, Railway or real R2.
 - [ ] Live connections have no limit per visitor.
+
+## 2026-12-29 · Marked copies and leak reports
+
+- [x] A link can mark each guest's copy with their name and a code. On for new links, off for existing ones, changeable at any time, and live in open stories. Code: src/features/guest/Watermark.tsx, enter in guests.ts.
+- [x] Creators see each guest's code on the sharing page and can report a leak there, also after unpublishing. Code: ReportLeak.tsx, reportLeak in sharing.ts.
+- [x] The admin panel shows where the copy was, whose code it carried, and their account if there is one. Changed in the allegedly-admin repository.
+- [x] /privacy describes both.
+- [x] All 143 API tests, typecheck and lint passed. See TESTING.md for the browser checks.
+- [ ] Migration 202612290004_leaks is tested on disposable PostgreSQL only. Apply it to Neon development and production before pushing.
+- [x] /terms bans passing on copies of a private story without permission, except to report it, get help or advice, or where the law allows or requires it. Added at the owner's request.
+- [ ] Tell people with an account about the new rule before it takes effect, as /terms promises.
+- [ ] Pictures saved on their own carry no mark.
+- [ ] Not tried with real sign-in, Safari or a physical phone.

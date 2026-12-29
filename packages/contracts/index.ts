@@ -145,6 +145,8 @@ export const linkInput = z.strictObject({
   approval: z.boolean().default(false),
   reactions: z.boolean().default(true),
   comments: z.boolean().default(true),
+  /** Marks each guest's copy with their name and code. */
+  watermark: z.boolean().default(true),
 });
 /** What can still change after a link is sent. */
 export const linkSettings = z
@@ -152,6 +154,7 @@ export const linkSettings = z
     approval: z.boolean(),
     reactions: z.boolean(),
     comments: z.boolean(),
+    watermark: z.boolean(),
   })
   .partial();
 export const guestInput = z.strictObject({ status: z.enum(["in", "removed"]) });
@@ -172,6 +175,7 @@ export const shareLink = z.object({
   approval: z.boolean().default(false),
   reactions: z.boolean().default(true),
   comments: z.boolean().default(true),
+  watermark: z.boolean().default(false),
   /** The newest guests. guestCount includes any left out. */
   guests: z.array(linkGuest).default([]),
   guestCount: z.number().int().default(0),
@@ -193,6 +197,8 @@ export const newLink = z.object({ id: z.uuid(), token: secretToken });
 export const guestInvitation = z.object({
   needsPin: z.boolean(),
   needsName: z.boolean().default(false),
+  /** Said before the story opens, so nobody is marked without knowing. */
+  watermark: z.boolean().default(false),
   state: z.enum(["new", "in", "waiting", "removed"]).default("new"),
 });
 const guestName = z.string().trim().min(1).max(30);
@@ -281,17 +287,24 @@ export const social = z.object({
   ),
 });
 export type Social = z.infer<typeof social>;
+/** What is written across this guest's copy. Null when the link has it off. */
+const watermark = z
+  .object({ name: z.string().nullable(), code: z.string() })
+  .nullable()
+  .default(null);
+export type Watermark = z.infer<typeof watermark>;
 export const guestStory = z.object({
   version,
   document: z.unknown(),
   social,
+  watermark,
   /** The slide to pick up from, or null for the beginning. */
   resume: z.string().nullable().default(null),
   /** On a signed-in friend's Desk. */
   kept: z.boolean().default(false),
 });
 /** What a ping tells an open story to fetch again. */
-export const guestSocial = z.object({ version, social });
+export const guestSocial = z.object({ version, social, watermark });
 /** A pass for one live connection. */
 export const liveTicket = z.object({ url: z.url(), ticket: secretToken });
 /** The slide on screen, or null at the end. */

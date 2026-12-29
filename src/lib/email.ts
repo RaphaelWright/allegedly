@@ -127,6 +127,13 @@ export const changedEmail = (url: string): Email => ({
   note: "The button lets you set a new password straight away.",
 });
 
+/** Where an admin opens a report. Nothing without ADMIN_URL. */
+export function reportUrl(id: string) {
+  const panel = process.env.ADMIN_URL;
+  return panel && URL.canParse(panel)
+    ? new URL("/reports/" + id, panel).href
+    : undefined;
+}
 /** For whoever runs the site. Says why, and nothing the story contains. */
 export const reportEmail = (reason: string, url?: string): Email => ({
   subject: "A story was reported on Allegedly",

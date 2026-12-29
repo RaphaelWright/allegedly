@@ -37,7 +37,7 @@ export const faq = [
   ],
   [
     "Can people screenshot my stories?",
-    "Yes. Assume anyone who can view a story can save or share what they see. Get permission before including someone else’s details.",
+    "Yes. Assume anyone who can view a story can save or share what they see. You can mark each guest’s copy with their name and a code, which helps you tell whose got out but doesn’t stop anyone. Get permission before including someone else’s details.",
   ],
   [
     "When can I start using it?",

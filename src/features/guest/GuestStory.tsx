@@ -6,6 +6,7 @@ import {
   guestSocial,
   type Social,
   type StoryDocument,
+  type Watermark as Mark,
 } from "@allegedly/contracts";
 import {
   keepStory,
@@ -20,6 +21,7 @@ import { StoryPlayer } from "../story/StoryPlayer";
 import { Comments } from "./Comments";
 import { guestMedia } from "./media";
 import { Stickers } from "./Stickers";
+import { Watermark } from "./Watermark";
 
 const errors = {
   gone: "This link has been turned off, so that didn’t count.",
@@ -40,6 +42,7 @@ export function GuestStory({
   story,
   version,
   social: initial,
+  watermark,
   resume,
   kept,
   friend = false,
@@ -49,6 +52,7 @@ export function GuestStory({
   story: StoryDocument;
   version: number;
   social: Social;
+  watermark: Mark;
   resume: string | null;
   kept: boolean;
   friend?: boolean;
@@ -58,6 +62,7 @@ export function GuestStory({
   const [start, setStart] = useState(Math.max(0, saved));
   const [desk, setDesk] = useState(kept);
   const [social, setSocial] = useState(initial);
+  const [mark, setMark] = useState(watermark);
   const [index, setIndex] = useState(start);
   const [error, setError] = useState("");
   const [busy, run] = useTransition();
@@ -75,6 +80,7 @@ export function GuestStory({
         return setClosed(true);
       if (!response.ok) return;
       const now = guestSocial.parse(await response.json());
+      setMark(now.watermark);
       if (now.version !== version) setStale(true);
       else if (before === saves.current) setSocial(now.social);
     } catch {
@@ -141,6 +147,7 @@ export function GuestStory({
         story={story}
         load={load}
         onSlide={show}
+        mark={mark && <Watermark {...mark} />}
         polls={{
           votes: Object.fromEntries(polls.map(([id, p]) => [id, p.choice])),
           counts: Object.fromEntries(polls.map(([id, p]) => [id, p.counts])),
@@ -211,6 +218,13 @@ export function GuestStory({
             ? "Votes and stickers are counted without your name."
             : "Votes are counted without your name."}
           {social.can.comment && " Comments open at the end, so no spoilers."}
+          {mark && (
+            <>
+              <br />
+              This copy is marked as yours{mark.name && ", " + mark.name}. Code{" "}
+              {mark.code}. Whoever sent it can match the code to you.
+            </>
+          )}
         </p>
       ) : (
         social.can.comment && (

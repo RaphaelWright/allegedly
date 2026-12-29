@@ -64,6 +64,11 @@ export default function Page() {
         </li>
         <li>attack people for who they are</li>
         <li>pretend to be someone else to deceive people</li>
+        <li>
+          pass on screenshots or copies of someone’s private story without their
+          permission, unless you’re reporting it, getting help or advice, or the
+          law allows or requires it
+        </li>
         <li>break the law, or help someone else to</li>
         <li>
           get around PINs or approvals, break into accounts, or overload the

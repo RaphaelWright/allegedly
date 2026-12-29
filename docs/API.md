@@ -21,7 +21,7 @@ The Nest API uses /v1. The web server forwards a verified session access token a
 | POST /v1/drafts/:id/publish | Publish a draft revision |
 | DELETE /v1/drafts/:id/publish | Unpublish and end guest sessions |
 | POST /v1/drafts/:id/links | Create a link. The only response with its token |
-| PATCH /v1/drafts/:id/links/:linkId | Change approval, reactions or comments on a link |
+| PATCH /v1/drafts/:id/links/:linkId | Change approval, reactions, comments or the watermark on a link |
 | POST /v1/live | A single-use ticket for the creator's live connection |
 | GET /v1/shared | Kept stories that still open, with the saved place |
 | DELETE /v1/shared/:id | Take a story off the Desk |
@@ -29,6 +29,7 @@ The Nest API uses /v1. The web server forwards a verified session access token a
 | PUT /v1/inbox/seen | Mark one gist, or all, as read up to a moment |
 | PUT /v1/drafts/:id/guests/:guestId | Let a guest in, or remove them and their answers |
 | DELETE /v1/drafts/:id/links/:linkId | Turn a link off permanently |
+| POST /v1/drafts/:id/leaks | Report a copy that got out, and learn whose code was on it. Works after unpublishing. 429 after 5 in a day |
 | GET /v1/drafts/:id/responses | Vote totals, reactions and comments |
 | DELETE /v1/drafts/:id/comments/:commentId | Delete any comment on an owned gist |
 | POST /v1/drafts/:id/comments/:commentId/replies | Reply to a comment as the storyteller |

@@ -21,3 +21,5 @@ Migration 202612280001_push adds PushDevice, one row per browser that asked for 
 Migration 202612290002_board_links adds CaseFile.viewHash, the hash of the current viewing link. It only adds, so the previous API keeps working after it runs.
 
 Migration 202612290003_board_views adds CaseFile.viewCount, how often the current viewing link was opened. It only adds, so the previous API keeps working after it runs.
+
+Migration 202612290004_leaks adds Invitation.watermark, off for existing links, and Report.place, code and guestId for leaks. It only adds, so the previous API keeps working after it runs. Deleting a guest session keeps the report without the tie.

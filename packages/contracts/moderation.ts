@@ -29,6 +29,36 @@ export const filedReport = z.object({
   email: z.boolean().default(true),
 });
 
+/**
+ * The code marked across a guest's copy of a story. It is the start of their
+ * session ID, which opens nothing by itself.
+ */
+export const guestCode = (session: string) =>
+  (session.slice(0, 4) + "-" + session.slice(4, 8)).toUpperCase();
+/** The reason stored for a leak. Guests cannot pick it when they report. */
+export const leakReason = "leak";
+/** A creator says a guest passed on a copy of their story. */
+export const leakInput = z.strictObject({
+  /** A link, or where they saw it in their own words. */
+  place: z.string().trim().min(1).max(500),
+  /** Read off the copy. Spaces, dashes and small letters are fine. */
+  code: z
+    .string()
+    .max(40)
+    .transform((typed) => typed.replace(/[^\p{L}\p{N}]/gu, "").toUpperCase())
+    .pipe(z.string().regex(/^[0-9A-F]{8}$/))
+    .nullable()
+    .default(null),
+  details: z.string().trim().max(2000).default(""),
+  /** Only for a reply. Erased when the report is closed. */
+  email: z.email().max(254).nullable().default(null),
+});
+export const filedLeak = z.object({
+  id: z.uuid(),
+  /** Whose copy the code belongs to. Null when it matches nobody. */
+  guest: z.object({ name: z.string().nullable() }).nullable(),
+});
+
 /** Sent with a 403 on every signed-in route while an account is suspended. */
 export const suspendedRefusal = z.object({ reason: z.literal("suspended") });
 export const standing = z.object({

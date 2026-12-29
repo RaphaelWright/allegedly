@@ -322,11 +322,11 @@ export class AdminService {
   private async about(
     tx: Prisma.TransactionClient,
     reportId: string | null,
-    gist: Prisma.GistWhereInput,
+    about: Prisma.ReportWhereInput,
   ) {
     if (!reportId) return null;
     const found = await tx.report.findFirst({
-      where: { id: reportId, gist },
+      where: { AND: [{ id: reportId }, about] },
       select: { version: true },
     });
     if (!found) throw new BadRequestException("That report is about another.");
@@ -346,7 +346,7 @@ export class AdminService {
         select: { ownerId: true, publishedId: true },
       });
       if (!gist) throw new NotFoundException();
-      const reported = await this.about(tx, input.report, { id });
+      const reported = await this.about(tx, input.report, { gistId: id });
       const found = await tx.storyVersion.findFirst({
         where: {
           gistId: id,
@@ -437,7 +437,7 @@ export class AdminService {
     const ownerId = await this.db.$transaction(async (tx) => {
       const gist = await this.holdGist(tx, id);
       if (gist.removedAt) throw new ConflictException("Already taken down.");
-      await this.about(tx, reportId, { id });
+      await this.about(tx, reportId, { gistId: id });
       await tx.gist.update({
         where: { id },
         data: { removedAt: new Date(), removedReason: message },
@@ -509,7 +509,10 @@ export class AdminService {
       if (isAdmin(user.subject))
         throw new ConflictException("Admins cannot be suspended.");
       if (user.suspendedAt) throw new ConflictException("Already suspended.");
-      await this.about(tx, reportId, { ownerId: id });
+      await this.about(tx, reportId, {
+        // Whoever made the story, or whoever a leaked copy belonged to.
+        OR: [{ gist: { ownerId: id } }, { guest: { userId: id } }],
+      });
       await tx.user.update({
         where: { id },
         data: { suspendedAt: new Date(), suspendedReason: message },
@@ -569,7 +572,19 @@ export class AdminService {
   async report(id: string) {
     const found = await this.db.report.findUnique({
       where: { id },
-      select: { ...reportFields, details: true },
+      select: {
+        ...reportFields,
+        details: true,
+        place: true,
+        code: true,
+        guest: {
+          select: {
+            name: true,
+            removedAt: true,
+            user: { select: { ...person, suspendedAt: true } },
+          },
+        },
+      },
     });
     if (!found) throw new NotFoundException();
     const gist =
@@ -578,10 +593,23 @@ export class AdminService {
         where: { id: found.gistId },
         select: storyFields(),
       }));
-    const { details, ...row } = found;
+    const { details, place, code, guest, ...row } = found;
     return {
       ...report(row),
       details,
+      place,
+      code,
+      /** Known by an account only if they kept the story on their Desk. */
+      guest: guest && {
+        name: guest.name,
+        removed: guest.removedAt !== null,
+        account: guest.user && {
+          id: guest.user.id,
+          username: guest.user.username,
+          displayName: guest.user.displayName,
+          suspended: guest.user.suspendedAt !== null,
+        },
+      },
       email: found.email,
       about: gist ? story(gist) : null,
       actions: await this.history({ reportId: id }),

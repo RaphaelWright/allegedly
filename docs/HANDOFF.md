@@ -23,6 +23,7 @@
 - Voice notes: recording and conversion in src/components/workspace/VoiceRecorder.tsx and voice.ts, encoding in apps/api/src/voice.ts, playback in src/features/story/VoiceNote.tsx.
 - Detective Mode: packages/contracts/cases.ts, apps/api/src/cases.ts, copy() and thumbnail() in receipts.ts, src/features/cases, src/app/desk/case-actions.ts, /desk/cases, /desk/cases/:id and /desk/join/:token. An invite is held through sign-in by src/lib/case-invite.ts. Viewing links: BoardController in cases.ts, src/lib/board.ts, /b/:token, and BoardView and ShareBoard in src/features/cases.
 - Reports and moderation: packages/contracts/moderation.ts, report in guests.ts, apps/api/src/admin.ts and evidence.ts, /g/:token/report, /suspended, and the allegedly-admin repository.
+- Marked copies and leaks: src/features/guest/Watermark.tsx, guestCode and leakInput in moderation.ts, reportLeak in sharing.ts, ReportLeak.tsx, and the report page in allegedly-admin.
 - App install and notifications: apps/api/src/push.ts, src/app/manifest.ts, public/sw.js, /desk/push, and Pwa, Alerts, SignOut, push.ts and install.ts in src/components/workspace.
 - Shared renderer and player: src/features/story. Gistboard: src/features/gistboard, saved in Gist.brief. Routes: /desk/gists/:id and /desk/gists/:id/spill.
 
@@ -35,6 +36,8 @@ Run `npm run build -w @allegedly/contracts`, `npm run generate -w @allegedly/api
 Neon project lucky-smoke-97599233 is linked and both connections were checked from this machine. Local work uses the non-expiring development branch, which has all nineteen migrations. Production has the same nineteen and holds real accounts. Apply new migrations there before pushing code that needs them, and never migrate it without the owner’s approval.
 
 WorkOS is configured and the custom account pages in src/app/(auth) work against staging. Account emails go through Resend. The owner still needs to set RESEND_API_KEY, turn off the default WorkOS emails and verify a sending domain. See AUTHENTICATION.md. R2 is configured and upload, processing, signed reads and deletion were checked against the real bucket. Its CORS rule allows uploads from http://localhost:3000, and browser uploads were checked. That is the development bucket. Production has its own. See ENVIRONMENT.md.
+
+Migration 202612290004_leaks is on neither branch yet. It must reach production before the code that needs it is pushed.
 
 ## Test deployment
 

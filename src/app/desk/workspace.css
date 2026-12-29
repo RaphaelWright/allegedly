@@ -868,3 +868,18 @@
   text-decoration: underline;
   overflow-wrap: anywhere;
 }
+.share textarea {
+  width: 100%;
+  padding: 10px;
+  border: 2px solid;
+  border-radius: 0;
+  background: white;
+  font: inherit;
+}
+.leak-error {
+  font-weight: 700;
+  color: #9b143a;
+}
+.leak-error:empty {
+  display: none;
+}

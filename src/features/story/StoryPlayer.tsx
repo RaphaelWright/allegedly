@@ -19,6 +19,7 @@ export function StoryPlayer({
   onSlide,
   ending,
   polls,
+  mark,
   start = 0,
 }: {
   story: StoryDocument;
@@ -27,6 +28,8 @@ export function StoryPlayer({
   onSlide?: (index: number) => void;
   /** An extra page after the last slide. */
   ending?: ReactNode;
+  /** Laid over every slide, but not the ending. Must let taps through. */
+  mark?: ReactNode;
   /** The slide to open on. */
   start?: number;
   polls?: {
@@ -91,6 +94,7 @@ export function StoryPlayer({
         ) : (
           <div className="story-ending">{ending}</div>
         )}
+        {slide && mark}
       </div>
       <div className="story-controls">
         <button disabled={!step} onClick={() => go(-1)}>

@@ -1,13 +1,17 @@
 "use server";
 import { revalidatePath } from "next/cache";
 import {
+  filedLeak,
   guestInput,
+  leakInput,
   linkInput,
   linkSettings,
   newLink,
   replyInput,
 } from "@allegedly/contracts";
 import { z } from "zod";
+import { legal } from "@/app/(legal)/legal";
+import { reportEmail, reportUrl, sendEmail } from "@/lib/email";
 import { workspace, WorkspaceError } from "@/lib/workspace";
 
 type Result = { error?: string };
@@ -111,6 +115,49 @@ export async function turnOffLink(id: string, link: string): Promise<Result> {
     await workspace(gist(id) + "/links/" + z.uuid().parse(link), "DELETE");
     return {};
   }, {});
+}
+/** Tell the admins a copy got out, and the creator whose copy it was. */
+export async function reportLeak(
+  id: string,
+  input: z.input<typeof leakInput>,
+): Promise<{ error: string } | { guest: z.infer<typeof filedLeak>["guest"] }> {
+  const parsed = leakInput.safeParse(input);
+  if (!parsed.success) {
+    const wrong = parsed.error.issues[0]?.path[0];
+    return {
+      error:
+        wrong === "code"
+          ? "That code should be 8 letters and numbers, like 1A2B-3C4D. Leave it empty if you can’t read it."
+          : wrong === "email"
+            ? "Check the email address, or leave it empty."
+            : "Say where you saw it first.",
+    };
+  }
+  const result = await change(
+    async () =>
+      filedLeak.parse(
+        await (await workspace(gist(id) + "/leaks", "POST", parsed.data)).json(),
+      ),
+    {
+      404: "That story has been deleted.",
+      409: "This story was never published, so nobody has a copy.",
+      429: "That’s five reports about this story today, and we have them all. If there’s more, email us.",
+    },
+  );
+  if ("error" in result) return result;
+  // The report is already saved, and sendEmail never throws.
+  await sendEmail(
+    legal.contact,
+    reportEmail(
+      "a creator says a copy of their story got out",
+      reportUrl(result.id),
+    ),
+    {
+      origin: process.env.SITE_URL || "http://localhost:3000",
+      once: "report/" + result.id,
+    },
+  );
+  return { guest: result.guest };
 }
 export async function deleteComment(form: FormData) {
   const comment = z.uuid().parse(form.get("comment"));

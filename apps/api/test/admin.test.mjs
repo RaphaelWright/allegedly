@@ -133,13 +133,13 @@ const gist = async (text = "First version.", image) => {
   const { id } = await users.save(owner, { title: "Secret title" });
   await write(id, text, image);
   await publish(id);
-  const { token } = await sharing.createLink(owner, id, {
+  const { id: linkId, token } = await sharing.createLink(owner, id, {
     label: "Group chat",
     pin: null,
     days: null,
   });
   const { session } = await guests.open(token, undefined, { pin: null });
-  return { id, token, session };
+  return { id, linkId, token, session };
 };
 const complaint = (extra = {}) => ({
   reason: "private",
@@ -356,7 +356,7 @@ test("taking a story down closes it until it is put back", async () => {
 
 test("a taken-down story leaves nobody waiting in the Inbox", async () => {
   const { id } = await gist();
-  const { token } = await sharing.createLink(owner, id, {
+  const { id: linkId, token } = await sharing.createLink(owner, id, {
     label: "Door",
     pin: null,
     days: null,
@@ -442,4 +442,81 @@ test("closing a report erases the address and keeps the record", async () => {
   assert.equal(left.about, null);
   assert.equal(left.actions[0].kind, "close-report");
   assert.equal(left.actions[0].story, id);
+});
+
+test("a creator can report a leak and learn whose copy it was", async () => {
+  const { id, linkId, token, session } = await gist();
+  await sharing.changeLink(owner, id, linkId, { watermark: true });
+  const { watermark } = await guests.story(token, session);
+  const leak = (extra) => ({
+    place: "A group chat",
+    details: "[test] leak",
+    ...extra,
+  });
+  await assert.rejects(sharing.reportLeak(friend, id, leak()), { status: 404 });
+  for (const bad of [{}, leak({ place: " " }), leak({ code: "nope" })])
+    await assert.rejects(sharing.reportLeak(owner, id, bad), { status: 400 });
+  // Someone else's story cannot be used to look a code up.
+  const other = await gist();
+  assert.equal(
+    (await sharing.reportLeak(owner, other.id, leak({ code: watermark.code })))
+      .guest,
+    null,
+  );
+
+  await guests.keep(token, session, friend);
+  // Creators often shut everything first.
+  await sharing.revokeLink(owner, id, linkId);
+  await sharing.unpublish(owner, id);
+  const typed = " " + watermark.code.toLowerCase().replace("-", " ") + " ";
+  const { id: filed, guest } = await sharing.reportLeak(
+    owner,
+    id,
+    leak({ code: typed, email: "a@example.org" }),
+  );
+  assert.deepEqual(guest, { name: watermark.name });
+  const seen = await admin.report(filed);
+  assert.equal(seen.reason, "leak");
+  assert.equal(seen.place, "A group chat");
+  assert.equal(seen.code, watermark.code.replace("-", ""));
+  assert.equal(seen.guest.account.id, friendId);
+  assert.equal(seen.guest.removed, false);
+
+  // The report can back a suspension of that guest, but of nobody else.
+  const notice = { message: "Leaking.", report: filed };
+  const stranger = "user_" + randomUUID();
+  const { id: strangerId } = await users.user(stranger);
+  subjects.push(stranger);
+  await assert.rejects(admin.suspend(boss, strangerId, notice), {
+    status: 400,
+  });
+  await admin.suspend(boss, friendId, notice);
+  assert.equal((await admin.report(filed)).guest.account.suspended, true);
+  await admin.reinstate(boss, friendId, { note: "Test over" });
+
+  await admin.closeReport(boss, filed, { outcome: "acted", note: "Done" });
+  assert.equal((await admin.report(filed)).email, null);
+});
+
+test("leaks have their own limit and leave room for other reports", async () => {
+  const { id, token } = await gist();
+  const filed = await Promise.allSettled(
+    Array.from({ length: 8 }, () =>
+      sharing.reportLeak(owner, id, { place: "x", details: "[test]" }),
+    ),
+  );
+  assert.equal(filed.filter((f) => f.status === "fulfilled").length, 5);
+  assert.ok(filed.every((f) => f.value || f.reason.status === 429));
+  const others = await Promise.allSettled(
+    Array.from({ length: 21 }, () => guests.report(token, complaint())),
+  );
+  assert.equal(others.filter((f) => f.status === "fulfilled").length, 20);
+  // Guests cannot pass a report off as a leak.
+  await assert.rejects(guests.report(token, complaint({ reason: "leak" })), {
+    status: 400,
+  });
+  const { id: draft } = await users.save(owner, { title: "Never out" });
+  await assert.rejects(sharing.reportLeak(owner, draft, { place: "x" }), {
+    status: 409,
+  });
 });

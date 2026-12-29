@@ -197,3 +197,11 @@ Openings are counted by the page, not the server, because chat apps load a link 
 Limits live in the API, because anyone can call it without the web app. They are held in memory, like LiveHub, so nothing about a visitor is stored and no provider was added. The numbers are generous because phone networks put many people behind one address.
 
 Urgent reports are never refused because of what others sent. Otherwise someone could use up a story's reports to protect it.
+
+## 2026-12-29 · Marked copies and leak reports
+
+The owner asked for a way to block or report screenshots. A browser cannot block or detect them, so nothing here claims to. Tricks such as blurring the page when it loses focus were left out, because they miss phone cameras and bother everyone else.
+
+Instead, each guest's copy carries their name and a code. The code is the start of the session ID, so nothing new is stored about a guest. Guests are told before they open the story, which is also what makes it a deterrent.
+
+Leaks go to the same queue as other reports, with the reason "leak", which guests cannot pick. The panel offers no takedown or suspension of the creator there, since they are the one asking for help.

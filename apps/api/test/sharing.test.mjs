@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
 import { Readable } from "node:stream";
 import { after, before, test } from "node:test";
+import { guestCode } from "@allegedly/contracts";
 import { GuestService } from "../dist/guests.js";
 import { ReceiptService } from "../dist/receipts.js";
 import { SharingService } from "../dist/sharing.js";
@@ -277,6 +278,7 @@ test("a guest on an approval link waits until the creator lets them in", async (
   assert.deepEqual(await guests.arrive(token), {
     needsPin: true,
     needsName: true,
+    watermark: true,
     state: "new",
   });
   await assert.rejects(come(token, "Ama"), { status: 401 });
@@ -286,6 +288,7 @@ test("a guest on an approval link waits until the creator lets them in", async (
   assert.deepEqual(await guests.arrive(token, session), {
     needsPin: false,
     needsName: false,
+    watermark: true,
     state: "waiting",
   });
   for (const attempt of [
@@ -375,6 +378,34 @@ test("reactions and comments can be switched off for one link", async () => {
   assert.ok(!(await says(loud.token, b, "Hidden words")));
   await sharing.changeLink(owner, id, loud.id, { comments: true });
   assert.ok(await says(loud.token, b, "Hidden words"));
+});
+
+test("a marked link tells guests first, then marks each copy differently", async () => {
+  const id = await gist();
+  const marked = await link(id);
+  const plain = await link(id, { watermark: false });
+  assert.equal((await guests.arrive(marked.token)).watermark, true);
+  assert.equal((await guests.arrive(plain.token)).watermark, false);
+  const [a, b, c] = [
+    await come(marked.token),
+    await come(marked.token),
+    await come(plain.token),
+  ];
+  const mark = async (token, session) =>
+    (await guests.story(token, session)).watermark;
+  const first = await mark(marked.token, a);
+  assert.match(first.code, /^[0-9A-F]{4}-[0-9A-F]{4}$/);
+  assert.notEqual(first.code, (await mark(marked.token, b)).code);
+  assert.deepEqual(await mark(marked.token, a), first);
+  assert.equal(await mark(plain.token, c), null);
+  // The creator finds the same code beside the guest.
+  const { links } = await sharing.detail(owner, id);
+  const listed = links.find((l) => l.id === marked.id);
+  assert.equal(listed.watermark, true);
+  assert.ok(listed.guests.some((g) => guestCode(g.id) === first.code));
+  // Switching it reaches stories that are already open.
+  await sharing.changeLink(owner, id, marked.id, { watermark: false });
+  assert.equal((await guests.current(marked.token, a)).watermark, null);
 });
 
 test("changing approval later spares guests inside and frees those waiting", async () => {

@@ -107,6 +107,11 @@ export default function Page() {
         in a small group they might guess. We don’t show them how far you got.
         Other people on the same link can see your name and comments.
       </p>
+      <p>
+        If the link marks its copies, your name and a code made for this browser
+        are written across the story on your screen. Whoever sent it can see
+        which guest a code belongs to. The page tells you before you open it.
+      </p>
 
       <h2>If you report a story</h2>
       <p>
@@ -115,6 +120,15 @@ export default function Page() {
         report, then erase it from there. We don’t record who you are otherwise,
         and we never tell the person who made the story who reported it, or that
         anyone did.
+      </p>
+
+      <h2>If someone reports a leak</h2>
+      <p>
+        Whoever made a story can tell us that a copy of it got out. We keep
+        where they saw it, the code on the copy, what they write, and their
+        email address until we close the report. If the code matches a guest, we
+        can see the name that guest gave, and their account if they kept the
+        story on their Desk. We don’t tell the guest about the report.
       </p>
 
       <h2>Who else can see things</h2>

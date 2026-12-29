@@ -23,8 +23,10 @@ import {
   UseGuards,
 } from "@nestjs/common";
 import {
+  guestCode,
   guestEntry,
   guestRefusal,
+  leakReason,
   readStory,
   reportInput,
   secretToken,
@@ -163,7 +165,7 @@ export class GuestService {
   /** Admit a guest and load the version they are allowed to see. */
   private async enter(token: unknown, session: unknown): Promise<Visit> {
     const { invitation, guest } = await this.known(token, session);
-    const { gistId, reactions, comments } = invitation;
+    const { gistId, reactions, comments, watermark } = invitation;
     if (guest.waiting) throw refuse("waiting");
     const version = await this.db.storyVersion.findFirst({
       where: { publishedFor: { id: gistId } },
@@ -174,17 +176,21 @@ export class GuestService {
       gistId,
       ownerId: invitation.gist.ownerId,
       can: { react: reactions, comment: comments },
+      watermark: watermark
+        ? { name: guest.name, code: guestCode(guest.id) }
+        : null,
       version: version.number,
       story: readStory(version.document),
     };
   }
 
   async arrive(token: unknown, session: unknown) {
-    const { id, pinHash, approval } = await this.invitation(token);
+    const { id, pinHash, approval, watermark } = await this.invitation(token);
     const guest = await this.session(id, session);
     return {
       needsPin: pinHash !== null && !guest,
       needsName: approval && !guest,
+      watermark,
       state: !guest
         ? "new"
         : guest.removedAt
@@ -307,6 +313,7 @@ export class GuestService {
       version: visit.version,
       document: visit.story,
       social: await this.social.view(visit),
+      watermark: visit.watermark,
       resume:
         visit.story.slides[(stepOf(visit.story, visit.guest.slideKey) ?? 0) - 1]
           ?.id ?? null,
@@ -317,7 +324,11 @@ export class GuestService {
   /** The parts of a story that change while it is open. */
   async current(token: unknown, session: unknown) {
     const visit = await this.enter(token, session);
-    return { version: visit.version, social: await this.social.view(visit) };
+    return {
+      version: visit.version,
+      social: await this.social.view(visit),
+      watermark: visit.watermark,
+    };
   }
 
   /** Waiting guests only hear about their own place at the door. */
@@ -396,6 +407,8 @@ export class GuestService {
           gistId,
           // Counted apart, so a pile of one never hides the other.
           urgent,
+          // Creators file these, and must not use up the room for others.
+          reason: { not: leakReason },
           createdAt: { gt: new Date(Date.now() - day) },
         },
       });

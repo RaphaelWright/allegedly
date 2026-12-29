@@ -15,6 +15,7 @@ import {
 } from "@/app/desk/share-actions";
 import { date, useDevice } from "./device";
 import { FreshLink } from "./FreshLink";
+import { ReportLeak } from "./ReportLeak";
 import { Guests, LinkSettings, Switches, switches } from "./Guests";
 
 const failed = "That didn’t go through. Check your connection and try again.";
@@ -271,11 +272,14 @@ export function Share({
             People on the same link see each other’s comments, but not the other
             links’. Vote totals are shared across all of them. Anyone with a
             working link (and its PIN) can open this gist, and they can still
-            take screenshots. Scratch and envelope reveals are for drama, not
+            take screenshots. A marked copy shows whose it was, unless someone
+            edits the mark out or saves a picture on its own. Scratch and envelope reveals are for drama, not
             secrecy. Leave out real names and numbers.
           </p>
         </section>
       )}
+      {/* Still here once it is unpublished, which is often what comes first. */}
+      {state.links.length > 0 && <ReportLeak id={id} device={device} />}
     </div>
   );
 }

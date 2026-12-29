@@ -1,7 +1,7 @@
 "use server";
 import { filedReport, reportInput, reportReasons } from "@allegedly/contracts";
 import { legal } from "@/app/(legal)/legal";
-import { reportEmail, sendEmail } from "@/lib/email";
+import { reportEmail, reportUrl, sendEmail } from "@/lib/email";
 import { guestApi } from "@/lib/guest";
 
 export type Reported = { done?: boolean; error?: string };
@@ -39,14 +39,9 @@ export async function reportStory(
     );
     if (!worthAnEmail) return { done: true };
     // The report is already saved, so a lost email must not worry anyone.
-    const panel = process.env.ADMIN_URL;
-    const url =
-      panel && URL.canParse(panel)
-        ? new URL("/reports/" + id, panel).href
-        : undefined;
     await sendEmail(
       legal.contact,
-      reportEmail(reportReasons[parsed.data.reason], url),
+      reportEmail(reportReasons[parsed.data.reason], reportUrl(id)),
       {
         origin: process.env.SITE_URL || "http://localhost:3000",
         once: "report/" + id,

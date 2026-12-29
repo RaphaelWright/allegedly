@@ -19,12 +19,15 @@ import {
 import { ApiBearerAuth } from "@nestjs/swagger";
 import {
   guestInput,
+  leakInput,
+  leakReason,
   linkInput,
   linkSettings,
   publishInput,
   readStory,
 } from "@allegedly/contracts";
 import { Subject, WorkOSGuard } from "./auth.js";
+import { tooFast } from "./limits.js";
 import { LiveHub, room } from "./live.js";
 import { hashPin, hashToken, newToken } from "./secrets.js";
 import { keepReceipts } from "./stories.js";
@@ -33,6 +36,8 @@ import { Database, lockGist } from "./workspace.js";
 const day = 24 * 60 * 60 * 1000;
 const maxLinks = 20;
 const shownGuests = 100;
+/** Per story. */
+const leaksPerDay = 5;
 const takenDown = () => new ForbiddenException("This story was taken down.");
 
 /** What a creator does to publish a gist and hand out links to it. */
@@ -90,6 +95,7 @@ export class SharingService {
         approval: link.approval,
         reactions: link.reactions,
         comments: link.comments,
+        watermark: link.watermark,
         guestCount: link._count.sessions,
         guests: link.sessions.map((guest) => ({
           id: guest.id,
@@ -244,6 +250,64 @@ export class SharingService {
   }
 
   /**
+   * Tell the admins that a copy of this story got out. It also works once the
+   * story is unpublished or its links are off, which is what a creator does
+   * first. The guest is never told.
+   */
+  async reportLeak(subject: string, id: string, body: unknown) {
+    const parsed = leakInput.safeParse(body);
+    if (!parsed.success) throw new BadRequestException("Check the report.");
+    const { code } = parsed.data;
+    return this.db.$transaction(async (tx) => {
+      // Reports on one story take turns, so the limit cannot be outrun.
+      const gist = await lockGist(tx, subject, id);
+      const version = await tx.storyVersion.findFirst({
+        where: gist.publishedId ? { id: gist.publishedId } : { gistId: id },
+        orderBy: { number: "desc" },
+        select: { number: true },
+      });
+      if (!version) throw new ConflictException("It was never published.");
+      const recent = await tx.report.count({
+        where: {
+          gistId: id,
+          reason: leakReason,
+          createdAt: { gt: new Date(Date.now() - day) },
+        },
+      });
+      if (recent >= leaksPerDay) throw tooFast();
+      const start = code?.toLowerCase();
+      // Only this story's guests, so a code says nothing about anyone else's.
+      const matches = start
+        ? await tx.guestSession.findMany({
+            where: {
+              invitation: { gistId: id },
+              id: {
+                gte: start + "-0000-0000-0000-000000000000",
+                lte: start + "-ffff-ffff-ffff-ffffffffffff",
+              },
+            },
+            take: 2,
+            select: { id: true, name: true },
+          })
+        : [];
+      // Two guests sharing a code would mean blaming one of them by chance.
+      const guest = matches.length === 1 ? matches[0] : null;
+      const { id: filed } = await tx.report.create({
+        data: {
+          ...parsed.data,
+          reason: leakReason,
+          aboutMe: false,
+          gistId: id,
+          guestId: guest?.id ?? null,
+          version: version.number,
+        },
+        select: { id: true },
+      });
+      return { id: filed, guest: guest && { name: guest.name } };
+    });
+  }
+
+  /**
    * Turning a link off is permanent. Its guests' sessions stay because votes
    * and comments belong to them, but every guest request checks the link.
    */
@@ -303,6 +367,13 @@ export class SharingController {
     @Body() body: unknown,
   ) {
     return this.sharing.changeGuest(subject, id, guestId, body);
+  }
+  @Post("leaks") reportLeak(
+    @Subject() subject: string,
+    @Param("id", ParseUUIDPipe) id: string,
+    @Body() body: unknown,
+  ) {
+    return this.sharing.reportLeak(subject, id, body);
   }
   @Delete("links/:linkId") revokeLink(
     @Subject() subject: string,

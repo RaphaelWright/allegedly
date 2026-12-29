@@ -144,6 +144,9 @@ model Invitation {
   approval Boolean @default(false)
   reactions Boolean @default(true)
   comments Boolean @default(true)
+  // Writes each guest's name and code across the story. Off for links made
+  // before it existed, because their guests were never told.
+  watermark Boolean @default(false)
   sessions GuestSession[]
   createdAt DateTime @default(now())
   @@index([gistId, createdAt])
@@ -171,6 +174,7 @@ model GuestSession {
   votes PollVote[]
   reactions Reaction[]
   comments Comment[]
+  leaks Report[]
   @@index([invitationId, createdAt])
   @@index([userId, keptAt])
   @@schema("allegedly")
@@ -318,7 +322,8 @@ model CaseMessage {
 }
 
 // Someone with a private link says its story breaks the rules. Who they are is
-// not recorded, beyond an email address if they ask for a reply.
+// not recorded, beyond an email address if they ask for a reply. With the
+// reason "leak" it comes from the creator instead, about a copy of the story.
 model Report {
   id String @id @default(uuid()) @db.Uuid
   // Null once the story is deleted.
@@ -333,11 +338,18 @@ model Report {
   urgent Boolean @default(false)
   // Erased when the report is closed.
   email String?
+  // Leaks only: where the copy turned up, the code read off it, and the guest
+  // the code belongs to.
+  place String?
+  code String?
+  guestId String? @db.Uuid
+  guest GuestSession? @relation(fields: [guestId], references: [id], onDelete: SetNull)
   outcome String?
   closedAt DateTime?
   createdAt DateTime @default(now())
   @@index([closedAt, urgent, createdAt])
   @@index([gistId])
+  @@index([guestId])
   @@schema("allegedly")
 }
 

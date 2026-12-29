@@ -1,4 +1,5 @@
 "use client";
+import { guestCode } from "@allegedly/contracts";
 import { useState } from "react";
 import type { z } from "zod";
 import type {
@@ -16,15 +17,17 @@ const options = [
   ["approval", "Ask me before letting anyone new in"],
   ["reactions", "Allow reaction stickers"],
   ["comments", "Allow comments"],
+  ["watermark", "Mark each guest’s copy with their name and a code"],
 ] as const;
 /** Read the switches back out of a form. */
 export const switches = (form: FormData): Settings => ({
   approval: form.has("approval"),
   reactions: form.has("reactions"),
   comments: form.has("comments"),
+  watermark: form.has("watermark"),
 });
 export function Switches({
-  value = { approval: false, reactions: true, comments: true },
+  value = { approval: false, reactions: true, comments: true, watermark: true },
 }: {
   value?: Settings;
 }) {
@@ -63,7 +66,8 @@ export function LinkSettings({
         <Switches value={link} />
         <p>
           Turning comments off hides the ones already there. Turning off
-          approval lets in everyone who’s waiting.
+          approval lets in everyone who’s waiting. Marks can put people off
+          sharing screenshots, but they can be cropped or edited out.
         </p>
         <button
           className="button"
@@ -122,6 +126,7 @@ export function Guests({
                     guest.comments +
                     (guest.comments === 1 ? " COMMENT" : " COMMENTS")}
                 {when && " · FIRST OPENED " + when}
+                {link.watermark && " · CODE " + guestCode(guest.id)}
               </small>
               {guest.status !== "in" && (
                 <button
