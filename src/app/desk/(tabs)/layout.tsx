@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { Wordmark } from "@/components/Brand";
+import { Avatar } from "@/components/workspace/Avatar";
 import { Live } from "@/components/workspace/Live";
 import { Pwa } from "@/components/workspace/Pwa";
 import { StationIcon } from "@/components/workspace/StationIcon";
@@ -41,7 +42,7 @@ export default async function Layout({
           {news && <b className="news">{news}</b>}
         </Link>
         <Link href="/desk/profile" aria-label="My profile" className="monogram">
-          {user.displayName?.slice(0, 1)}
+          <Avatar name={user.displayName} version={user.avatar} />
         </Link>
       </header>
       {children}

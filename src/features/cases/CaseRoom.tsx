@@ -24,6 +24,7 @@ import {
 import { useLive } from "../live";
 import { Chat } from "./Chat";
 import { ClueFields, NewClue, type CaseFileItem } from "./ClueForm";
+import { ClueVoice } from "./ClueVoice";
 import { brief, freeSpot, kindNames, mediaUrl } from "./clues";
 import { Corkboard } from "./Corkboard";
 import { Sheet } from "./Sheet";
@@ -296,12 +297,7 @@ export function CaseRoom({
             </picture>
           )}
           {clue.kind === "voice" && (
-            <audio
-              controls
-              preload="metadata"
-              src={mediaUrl(board.id, clue)}
-              aria-label={brief(clue)}
-            />
+            <ClueVoice src={mediaUrl(board.id, clue)} label={brief(clue)} />
           )}
           {open.editing ? (
             <ClueFields

@@ -165,6 +165,27 @@ export class ReceiptService {
     const { client, bucket } = this.storage();
     await client.send(new DeleteObjectCommand({ Bucket: bucket, Key: key }));
   }
+  async store(key: string, body: Uint8Array, type: string) {
+    const { client, bucket } = this.storage();
+    await client.send(
+      new PutObjectCommand({
+        Bucket: bucket,
+        Key: key,
+        Body: body,
+        ContentType: type,
+        CacheControl: "private, no-store",
+      }),
+    );
+  }
+  /** Stream one file. Callers must authorise the viewer first. */
+  async fetch(key: string) {
+    const { client, bucket } = this.storage();
+    const file = await client.send(
+      new GetObjectCommand({ Bucket: bucket, Key: key }),
+    );
+    if (!(file.Body instanceof Readable)) throw new NotFoundException();
+    return { body: file.Body, bytes: file.ContentLength };
+  }
   /** Delete a replaced file, then forget it. Throws if storage refuses. */
   private async discard(id: string, staleKey: string) {
     await this.erase(staleKey);
@@ -406,14 +427,8 @@ export class ReceiptService {
   async open(id: string) {
     const asset = await this.db.asset.findUnique({ where: { id } });
     if (!asset?.readyKey) throw new NotFoundException();
-    const { client, bucket } = this.storage();
-    const file = await client.send(
-      new GetObjectCommand({ Bucket: bucket, Key: asset.readyKey }),
-    );
-    if (!(file.Body instanceof Readable)) throw new NotFoundException();
     return {
-      body: file.Body,
-      bytes: file.ContentLength,
+      ...(await this.fetch(asset.readyKey)),
       type: filed(asset.mime).type,
     };
   }

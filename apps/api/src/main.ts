@@ -6,6 +6,7 @@ import type { NestExpressApplication } from "@nestjs/platform-express";
 import { DocumentBuilder, SwaggerModule } from "@nestjs/swagger";
 import { AdminController, AdminService } from "./admin.js";
 import { AccountController, AccountService } from "./account.js";
+import { AvatarController, AvatarService } from "./avatar.js";
 import { LiveController, LiveGateway, LiveHub } from "./live.js";
 import { ReceiptController, ReceiptService } from "./receipts.js";
 import { StoryController, StoryService } from "./stories.js";
@@ -34,6 +35,7 @@ class Health {
     Health,
     WorkspaceController,
     AccountController,
+    AvatarController,
     ReceiptController,
     StoryController,
     SharingController,
@@ -50,6 +52,7 @@ class Health {
     Database,
     WorkspaceService,
     AccountService,
+    AvatarService,
     WorkOSGuard,
     AdminGuard,
     AdminService,

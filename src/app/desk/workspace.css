@@ -28,6 +28,13 @@
   place-items: center;
   background: var(--color-lilac);
   font: 26px var(--hand);
+  overflow: hidden;
+}
+.monogram img {
+  display: block;
+  width: 40px;
+  height: 40px;
+  object-fit: cover;
 }
 .greeting {
   position: relative;

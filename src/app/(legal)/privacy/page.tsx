@@ -37,8 +37,8 @@ export default function Page() {
           shares your basic profile, such as your name and email.
         </li>
         <li>
-          <b>Your profile:</b> your display name, username, chosen look, and
-          when you confirmed your age and accepted our terms.
+          <b>Your profile:</b> your display name, username, chosen look, your
+          profile picture if you add one, and when you confirmed your age and accepted our terms.
         </li>
         <li>
           <b>What you make:</b> titles, text, drawings, votes you set up,

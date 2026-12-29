@@ -1,5 +1,7 @@
 import Link from "next/link";
 import { Kiss } from "../Brand";
+import { Avatar } from "./Avatar";
+import { PhotoPicker } from "./PhotoPicker";
 import "./personnel-file.css";
 
 /** The signed-in person's staff card, with links to what they have on file. */
@@ -7,6 +9,7 @@ export function PersonnelFile({
   displayName,
   username,
   aesthetic,
+  avatar,
   published,
   drafts,
   receipts,
@@ -14,6 +17,7 @@ export function PersonnelFile({
   displayName: string | null;
   username: string | null;
   aesthetic: string | null;
+  avatar: string | null;
   published: number;
   drafts: number;
   receipts: number;
@@ -27,9 +31,12 @@ export function PersonnelFile({
     <>
       <article className="staff-card">
         <p className="staff-strip">The Department</p>
-        <div className="staff-photo" aria-hidden="true">
-          <span>{displayName?.slice(0, 1)}</span>
-          <Kiss />
+        <div className="staff-side">
+          <div className="staff-photo" aria-hidden="true">
+            <Avatar name={displayName} version={avatar} />
+            <Kiss />
+          </div>
+          <PhotoPicker has={avatar !== null} />
         </div>
         <div className="staff-details">
           <h2>{displayName}</h2>

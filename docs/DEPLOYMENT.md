@@ -35,6 +35,8 @@ Production has migrations 1 to 7, applied with the owner's approval. Ask before 
 
 Migration 202612280001_push is on both Neon branches since 2026-12-28. Make a key pair for each Railway environment and set VAPID_PUBLIC_KEY, VAPID_PRIVATE_KEY and VAPID_SUBJECT there. See ENVIRONMENT.md.
 
+Migration 202612290001_avatar is on both Neon branches since 2026-12-29.
+
 ## Web app on Cloudflare
 
 - Set runtime values as secrets, because a deploy deletes plain text variables added in the dashboard. Set NEXT_PUBLIC_WORKSPACE_ENABLED, NEXT_PUBLIC_WORKOS_REDIRECT_URI and SITE_URL as build variables too.

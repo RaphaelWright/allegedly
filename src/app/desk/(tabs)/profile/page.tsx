@@ -25,6 +25,7 @@ export default async function Page() {
         displayName={user.displayName}
         username={user.username}
         aesthetic={user.aesthetic}
+        avatar={user.avatar}
         published={published}
         drafts={gists.length - published}
         receipts={receipts.length}

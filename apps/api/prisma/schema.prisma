@@ -13,6 +13,8 @@ model User {
   username String? @unique
   displayName String?
   aesthetic String?
+  // Their profile picture in storage.
+  avatarKey String?
   // When they said they are 18 or over and accepted the terms.
   agreedAt DateTime?
   // Set by an admin. Closes every signed-in route and every link they made.

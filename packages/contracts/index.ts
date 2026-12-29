@@ -25,7 +25,15 @@ export const profile = z.object({
   displayName: z.string().nullable(),
   username: z.string().nullable(),
   aesthetic: z.string().nullable(),
+  /** Changes with the picture. Null without one. */
+  avatar: z.string().nullable().default(null),
 });
+/** Cropped small on the device, then checked again by the API. */
+export const avatarInput = z.strictObject({
+  mime: z.enum(["image/jpeg", "image/png", "image/webp"]),
+  image: z.base64().min(1).max(700_000),
+});
+export type AvatarInput = z.infer<typeof avatarInput>;
 /** Typed out by hand before an account is deleted. */
 export const closeAccountInput = z.strictObject({
   username: z.string().trim().toLowerCase().max(60),

@@ -35,6 +35,10 @@ export { Database };
 const fields = { displayName: true, username: true, aesthetic: true };
 const known = { id: true, ...fields };
 
+/** Names the exact picture without saying where it is stored. */
+export const avatarVersion = (key: string) =>
+  key.replace(/^avatars\//, "").replace(/\.\w+$/, "");
+
 /**
  * The account behind a sign-in, created on first use. A deleted one stays
  * deleted, even for a device that is still signed in.
@@ -93,6 +97,14 @@ export class WorkspaceService {
         select: known,
       })) ?? (await this.db.$transaction((tx) => enrol(tx, subject)))
     );
+  }
+  async me(subject: string) {
+    const user = await this.user(subject);
+    const { avatarKey } = await this.db.user.findUniqueOrThrow({
+      where: { id: user.id },
+      select: { avatarKey: true },
+    });
+    return { ...user, avatar: avatarKey && avatarVersion(avatarKey) };
   }
   async profile(subject: string, body: unknown) {
     const parsed = profileInput.safeParse(body);
@@ -205,7 +217,7 @@ export class WorkspaceService {
 export class WorkspaceController {
   constructor(private readonly workspace: WorkspaceService) {}
   @Get("me") me(@Subject() subject: string) {
-    return this.workspace.user(subject);
+    return this.workspace.me(subject);
   }
   @Patch("me") profile(@Subject() subject: string, @Body() body: unknown) {
     return this.workspace.profile(subject, body);

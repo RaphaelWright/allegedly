@@ -54,9 +54,9 @@ export class AccountService
     const { over, changed } = await this.db.$transaction(
       async (tx) => {
         const [user] = await tx.$queryRaw<
-          (Row & { username: string | null })[]
+          (Row & { username: string | null; avatarKey: string | null })[]
         >`
-          SELECT id, username FROM "allegedly"."User" WHERE subject = ${subject} FOR UPDATE`;
+          SELECT id, username, "avatarKey" FROM "allegedly"."User" WHERE subject = ${subject} FOR UPDATE`;
         const subjectHash = hashToken(subject);
         if (!user) {
           if (await tx.closedAccount.findUnique({ where: { subjectHash } }))
@@ -85,15 +85,20 @@ export class AccountService
         // Remembered before the rows go, or storage would keep them for ever.
         const now = Date.now();
         await tx.leftover.createMany({
-          data: files.flatMap(({ id, readyKey, staleKey }) => [
-            ...[readyKey, staleKey].flatMap((key) =>
-              key ? [{ key, after: new Date(now) }] : [],
-            ),
-            {
-              key: "incoming/" + id,
-              after: new Date(readyKey ? now : now + lateUpload),
-            },
-          ]),
+          data: [
+            ...(user.avatarKey
+              ? [{ key: user.avatarKey, after: new Date(now) }]
+              : []),
+            ...files.flatMap(({ id, readyKey, staleKey }) => [
+              ...[readyKey, staleKey].flatMap((key) =>
+                key ? [{ key, after: new Date(now) }] : [],
+              ),
+              {
+                key: "incoming/" + id,
+                after: new Date(readyKey ? now : now + lateUpload),
+              },
+            ]),
+          ],
           skipDuplicates: true,
         });
         await tx.closedAccount.create({ data: { subjectHash } });

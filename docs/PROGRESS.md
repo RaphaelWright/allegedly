@@ -230,3 +230,12 @@ Both agents share ownership. The previous design and backend assignments describ
 
 - [x] Tap one pin, then another, to tie a string. Before, a string could only be started from inside a clue. Dragging a pin still moves it.
 - Checked with real mouse and touch input in Chrome against a sample case. Not checked on a physical phone.
+- [x] Voice notes play from a button on their card. The sound is fetched whole first, on the board and inside the clue, so it does not depend on range requests.
+
+## 2026-12-29 · Profile pictures
+
+- [x] Add, change or remove a photo on Profile. It shows on the staff card and in the header, to its owner only. Photos are cropped square on the device, then checked and stripped of hidden details by the API (apps/api/src/avatar.ts).
+- [x] Replaced and removed photos, and those of deleted accounts, are deleted from storage through Leftover. /privacy mentions the photo.
+- [x] All 123 API tests passed on a disposable PostgreSQL, including the receipt thumbnail check. Upload checked in Chrome with a stand-in server.
+- [x] Migration 202612290001_avatar. Tested on disposable PostgreSQL and applied to Neon development and production.
+- [ ] Not tried with real sign-in, R2 or a physical phone.

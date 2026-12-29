@@ -6,6 +6,7 @@ import {
   type CaseBoard,
   type Clue,
 } from "@allegedly/contracts";
+import { CluePlay } from "./ClueVoice";
 import { brief, keepOn, kindNames, mediaUrl } from "./clues";
 
 type Point = { x: number; y: number };
@@ -254,6 +255,17 @@ export function Corkboard({
                       )}
                     </small>
                   </button>
+                  {clue.kind === "voice" && !tying && (
+                    <CluePlay
+                      src={mediaUrl(board.id, clue)}
+                      label={brief(clue)}
+                      allow={() => {
+                        const tapped = !wasDrag.current;
+                        wasDrag.current = false;
+                        return tapped;
+                      }}
+                    />
+                  )}
                   <button
                     type="button"
                     className="clue-pin"
