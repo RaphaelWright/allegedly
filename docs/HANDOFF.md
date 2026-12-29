@@ -79,3 +79,5 @@ The homepage deck, draft form and gistboard use the ten-template catalog in pack
 ## Loading and reload recovery
 
 Workspace server-action forms use SubmitButton for pending feedback. Gistboard recovery is per draft and tab, and the existing server revision remains authoritative. The separate slide editor continues to use IndexedDB. Only the public template name is kept in localStorage.
+
+The public cover pairs a chrome heart with its spark. The homepage group-chat section uses a pencil circle and paperclip, and the invitation illustration carries a postage stamp. These details live in Cover.tsx, app/page.tsx and globals.css. Type checking and lint passed.

@@ -418,10 +418,14 @@ h1 svg path {
   top: 23%;
   transform: rotate(10deg);
 }
-.s2 {
-  left: 3%;
-  top: 33%;
-  width: 3%;
+.cover-heart {
+  position: absolute;
+  left: 1%;
+  top: 35%;
+  width: 9%;
+  aspect-ratio: 1;
+  background: url("/assets/brand/chrome-heart.svg") center/contain no-repeat;
+  transform: rotate(-16deg);
 }
 .cover-star {
   position: absolute;
@@ -530,6 +534,41 @@ h1 svg path {
   box-shadow: 6px 6px;
   transform: rotate(2deg);
 }
+.pencil-circle {
+  position: relative;
+  display: inline-block;
+}
+.pencil-circle::after {
+  content: "";
+  position: absolute;
+  inset: 1% -5% -4%;
+  border: 3px solid var(--color-cherry);
+  border-left-width: 1px;
+  border-radius: 53% 47% 50% 44%;
+  transform: rotate(-4deg);
+  pointer-events: none;
+}
+.chat::before,
+.chat::after {
+  content: "";
+  position: absolute;
+  right: 17px;
+  top: -15px;
+  width: 14px;
+  height: 42px;
+  border: 2px solid #626871;
+  border-radius: 9px;
+  box-shadow: inset 1px 0 white, 1px 1px 1px #0004;
+  transform: rotate(13deg);
+  pointer-events: none;
+}
+.chat::after {
+  right: 19px;
+  top: -6px;
+  width: 8px;
+  height: 27px;
+  border-top-color: transparent;
+}
 .chat small {
   border-bottom: 1px solid;
   padding-bottom: 7px;
@@ -626,6 +665,21 @@ em {
       top/50% 90% no-repeat,
     #f3a9c4;
   border: 1px solid #915573;
+}
+.object-2::after {
+  content: "";
+  position: absolute;
+  top: 5px;
+  right: 5px;
+  width: clamp(22px, 3vw, 36px);
+  aspect-ratio: 4/5;
+  background:
+    radial-gradient(ellipse, #37232e 0 22%, transparent 24%) center/100% 100%,
+    repeating-linear-gradient(-35deg, #c66485 0 1px, #fdcfdb 1px 3px);
+  border: 3px dotted #fff6e9;
+  outline: 1px solid #ae7e88;
+  transform: rotate(6deg);
+  pointer-events: none;
 }
 .text-link {
   font-weight: 700;
@@ -1486,10 +1540,10 @@ footer .wordmark {
     top: 24%;
     width: 8%;
   }
-  .s2 {
-    left: 5%;
-    top: 40%;
-    width: 4%;
+  .cover-heart {
+    left: 3%;
+    top: 38%;
+    width: 10%;
   }
   .note {
     font-size: clamp(19px, 5vw, 27px);

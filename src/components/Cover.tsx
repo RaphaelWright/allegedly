@@ -52,7 +52,7 @@ export function Cover() {
             </span>
           </div>
           <Spark className="s1" />
-          <Spark className="s2" />
+          <span className="cover-heart" aria-hidden="true" />
           <div className="note">
             between us,
             <br />

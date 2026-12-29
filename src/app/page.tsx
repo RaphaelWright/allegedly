@@ -16,7 +16,7 @@ function Problem() {
         <h2>
           The group chat
           <br />
-          is confused.
+          is <span className="pencil-circle">confused.</span>
         </h2>
         <p>
           Thirty screenshots. Seven voice notes. Three different timelines. And
