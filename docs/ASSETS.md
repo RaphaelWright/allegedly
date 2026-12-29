@@ -13,7 +13,7 @@
 
 The cover shows two deep-brown-skinned Ghanaian women sharing a secret over a modern smartphone. Template previews and decorative prints use the phone and brunch photos. The privacy section uses a sealed invitation. The three How It Works steps use the original CSS stationery illustrations. Smaller WebP files supply the template and folder prints.
 
-The fictional Poker Night demo uses two locally composed message screenshots, an birthday dinner photo and a five-second restaurant sound effect. Assets are in public/assets/demo. The recording starts from the native audio controls, with a text description on the same slide.
+The fictional Uno Night demo uses two locally composed message screenshots, an birthday dinner photo and a five-second restaurant sound effect. Assets are in public/assets/demo. The recording starts from the native audio controls, with a text description on the same slide.
 
 ## Creative review
 

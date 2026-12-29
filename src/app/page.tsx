@@ -113,7 +113,7 @@ function Office() {
           <ol>
             {[
               ["MON 09:10", "Two people. One “dentist appointment”."],
-              ["WED 13:45", "Matching lunch boxes. Matching."],
+              ["WED 13:45", "Going to get food together."],
               ["FRI 16:55", "HR has booked the big meeting room."],
             ].map(([when, what]) => (
               <li key={when}>

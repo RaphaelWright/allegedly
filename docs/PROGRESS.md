@@ -199,7 +199,7 @@ Both agents share ownership. The previous design and backend assignments describ
 
 - [x] Updated the cast and phones across editorial imagery and rebuilt the interactive demo around Table Six. Checked both chat screenshots, audio playback, voting, tap-to-reveal, restart and closing in Chrome at 390px and 1440px.
 
-- [x] Replaced Table Six with the 13-chapter fictional story Nobody Was Playing Poker. Chat screenshots and the birthday photo appear directly in the story. Verified every chapter, the audio, back navigation and restart at 390px and 1440px in Chrome.
+- [x] Replaced Table Six with the 13-chapter fictional story Nobody Was Playing Uno. Chat screenshots and the birthday photo appear directly in the story. Verified every chapter, the audio, back navigation and restart at 390px and 1440px in Chrome.
 - [x] Added a text-only cast list to the opening chapter and verified the names and roles on mobile and desktop.
 
 ## Story templates
