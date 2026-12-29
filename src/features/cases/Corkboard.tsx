@@ -10,7 +10,8 @@ import { CluePlay } from "./ClueVoice";
 import { brief, keepOn, kindNames, mediaUrl } from "./clues";
 
 type Point = { x: number; y: number };
-const zooms = [0.35, 0.6, 1];
+const zooms = [0.35, 0.6, 1, 1.6];
+const closest = zooms[zooms.length - 1];
 const arrows: Record<string, Point> = {
   ArrowLeft: { x: -20, y: 0 },
   ArrowRight: { x: 20, y: 0 },
@@ -24,7 +25,7 @@ const pin = ({ x, y }: Point) => ({
 
 /**
  * Clues and the strings between them. Tapping one pin, then another, ties them.
- * A finger scrolls the board and moves a clue by dragging its pin. A mouse can
+ * Two fingers zoom it. One scrolls the board and moves a clue by dragging its pin. A mouse can
  * drag the whole card. Without the handlers for changes it is only for looking.
  */
 export function Corkboard({
@@ -51,8 +52,11 @@ export function Corkboard({
   onPlace?: (id: string, place: Point) => void;
 }) {
   const frame = useRef<HTMLDivElement>(null);
-  const [zoom, setZoom] = useState(2);
-  const scale = zooms[zoom];
+  const size = useRef<HTMLDivElement>(null);
+  const inner = useRef<HTMLDivElement>(null);
+  const [scale, setScale] = useState(1);
+  const further = zooms.findLast((z) => z < scale - 0.01);
+  const closer = zooms.find((z) => z > scale + 0.01);
   const [held, setHeld] = useState<({ id: string } & Point) | null>(null);
   const grab = useRef<{
     id: string;
@@ -78,18 +82,104 @@ export function Corkboard({
   });
   useEffect(() => look(), []);
 
-  function change(step: number) {
+  /** Straight to the page, so a pinch never waits for every clue to render. */
+  const stretch = useEffectEvent((to: number) => {
+    if (!size.current || !inner.current) return;
+    size.current.style.width = corkboard.width * to + "px";
+    size.current.style.height = height * to + "px";
+    inner.current.style.transform = "scale(" + to + ")";
+  });
+  const pinchFrom = useEffectEvent(() => {
+    // The first finger may have picked up a clue. Put it back.
+    grab.current = null;
+    setHeld(null);
+    return scale;
+  });
+  const pinched = useEffectEvent((to: number) => {
+    setScale(to);
+    if (frame.current) onLook?.(middleOf(frame.current, to));
+  });
+  useEffect(() => {
     const node = frame.current;
-    const next = zoom + step;
-    if (!node || !zooms[next]) return;
+    if (!node) return;
+    let pinch: { gap: number; from: number; to: number; spot: Point } | null =
+      null;
+    // Until every finger is up, so the end of a pinch never opens a clue.
+    let pinching = false;
+    const read = ({ touches: [a, b] }: TouchEvent) => {
+      const box = node.getBoundingClientRect();
+      return {
+        gap: Math.max(
+          1,
+          Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY),
+        ),
+        x: (a.clientX + b.clientX) / 2 - box.left - node.clientLeft,
+        y: (a.clientY + b.clientY) / 2 - box.top - node.clientTop,
+      };
+    };
+    const stop = (e: TouchEvent) => e.cancelable && e.preventDefault();
+    const start = (e: TouchEvent) => {
+      if (e.touches.length !== 2) return;
+      stop(e);
+      const from = pinchFrom();
+      const { gap, x, y } = read(e);
+      pinching = true;
+      pinch = {
+        gap,
+        from,
+        to: from,
+        spot: {
+          x: (node.scrollLeft + x) / from,
+          y: (node.scrollTop + y) / from,
+        },
+      };
+    };
+    const move = (e: TouchEvent) => {
+      if (pinching) stop(e);
+      if (!pinch || e.touches.length !== 2) return;
+      const { gap, x, y } = read(e);
+      // Out as far as the whole width of the board.
+      const furthest = Math.min(zooms[0], node.clientWidth / corkboard.width);
+      pinch.to = Math.min(
+        closest,
+        Math.max(furthest, (pinch.from * gap) / pinch.gap),
+      );
+      stretch(pinch.to);
+      // What was between the fingers stays there.
+      node.scrollLeft = pinch.spot.x * pinch.to - x;
+      node.scrollTop = pinch.spot.y * pinch.to - y;
+    };
+    const end = (e: TouchEvent) => {
+      if (pinching) stop(e);
+      if (pinch) pinched(pinch.to);
+      pinch = null;
+      if (!e.touches.length) pinching = false;
+    };
+    // React’s own touch handlers can’t stop the browser zooming the page.
+    const active = { passive: false };
+    node.addEventListener("touchstart", start, active);
+    node.addEventListener("touchmove", move, active);
+    node.addEventListener("touchend", end, active);
+    node.addEventListener("touchcancel", end, active);
+    return () => {
+      node.removeEventListener("touchstart", start);
+      node.removeEventListener("touchmove", move);
+      node.removeEventListener("touchend", end);
+      node.removeEventListener("touchcancel", end);
+    };
+  }, []);
+
+  function change(next?: number) {
+    const node = frame.current;
+    if (!node || !next) return;
     const { x, y } = middleOf(node, scale);
-    setZoom(next);
+    setScale(next);
     requestAnimationFrame(() => {
       node.scrollTo(
-        x * zooms[next] - node.clientWidth / 2,
-        y * zooms[next] - node.clientHeight / 2,
+        x * next - node.clientWidth / 2,
+        y * next - node.clientHeight / 2,
       );
-      onLook?.(middleOf(node, zooms[next]));
+      onLook?.(middleOf(node, next));
     });
   }
   const drag = (clue: ViewedClue) => ({
@@ -170,16 +260,16 @@ export function Corkboard({
         <button
           type="button"
           aria-label="Zoom out"
-          disabled={!zoom}
-          onClick={() => change(-1)}
+          disabled={!further}
+          onClick={() => change(further)}
         >
           −
         </button>
         <button
           type="button"
           aria-label="Zoom in"
-          disabled={zoom === zooms.length - 1}
-          onClick={() => change(1)}
+          disabled={!closer}
+          onClick={() => change(closer)}
         >
           +
         </button>
@@ -194,10 +284,12 @@ export function Corkboard({
         onScroll={(e) => onLook?.(middleOf(e.currentTarget, scale))}
       >
         <div
+          ref={size}
           className="cork-size"
           style={{ width: corkboard.width * scale, height: height * scale }}
         >
           <div
+            ref={inner}
             className="cork-inner"
             style={{
               width: corkboard.width,

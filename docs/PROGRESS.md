@@ -259,3 +259,9 @@ Both agents share ownership. The previous design and backend assignments describ
 - [x] On the gistboard each picture becomes a moment, in the order chosen. On a case board they are pinned together after a confirmation, without details. In the editor they are filed, then one is picked for the slide.
 - [x] Typecheck, lint, the production build and browser checks passed. See TESTING.md. No API or database changes.
 - [ ] Not tried with real sign-in, real R2, Safari or a physical phone.
+
+## 2026-12-29 · Pinch to zoom a case board
+
+- [x] Two fingers zoom and move the corkboard, from the whole width up to 1.6 times, for the squad and on viewing links. One finger still scrolls. The zoom buttons stay and gained a closer step. Code: src/features/cases/Corkboard.tsx.
+- [x] The zoom buttons no longer cover the bar at the bottom of the screen.
+- [ ] Checked with simulated touch in Chrome. Not tried in Safari or on a physical phone.

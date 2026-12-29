@@ -152,3 +152,7 @@ Headless Chrome ran a production build with stand-in storage and locally signed 
 ## Up to ten pictures at once
 
 Headless Chrome ran a production build with stand-in storage, a slowed connection and a locally signed session. Eleven pictures were refused and ten were filed, two at a time, with the bar only moving forward. It also covered a refused file and a wrong type among good ones, one picture on its own, ten clues pinned in ten places, ten moments in the order chosen, and picking one of three in the editor. Pages fit at 320, 390 and 1280px. Axe found no WCAG A/AA violations on Receipts during an upload.
+
+## Pinch to zoom a case board
+
+Headless Chrome with simulated fingers at 390px, on a production build, for the squad's board and a viewing link: pinching both ways around a fixed point, both limits, two-finger panning, one-finger scrolling, a pinch that starts during a scroll or on a pin, dragging a pin while zoomed, tapping a clue, and the page itself staying put. The picture upload checks passed again on the same build.

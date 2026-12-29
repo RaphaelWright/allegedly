@@ -115,11 +115,15 @@
 
 .cork-wrap {
   position: relative;
+  /* Keeps the zoom buttons under the bar at the bottom of the screen. */
+  isolation: isolate;
 }
 .cork {
   height: clamp(380px, 66svh, 820px);
   overflow: auto;
   overscroll-behavior: contain;
+  /* One finger scrolls. Two are ours, see Corkboard.tsx. */
+  touch-action: pan-x pan-y;
   border: 8px solid #7a4a22;
   outline: 2px solid var(--color-ink);
   background:
