@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
+import { ReceiptThumb } from "@/components/workspace/ReceiptThumb";
 import { uploadReceipt } from "@/components/workspace/upload";
 import { VoiceRecorder } from "@/components/workspace/VoiceRecorder";
 import { kindOrder, kinds, type BoardFile, type Kind } from "./kinds";
@@ -98,7 +99,7 @@ export function AddMoment({
       {kind && filed.length > 0 && (
         <details>
           <summary>Use one I already filed ({filed.length})</summary>
-          <div className="board-filed">
+          <div className="board-filed receipt-prints" data-kind={kind}>
             {filed.map((file) => (
               <button
                 key={file.id}
@@ -106,7 +107,11 @@ export function AddMoment({
                 disabled={busy}
                 onClick={() => onFile(file, false)}
               >
-                {file.label}
+                {file.kind === "image" ? (
+                  <ReceiptThumb id={file.id} label={file.label} />
+                ) : (
+                  file.label
+                )}
               </button>
             ))}
           </div>

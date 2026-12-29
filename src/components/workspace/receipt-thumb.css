@@ -1,0 +1,89 @@
+.receipt-thumb {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  aspect-ratio: 1;
+  overflow: hidden;
+  background: var(--color-lilac);
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+.receipt-thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+/* Pickers: tap a print to use it. */
+.receipt-prints[data-kind="image"] {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(96px, 1fr));
+  gap: 12px;
+}
+.receipt-prints[data-kind="image"] button {
+  min-width: 0;
+  padding: 5px;
+}
+/* The Receipts page */
+.receipt-wall {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+  align-items: start;
+  gap: 18px 14px;
+  margin: 1.4rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+.receipt-wall li {
+  min-width: 0;
+}
+.receipt-wall li:is([data-open], [data-kind="voice"]) {
+  grid-column: 1 / -1;
+}
+.receipt-print {
+  display: block;
+  width: 100%;
+  padding: 7px 7px 26px;
+  background: var(--color-white);
+  box-shadow: 1px 2px 6px #0006;
+  transition: transform 0.2s;
+}
+.receipt-wall li:nth-child(odd) .receipt-print {
+  transform: rotate(-1.5deg);
+}
+.receipt-wall li:nth-child(even) .receipt-print {
+  transform: rotate(1.2deg);
+}
+.receipt-wall li .receipt-print:is(:hover, :focus-visible) {
+  transform: rotate(0) translateY(-3px);
+}
+.receipt-voice {
+  width: 100%;
+  min-height: 52px;
+  padding: 10px 14px;
+  border: 2px solid;
+  background: var(--color-lilac);
+  font-weight: 700;
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+.receipt-open {
+  display: grid;
+  justify-items: start;
+  gap: 10px;
+  padding: 14px;
+  border: 2px solid;
+  background: var(--color-white);
+  box-shadow: 4px 5px 0 var(--color-ink);
+}
+.receipt-open > details {
+  width: 100%;
+}
+.receipt-open summary {
+  min-height: 44px;
+  align-content: center;
+}
+.receipt-tools {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 20px;
+}

@@ -8,6 +8,7 @@ import {
   moveSlide,
   removeSlide,
 } from "@allegedly/contracts";
+import { ReceiptThumb } from "@/components/workspace/ReceiptThumb";
 import { uploadReceipt } from "@/components/workspace/upload";
 import { VoiceRecorder } from "@/components/workspace/VoiceRecorder";
 import { Swatches } from "./ElementPanel";
@@ -78,11 +79,12 @@ export function ReceiptPanel({
   const [message, setMessage] = useState("");
   const [busy, setBusy] = useState(false);
   const images = files.filter((file) => file.kind === "image");
-  function add(file: { id: string; label: string }) {
+  function add(file: { id: string }) {
     place(store, {
       type: "image",
       assetId: file.id,
-      alt: file.label,
+      // Friends can read this, so never the file’s name.
+      alt: "Picture",
       x: 160,
       y: 460,
       width: 760,
@@ -120,11 +122,13 @@ export function ReceiptPanel({
       {images.length > 0 && (
         <fieldset className="choices panel-files">
           <legend>From your receipts</legend>
-          {images.map((file) => (
-            <button key={file.id} type="button" onClick={() => add(file)}>
-              {file.label}
-            </button>
-          ))}
+          <div className="receipt-prints" data-kind="image">
+            {images.map((file) => (
+              <button key={file.id} type="button" onClick={() => add(file)}>
+                <ReceiptThumb id={file.id} label={file.label} />
+              </button>
+            ))}
+          </div>
         </fieldset>
       )}
     </>

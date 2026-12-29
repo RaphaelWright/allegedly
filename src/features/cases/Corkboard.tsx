@@ -22,14 +22,16 @@ const pin = ({ x, y }: Point) => ({
 });
 
 /**
- * Clues and the strings between them. A finger scrolls the board and moves a
- * clue by its pin. A mouse can drag the whole card.
+ * Clues and the strings between them. Tapping one pin, then another, ties them.
+ * A finger scrolls the board and moves a clue by dragging its pin. A mouse can
+ * drag the whole card.
  */
 export function Corkboard({
   board,
   tying,
   onLook,
   onOpen,
+  onPin,
   onString,
   onPlace,
 }: {
@@ -39,6 +41,8 @@ export function Corkboard({
   /** Told where the middle of the screen is, so new clues land there. */
   onLook: (middle: Point) => void;
   onOpen: (clue: Clue) => void;
+  /** A pin was tapped, to start a string or to end one. */
+  onPin: (clue: Clue) => void;
   onString: (id: string) => void;
   onPlace: (id: string, place: Point) => void;
 }) {
@@ -96,7 +100,9 @@ export function Corkboard({
         start: { x: e.clientX, y: e.clientY },
         moved: false,
       };
-      e.currentTarget.setPointerCapture(e.pointerId);
+      // Capture on the button itself, so a tap still counts as its click.
+      const button = (e.target as Element).closest("button");
+      (button ?? e.currentTarget).setPointerCapture(e.pointerId);
     },
     onPointerMove: (e: React.PointerEvent) => {
       const g = grab.current;
@@ -125,10 +131,10 @@ export function Corkboard({
       setHeld(null);
     },
   });
-  function press(clue: Clue) {
+  function press(clue: Clue, then: (clue: Clue) => void) {
     // Capturing the pointer sends the click that ends a drag here as well.
     if (wasDrag.current) return void (wasDrag.current = false);
-    onOpen(clue);
+    then(clue);
   }
   function keys(e: React.KeyboardEvent, clue: Clue) {
     const by = arrows[e.key];
@@ -177,6 +183,7 @@ export function Corkboard({
       <div
         ref={frame}
         className="cork"
+        data-tying={tying ? true : undefined}
         role="region"
         aria-label="Corkboard"
         tabIndex={0}
@@ -211,7 +218,7 @@ export function Corkboard({
                     type="button"
                     className="clue-face"
                     disabled={tying === clue.id}
-                    onClick={() => press(clue)}
+                    onClick={() => press(clue, onOpen)}
                   >
                     <span className="sr-only">
                       {tying && "Tie to "}
@@ -251,8 +258,15 @@ export function Corkboard({
                     type="button"
                     className="clue-pin"
                     aria-label={
-                      "Move " + brief(clue) + ". Use the arrow keys, or drag."
+                      tying === clue.id
+                        ? "Stop connecting " + brief(clue)
+                        : tying
+                          ? "Tie to " + brief(clue)
+                          : "Connect " +
+                            brief(clue) +
+                            ". To move it, use the arrow keys or drag."
                     }
+                    onClick={() => press(clue, onPin)}
                     onKeyDown={(e) => keys(e, clue)}
                   />
                 </div>

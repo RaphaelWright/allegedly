@@ -7,6 +7,7 @@ import {
   type Clue,
   type ClueContent,
 } from "@allegedly/contracts";
+import { ReceiptThumb } from "@/components/workspace/ReceiptThumb";
 import { uploadReceipt } from "@/components/workspace/upload";
 import { VoiceRecorder } from "@/components/workspace/VoiceRecorder";
 import { Attachment } from "../gistboard/Attachment";
@@ -188,7 +189,7 @@ export function NewClue({
         {filed.length > 0 && (
           <details>
             <summary>Use one from my Receipts ({filed.length})</summary>
-            <div className="case-filed">
+            <div className="case-filed receipt-prints" data-kind={kind}>
               {filed.map((item) => (
                 <button
                   key={item.id}
@@ -196,7 +197,11 @@ export function NewClue({
                   disabled={uploading}
                   onClick={() => setFile(item)}
                 >
-                  {item.label}
+                  {item.kind === "image" ? (
+                    <ReceiptThumb id={item.id} label={item.label} />
+                  ) : (
+                    item.label
+                  )}
                 </button>
               ))}
             </div>

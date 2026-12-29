@@ -310,6 +310,20 @@
   background: radial-gradient(circle at 35% 30%, #ff9db4 0 18%, #e3224f 40%);
   box-shadow: 2px 3px 0 #0005;
 }
+/* While tying, every other pin is somewhere the string can go. */
+.cork[data-tying] .clue-pin {
+  cursor: pointer;
+}
+.cork[data-tying] .clue-pin::before {
+  inset: 9px;
+  outline: 3px solid var(--color-yellow);
+}
+.cork[data-tying] .clue[data-from] .clue-pin::before {
+  outline-color: var(--color-pink);
+}
+.case-hint {
+  margin-block: 10px;
+}
 .cork-strings {
   position: absolute;
   z-index: 2;

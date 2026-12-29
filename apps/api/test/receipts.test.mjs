@@ -93,6 +93,12 @@ test("a receipt is filed, read and deleted by its owner only", async () => {
   assert.equal((await sharp(bytes).metadata()).format, "webp");
   assert.equal(filed.bytes, bytes.length);
 
+  await assert.rejects(service.small(friend, ticket.id), { status: 404 });
+  const small = await service.small(owner, ticket.id);
+  const still = Buffer.concat(await small.body.toArray());
+  assert.equal((await sharp(still).metadata()).format, "webp");
+  assert.equal(small.bytes, still.length);
+
   await assert.rejects(service.remove(friend, ticket.id), { status: 404 });
   await service.remove(owner, ticket.id);
   assert.equal(objects.size, 0);

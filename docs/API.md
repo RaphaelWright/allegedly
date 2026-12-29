@@ -79,7 +79,7 @@ Every route returns 410 once the account behind a token has been deleted, instea
 
 Profile and draft payload schemas live in packages/contracts. Invalid input returns 400, missing credentials 401, unavailable usernames 409 and inaccessible draft IDs 404. The API serves Swagger UI at /v1/docs.
 
-Receipt endpoints under /v1/receipts require the creator session. GET lists available images. Each has a kind, image or voice. POST accepts label, MIME type (JPEG, PNG, WebP, or WAV for voice notes) and byte count and returns an upload ticket. After the browser PUT, POST /:id/finish validates and files it. GET /:id/access returns a short-lived read ticket and the file version. POST /:id/edit permanently covers or crops that version, and returns 409 if the image has changed since. DELETE /:id removes the private object and row.
+Receipt endpoints under /v1/receipts require the creator session. GET lists available images. Each has a kind, image or voice. POST accepts label, MIME type (JPEG, PNG, WebP, or WAV for voice notes) and byte count and returns an upload ticket. After the browser PUT, POST /:id/finish validates and files it. GET /:id/small streams a thumbnail of an image. GET /:id/access returns a short-lived read ticket and the file version. POST /:id/edit permanently covers or crops that version, and returns 409 if the image has changed since. DELETE /:id removes the private object and row.
 
 Brief and generate requests carry the draft revision and return the new one. A stale revision returns 409. Generation without background text, or with a receipt the creator does not own, returns 400. Deleting a receipt that a draft uses returns 409.
 

@@ -5,12 +5,14 @@ import {
   Controller,
   Delete,
   Get,
+  Header,
   Injectable,
   NotFoundException,
   Param,
   ParseUUIDPipe,
   Post,
   ServiceUnavailableException,
+  StreamableFile,
   UseGuards,
 } from "@nestjs/common";
 import { ApiBearerAuth } from "@nestjs/swagger";
@@ -415,6 +417,11 @@ export class ReceiptService {
       type: filed(asset.mime).type,
     };
   }
+  /** The owner’s own thumbnail, for choosing a picture by sight. */
+  async small(subject: string, id: string) {
+    await this.owned(subject, id);
+    return this.thumbnail(id);
+  }
   /** A small still of an image, for boards that show many at once. */
   async thumbnail(id: string) {
     const { body, type } = await this.open(id);
@@ -526,6 +533,15 @@ export class ReceiptController {
     @Param("id", ParseUUIDPipe) id: string,
   ) {
     return this.receipts.read(subject, id);
+  }
+  @Get(":id/small")
+  @Header("Cache-Control", "no-store")
+  async small(
+    @Subject() subject: string,
+    @Param("id", ParseUUIDPipe) id: string,
+  ) {
+    const { body, bytes, type } = await this.receipts.small(subject, id);
+    return new StreamableFile(body, { type, length: bytes });
   }
   @Post(":id/edit") edit(
     @Subject() subject: string,

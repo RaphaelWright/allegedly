@@ -398,6 +398,9 @@
 .choices .danger {
   color: #a3123c;
 }
+.panel-files .receipt-prints {
+  width: 100%;
+}
 .panel-files button {
   max-width: 100%;
   overflow-wrap: anywhere;

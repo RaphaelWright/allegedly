@@ -7,6 +7,7 @@ import { Attachment } from "@/features/gistboard/Attachment";
 import { SubmitButton } from "./SubmitButton";
 import { removeReceipt } from "@/app/desk/receipt-actions";
 import { MarkReceipt } from "./MarkReceipt";
+import { ReceiptThumb } from "./ReceiptThumb";
 import { uploadReceipt } from "./upload";
 import { VoiceRecorder } from "./VoiceRecorder";
 
@@ -64,58 +65,100 @@ export function Receipts({ items }: { items: z.infer<typeof receipt>[] }) {
           />
         </label>
       )}
-      {visible.map((item) => (
-        <details key={item.id}>
-          <summary>{item.label}</summary>
-          <button
-            aria-expanded={selected === item.id}
-            onClick={() => setSelected(selected === item.id ? null : item.id)}
+      <ul className="receipt-wall">
+        {visible.map((item) => (
+          <li
+            key={item.id}
+            data-kind={item.kind}
+            data-open={selected === item.id || undefined}
           >
-            {selected === item.id ? "Close preview" : item.kind === "voice" ? "Listen" : "View image"}
-          </button>{" "}
-          {item.kind === "image" && (
-            <button onClick={() => setMarking(item.id)}>Crop or cover</button>
-          )}
-          {marking === item.id && (
-            <MarkReceipt
-              id={item.id}
-              label={item.label}
-              onClose={() => setMarking(null)}
-              onDone={(_, done) => {
-                setMarking(null);
-                setSelected(null);
-                setMessage(done);
-              }}
-            />
-          )}
-          {selected === item.id && (
-            <Attachment key={item.id} id={item.id} kind={item.kind} label={item.label} />
-          )}
-          <details>
-            <summary>Delete receipt</summary>
-            <p>If it’s pinned to a case board, that clue goes too.</p>
-            <form
-              action={async () => {
-                try {
-                  const { inUse } = await removeReceipt(item.id);
-                  if (inUse) {
-                    setMessage(
-                      "This receipt is used in a gist. Take it out, rebuild the slides, then publish again or unpublish.",
-                    );
-                    return;
-                  }
-                  setSelected(null);
-                  setMessage("Receipt deleted.");
-                } catch {
-                  setMessage("Couldn’t delete this receipt. Try again.");
+            {selected !== item.id ? (
+              <button
+                type="button"
+                className={
+                  item.kind === "image" ? "receipt-print" : "receipt-voice"
                 }
-              }}
-            >
-              <SubmitButton pendingLabel="Deleting receipt…">Confirm deletion</SubmitButton>
-            </form>
-          </details>
-        </details>
-      ))}
+                aria-expanded={false}
+                onClick={() => setSelected(item.id)}
+              >
+                {item.kind === "image" ? (
+                  <ReceiptThumb
+                    key={item.bytes}
+                    id={item.id}
+                    label={item.label}
+                    version={item.bytes}
+                  />
+                ) : (
+                  <>Voice note: {item.label}</>
+                )}
+              </button>
+            ) : (
+              <div className="receipt-open">
+                <Attachment
+                  id={item.id}
+                  kind={item.kind}
+                  label={item.label}
+                />
+                <div className="receipt-tools">
+                  <button
+                    type="button"
+                    className="text-link"
+                    autoFocus
+                    aria-expanded
+                    onClick={() => setSelected(null)}
+                  >
+                    Close
+                  </button>
+                  {item.kind === "image" && (
+                    <button
+                      type="button"
+                      className="text-link"
+                      onClick={() => setMarking(item.id)}
+                    >
+                      Crop or cover
+                    </button>
+                  )}
+                </div>
+                {marking === item.id && (
+                  <MarkReceipt
+                    id={item.id}
+                    label={item.label}
+                    onClose={() => setMarking(null)}
+                    onDone={(_, done) => {
+                      setMarking(null);
+                      setSelected(null);
+                      setMessage(done);
+                    }}
+                  />
+                )}
+                <details>
+                  <summary>Delete receipt</summary>
+                  <p>If it’s pinned to a case board, that clue goes too.</p>
+                  <form
+                    action={async () => {
+                      try {
+                        const { inUse } = await removeReceipt(item.id);
+                        if (inUse) {
+                          setMessage(
+                            "This receipt is used in a gist. Take it out, rebuild the slides, then publish again or unpublish.",
+                          );
+                          return;
+                        }
+                        setSelected(null);
+                        setMessage("Receipt deleted.");
+                      } catch {
+                        setMessage("Couldn’t delete this receipt. Try again.");
+                      }
+                    }}
+                  >
+                    <SubmitButton pendingLabel="Deleting receipt…">Confirm deletion</SubmitButton>
+                  </form>
+                </details>
+              </div>
+            )}
+          </li>
+        ))}
+      </ul>
       {!visible.length && (
         <p>
           {search

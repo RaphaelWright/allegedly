@@ -218,3 +218,15 @@ Both agents share ownership. The previous design and backend assignments describ
 - [x] Profile opens with a staff card and links to gists, drafts and receipts with their counts. Component: src/components/workspace/PersonnelFile.tsx. Sign out and account deletion sit together at the bottom.
 - Checked the components with sample data at 320px, 390px and 900px in Chrome. Typecheck and lint passed. Not checked with a signed-in account.
 - [x] The bottom tabs hide while an on-screen keyboard is open, so they no longer drift up the page. Checked with a simulated keyboard, not on a physical phone.
+
+## 2026-12-28 · Receipts shown as pictures
+
+- [x] Receipts and the pickers in the gistboard, slide editor and case boards show thumbnails instead of file names. Component: src/components/workspace/ReceiptThumb.tsx.
+- [x] New endpoint GET /v1/receipts/:id/small, for the owner only. Deploy the API before the web app, or pictures fall back to their names.
+- [x] Pictures added in the slide editor are described as "Picture", not by file name. Existing slides keep their old description.
+- Typecheck and lint passed. Checked the owner rule with an in-memory database, and the layout at 390px in Chrome with sample pictures. The API test suite was not run because no disposable PostgreSQL was available. Not checked with a signed-in account or real R2.
+
+## 2026-12-29 · Connecting pins on a case board
+
+- [x] Tap one pin, then another, to tie a string. Before, a string could only be started from inside a clue. Dragging a pin still moves it.
+- Checked with real mouse and touch input in Chrome against a sample case. Not checked on a physical phone.

@@ -109,6 +109,11 @@ export function CaseRoom({
     setOpen({ is: "string", from: tying, to: clue.id });
     setTying(null);
   }
+  function pickPin(clue: Clue) {
+    if (tying === clue.id) setTying(null);
+    else if (tying) choose(clue);
+    else setTying(clue.id);
+  }
   function place(id: string, spot: { x: number; y: number }) {
     setBoard((now) => ({
       ...now,
@@ -185,6 +190,11 @@ export function CaseRoom({
         ))}
       </div>
       {!open && problem}
+      {view === "Board" && board.clues.length > 1 && !board.strings.length && (
+        <p className="case-small case-hint">
+          Tap one pin, then another, to connect them. Drag a pin to move it.
+        </p>
+      )}
       {view === "Board" && (
         <Corkboard
           board={board}
@@ -193,6 +203,7 @@ export function CaseRoom({
             middle.current = spot;
           }}
           onOpen={choose}
+          onPin={pickPin}
           onPlace={place}
           onString={(id) => {
             const s = board.strings.find((one) => one.id === id);
@@ -216,7 +227,11 @@ export function CaseRoom({
         <div className="case-bar">
           {tying ? (
             <>
-              <p role="status">Now tap the clue it connects to.</p>
+              <p role="status">
+                {board.clues.length > 1
+                  ? "Now tap the pin it connects to."
+                  : "Pin another clue first."}
+              </p>
               <button
                 type="button"
                 className="text-link"
