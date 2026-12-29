@@ -7,7 +7,7 @@ import { guestApi } from "@/lib/guest";
 export type Reported = { done?: boolean; error?: string };
 const errors: Record<number, string> = {
   404: "This link has stopped working, so nobody can open the story from it. If you’re still worried, email us.",
-  429: "We’ve had several reports about this story today and we’re on it. If yours is different, email us.",
+  429: "We already have reports about this story today and we’re on it. If yours is different, email us.",
 };
 
 export async function reportStory(
@@ -34,7 +34,10 @@ export async function reportStory(
       return {
         error: errors[response.status] ?? "That didn’t send. Try again.",
       };
-    const { id } = filedReport.parse(await response.json());
+    const { id, email: worthAnEmail } = filedReport.parse(
+      await response.json(),
+    );
+    if (!worthAnEmail) return { done: true };
     // The report is already saved, so a lost email must not worry anyone.
     const panel = process.env.ADMIN_URL;
     const url =

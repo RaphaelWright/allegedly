@@ -3,6 +3,7 @@ import { cookies, headers } from "next/headers";
 import { getWorkOS } from "@workos-inc/authkit-nextjs";
 import { z } from "zod";
 import { sendEmail, verificationEmail } from "./email";
+import { visitorAddress } from "./visitor";
 
 export const clientId = process.env.WORKOS_CLIENT_ID ?? "";
 /** Our browser-facing origin. AuthKit uses it to mark the cookie Secure. */
@@ -11,10 +12,9 @@ export const accounts = () => getWorkOS().userManagement;
 
 /** Lets WorkOS rate-limit and flag suspicious attempts by visitor. */
 export async function visitor() {
-  const list = await headers();
   return {
-    ipAddress: list.get("x-forwarded-for")?.split(",")[0].trim() || undefined,
-    userAgent: list.get("user-agent") ?? undefined,
+    ipAddress: await visitorAddress(),
+    userAgent: (await headers()).get("user-agent") ?? undefined,
   };
 }
 

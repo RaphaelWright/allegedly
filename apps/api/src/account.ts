@@ -25,12 +25,14 @@ type File = Row & { readyKey: string | null; staleKey: string | null };
 /** Longer than an upload address works, so a late upload is caught too. */
 const lateUpload = 5 * 60_000;
 const retry = 10 * 60_000;
+const daily = 24 * 60 * 60_000;
 
 @Injectable()
 export class AccountService
   implements OnApplicationBootstrap, BeforeApplicationShutdown
 {
   private timer?: NodeJS.Timeout;
+  private round?: NodeJS.Timeout;
   constructor(
     private readonly db: Database,
     private readonly receipts: ReceiptService,
@@ -38,9 +40,13 @@ export class AccountService
   ) {}
 
   onApplicationBootstrap() {
-    void this.tidy();
+    void this.sweep();
+    // Once a day is seldom enough to let Neon sleep.
+    this.round = setInterval(() => void this.sweep(), daily);
+    this.round.unref();
   }
   beforeApplicationShutdown() {
+    clearInterval(this.round);
     clearTimeout(this.timer);
   }
 
@@ -139,6 +145,16 @@ export class AccountService
       message: suspended ? user!.suspendedReason : null,
       username: user?.username ?? null,
     };
+  }
+
+  /** Clear out unfinished uploads, also of people who never came back. */
+  async sweep() {
+    try {
+      await this.receipts.abandon();
+    } catch {
+      console.error("Unfinished uploads could not be checked");
+    }
+    return this.tidy();
   }
 
   /** Delete files of closed accounts. Returns how many still wait. */

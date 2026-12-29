@@ -35,6 +35,7 @@ import {
   type Area,
   type ReceiptEdit,
 } from "@allegedly/contracts";
+import { Line, Shelf } from "./limits.js";
 import { sanitiseVoice } from "./voice.js";
 import { WorkOSGuard, Subject } from "./auth.js";
 import { Database, WorkspaceService } from "./workspace.js";
@@ -115,6 +116,14 @@ export async function markImage(
   }
   return covered.webp({ quality: 90 }).toBuffer({ resolveWithObject: true });
 }
+
+/** Images decode to far more memory than their file size. */
+export const darkroom = new Line(4, 200);
+/** Encoding runs on the thread that answers everyone, so one at a time. */
+const studio = new Line(1, 20);
+const thumbnails = new Shelf(32 * 1024 * 1024);
+/** An upload address works for two minutes. This is well past that. */
+const abandoned = 60 * 60_000;
 
 /** What storage holds after processing, by the type that was uploaded. */
 const filed = (mime: string) =>
@@ -242,15 +251,9 @@ export class ReceiptService {
         signableHeaders: new Set(["content-length", "content-type"]),
       },
     );
+    await this.abandon(owner.id);
     await this.db.$transaction(async (tx) => {
       await tx.$queryRaw`SELECT id FROM "allegedly"."User" WHERE id = ${owner.id}::uuid FOR UPDATE`;
-      await tx.asset.deleteMany({
-        where: {
-          ownerId: owner.id,
-          readyKey: null,
-          createdAt: { lt: new Date(Date.now() - 3600000) },
-        },
-      });
       const totals = await tx.asset.aggregate({
         where: { ownerId: owner.id },
         _sum: { bytes: true },
@@ -267,7 +270,55 @@ export class ReceiptService {
     });
     return { id, url };
   }
+  /**
+   * Give up on uploads that were never finished, one person's or everyone's.
+   * The original may have arrived with its hidden details, so it goes on the
+   * list that is retried until storage deletes it.
+   */
+  async abandon(ownerId?: string) {
+    const rows = await this.db.asset.findMany({
+      where: {
+        ownerId,
+        readyKey: null,
+        createdAt: { lt: new Date(Date.now() - abandoned) },
+      },
+      select: { id: true },
+      take: 1000,
+    });
+    if (!rows.length) return;
+    const ids = rows.map(({ id }) => id);
+    const keys = ids.map((id) => "incoming/" + id);
+    await this.db.$transaction([
+      this.db.leftover.createMany({
+        data: keys.map((key) => ({ key, after: new Date() })),
+        skipDuplicates: true,
+      }),
+      this.db.asset.deleteMany({ where: { id: { in: ids }, readyKey: null } }),
+    ]);
+    // Now if possible. AccountService tries the rest again.
+    if (ownerId)
+      for (const key of keys)
+        await this.erase(key).then(
+          () => this.db.leftover.deleteMany({ where: { key } }),
+          () => {},
+        );
+  }
   async finish(subject: string, id: string) {
+    const asset = await this.owned(subject, id);
+    if (asset.readyKey) return { id };
+    const line = asset.mime === voice.mime ? studio : darkroom;
+    try {
+      return await line.run(() => this.process(subject, id));
+    } catch (error) {
+      // A refused original must not stay behind. If storage will not delete
+      // it now, abandon() does later.
+      if (error instanceof BadRequestException)
+        await this.erase("incoming/" + id).catch(() => {});
+      throw error;
+    }
+  }
+  private async process(subject: string, id: string) {
+    // Again, because it may have been filed while this one waited.
     const asset = await this.owned(subject, id);
     if (asset.readyKey) return { id };
     const { client, bucket } = this.storage();
@@ -382,14 +433,13 @@ export class ReceiptService {
     // Only one replaced file is tracked, so finish the last one first.
     if (asset.staleKey) await this.discard(id, asset.staleKey);
     const { client, bucket } = this.storage();
-    const source = await client.send(
-      new GetObjectCommand({ Bucket: bucket, Key: old }),
-    );
-    if (!source.Body) throw new NotFoundException();
-    const { data, info } = await markImage(
-      await source.Body.transformToByteArray(),
-      parsed.data,
-    );
+    const { data, info } = await darkroom.run(async () => {
+      const source = await client.send(
+        new GetObjectCommand({ Bucket: bucket, Key: old }),
+      );
+      if (!source.Body) throw new NotFoundException();
+      return markImage(await source.Body.transformToByteArray(), parsed.data);
+    });
     const key = "receipts/" + randomUUID() + ".webp";
     await client.send(
       new PutObjectCommand({
@@ -439,18 +489,32 @@ export class ReceiptService {
   }
   /** A small still of an image, for boards that show many at once. */
   async thumbnail(id: string) {
-    const { body, type } = await this.open(id);
-    if (type !== "image/webp") {
-      body.destroy();
+    // Looked up every time, so a deleted or covered image is never served.
+    const asset = await this.db.asset.findUnique({ where: { id } });
+    const key = asset?.readyKey;
+    if (!key || filed(asset.mime).kind !== "image")
       throw new NotFoundException();
-    }
-    const chunks: Buffer[] = [];
-    for await (const chunk of body) chunks.push(chunk as Buffer);
-    const small = await sharp(Buffer.concat(chunks))
-      .resize({ width: 480, height: 480, fit: "inside" })
-      .webp({ quality: 75 })
-      .toBuffer();
-    return { body: Readable.from([small]), bytes: small.length, type };
+    const small =
+      thumbnails.get(key) ??
+      (await darkroom.run(async () => {
+        // Someone ahead in the line may have made it.
+        const made = thumbnails.get(key);
+        if (made) return made;
+        const { body } = await this.fetch(key);
+        const chunks: Buffer[] = [];
+        for await (const chunk of body) chunks.push(chunk as Buffer);
+        const still = await sharp(Buffer.concat(chunks))
+          .resize({ width: 480, height: 480, fit: "inside" })
+          .webp({ quality: 75 })
+          .toBuffer();
+        thumbnails.put(key, still);
+        return still;
+      }));
+    return {
+      body: Readable.from([small]),
+      bytes: small.length,
+      type: filed(asset.mime).type,
+    };
   }
   /**
    * File a separate copy in someone else's vault. Callers must check that both

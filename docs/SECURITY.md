@@ -28,6 +28,16 @@ Guests have no accounts, so a guest is a browser. Removing one deletes their vot
 
 Answers lock the guest's session row, so nothing can be saved while they are being removed. Removed sessions are never dropped to make room for new guests.
 
+## Limits
+
+An account can make 600 requests a minute and a visitor 1,200, each answered with a 429 beyond that. One address can bring 20 new guests to a link in ten minutes and 60 a day, and a link takes 100 new guests in ten minutes. An account holds 500 gists. Images are processed four at a time and voice notes one at a time. See limits.ts.
+
+The web app passes the visitor's address to the API and proves itself with WEB_KEY. Direct callers are counted by the X-Real-IP that Railway sets. Railway's documentation does not say whether a caller can fake it, so check that. Without WEB_KEY on the API, limits per visitor are off. Addresses are only kept in memory and never logged. Counts are per API process, so a second replica keeps its own.
+
+Someone with many addresses can still fill a link. Approval is the answer for a sensitive story. Live connections are not limited per visitor yet.
+
+A story takes 20 reports a day that are not urgent, and 5 from one visitor. Urgent ones are always filed. After 20 of those in a day they stop sending an email each.
+
 ## Kept stories
 
 A kept story's ID is not a secret. The API accepts it only with a valid access token for the account that kept it. Kept stories return 404 once the link is off, expired or unpublished, and the list drops their titles too. Deleting an account clears the tie and leaves the guest's answers.

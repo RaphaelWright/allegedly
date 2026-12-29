@@ -111,7 +111,50 @@ test("an upload that differs from its reservation is refused", async () => {
   await put(ticket.url, image);
   await assert.rejects(service.finish(owner, ticket.id), { status: 400 });
   assert.deepEqual(await service.list(owner), []);
+  assert.equal(objects.has("incoming/" + ticket.id), false);
   await service.remove(owner, ticket.id);
+});
+
+test("a refused original does not stay in storage", async () => {
+  const fake = Buffer.from("not a picture at all");
+  const ticket = await reserve(fake.length);
+  await put(ticket.url, fake);
+  assert.ok(objects.has("incoming/" + ticket.id));
+  await assert.rejects(service.finish(owner, ticket.id), { status: 400 });
+  assert.equal(objects.has("incoming/" + ticket.id), false);
+  await service.remove(owner, ticket.id);
+});
+
+test("a thumbnail is made once, and never outlives its picture", async () => {
+  const ticket = await reserve();
+  await put(ticket.url, image);
+  await service.finish(owner, ticket.id);
+  const fetched = service.fetch;
+  let loads = 0;
+  service.fetch = (key) => (loads++, fetched.call(service, key));
+  try {
+    const look = async () => {
+      const { body } = await service.small(owner, ticket.id);
+      return Buffer.concat(await body.toArray());
+    };
+    const [first] = await Promise.all([look(), look(), look()]);
+    assert.deepEqual(await look(), first);
+    assert.ok(loads <= 3);
+    const before = loads;
+    await look();
+    assert.equal(loads, before);
+    const { version } = await service.read(owner, ticket.id);
+    await service.edit(owner, ticket.id, {
+      version,
+      covers: [{ x: 0, y: 0, width: 1, height: 1 }],
+      crop: null,
+    });
+    assert.notDeepEqual(await look(), first, "a cover shows at once");
+  } finally {
+    service.fetch = fetched;
+  }
+  await service.remove(owner, ticket.id);
+  await assert.rejects(service.small(owner, ticket.id), { status: 404 });
 });
 
 // Left half red, right half blue, 200 by 100.

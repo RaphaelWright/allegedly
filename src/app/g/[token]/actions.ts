@@ -8,6 +8,7 @@ import {
   progressInput,
   reactionInput,
   readStory,
+  slowRefusal,
   social,
   voteInput,
   type Social,
@@ -17,8 +18,13 @@ import { z } from "zod";
 import { guestApi, keepGuestSession } from "@/lib/guest";
 
 type Refusal = z.infer<typeof guestRefusal>["reason"];
-/** The reason inside a 403, when there is one. */
-async function refusal(response: Response): Promise<Refusal | undefined> {
+/** The reason inside a 403 or 429, when there is one. */
+async function refusal(
+  response: Response,
+): Promise<Refusal | "slow" | undefined> {
+  if (response.status === 429)
+    return slowRefusal.safeParse(await response.json().catch(() => null)).data
+      ?.reason;
   if (response.status !== 403) return;
   return guestRefusal.safeParse(await response.json().catch(() => null)).data
     ?.reason;
@@ -26,7 +32,9 @@ async function refusal(response: Response): Promise<Refusal | undefined> {
 
 export type Opened =
   | ({ story: StoryDocument } & Omit<z.infer<typeof guestStory>, "document">)
-  | { error: "pin" | "name" | "locked" | "gone" | "failed" | Refusal };
+  | {
+      error: "pin" | "name" | "locked" | "slow" | "gone" | "failed" | Refusal;
+    };
 
 const errors: Record<number, "pin" | "name" | "locked" | "gone"> = {
   400: "name",

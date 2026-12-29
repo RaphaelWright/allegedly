@@ -46,7 +46,7 @@ import { type Note, notes, PushService } from "./push.js";
 import { ReceiptService, versionOf } from "./receipts.js";
 import { hashToken, newToken } from "./secrets.js";
 import { keepReceipts } from "./stories.js";
-import { Database, WorkspaceService } from "./workspace.js";
+import { Database, roomForGist, WorkspaceService } from "./workspace.js";
 
 type Tx = Prisma.TransactionClient;
 type Member = { memberId: string; userId: string; lead: boolean };
@@ -743,6 +743,7 @@ export class CaseService {
         ),
       };
       return await this.db.$transaction(async (tx) => {
+        await roomForGist(tx, userId);
         const gist = await tx.gist.create({
           data: { ownerId: userId, title: file.title, brief },
         });

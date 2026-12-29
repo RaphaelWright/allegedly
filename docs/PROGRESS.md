@@ -59,7 +59,7 @@ Both agents share ownership. The previous design and backend assignments describ
 - [x] Checked from outside: health, hidden API docs, refused signed-out requests, a database lookup, and no secrets in the service log.
 - [ ] A signed-in request, an upload and a voice note on Railway.
 - [x] Production API on Railway with the Neon production branch (migrations 1 to 7) and WorkOS production.
-- [ ] A separate production R2 bucket.
+- [x] A separate production R2 bucket, set up by the owner on 2026-12-29.
 - [x] Web app live on Cloudflare Workers. Backend calls no longer use a redirect option that Workers rejects.
 
 ## 2026-12-27 · Gistboard
@@ -265,3 +265,13 @@ Both agents share ownership. The previous design and backend assignments describ
 - [x] Two fingers zoom and move the corkboard, from the whole width up to 1.6 times, for the squad and on viewing links. One finger still scrolls. The zoom buttons stay and gained a closer step. Code: src/features/cases/Corkboard.tsx.
 - [x] The zoom buttons no longer cover the bar at the bottom of the screen.
 - [ ] Checked with simulated touch in Chrome. Not tried in Safari or on a physical phone.
+
+## 2026-12-29 · Limits, reports and upload cleanup
+
+- [x] Request limits per account and visitor, limits on new guests per link, 500 gists per account, a queue for image and voice work, and thumbnails kept in memory. Code: apps/api/src/limits.ts.
+- [x] Urgent reports are always filed. One visitor can report a story five times a day.
+- [x] Refused and unfinished uploads are deleted from storage.
+- [x] WorkOS now gets the visitor address Cloudflare vouches for, not one a visitor can make up. Code: src/lib/visitor.ts.
+- [x] All 140 API tests passed on a disposable PostgreSQL, with typecheck, lint and the production build. The limits were also checked over HTTP against a local API. No database changes.
+- [ ] WEB_KEY is not set anywhere yet. Not tried on Cloudflare, Railway or real R2.
+- [ ] Live connections have no limit per visitor.

@@ -87,6 +87,17 @@ export async function lockGist(
   return gist;
 }
 
+const maxDrafts = 500;
+/** Hold the account and check it has room, so parallel requests cannot slip by. */
+export async function roomForGist(
+  tx: Prisma.TransactionClient,
+  ownerId: string,
+) {
+  await tx.$queryRaw`SELECT id FROM "allegedly"."User" WHERE id = ${ownerId}::uuid FOR UPDATE`;
+  if ((await tx.gist.count({ where: { ownerId } })) >= maxDrafts)
+    throw new ConflictException("Delete an old gist first.");
+}
+
 @Injectable()
 export class WorkspaceService {
   constructor(private readonly db: Database) {}
@@ -162,8 +173,9 @@ export class WorkspaceService {
     const owner = await this.user(subject);
     const id = randomUUID();
     const document = template && blankStory({ id, title, template });
-    return listed(
-      await this.db.gist.create({
+    const made = await this.db.$transaction(async (tx) => {
+      await roomForGist(tx, owner.id);
+      return tx.gist.create({
         data: {
           id,
           ownerId: owner.id,
@@ -177,8 +189,9 @@ export class WorkspaceService {
           }),
         },
         select: draftFields,
-      }),
-    );
+      });
+    });
+    return listed(made);
   }
   async save(subject: string, body: unknown, id?: string) {
     if (!id) return this.create(subject, body);

@@ -5,6 +5,7 @@ import { secretToken } from "@allegedly/contracts";
 import { z } from "zod";
 import { authConfigured } from "./auth-config";
 import { noMedia, passMedia } from "./media";
+import { visitorHeaders } from "./visitor";
 
 const name = "allegedly-guest";
 
@@ -42,6 +43,7 @@ export async function guestApi(
     headers: {
       "Content-Type": "application/json",
       "X-Invitation": token,
+      ...(await visitorHeaders()),
       ...(account && { Authorization: "Bearer " + account }),
       ...(session &&
         secretToken.safeParse(session).success && {

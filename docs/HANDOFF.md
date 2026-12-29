@@ -34,11 +34,11 @@ Run `npm run build -w @allegedly/contracts`, `npm run generate -w @allegedly/api
 
 Neon project lucky-smoke-97599233 is linked and both connections were checked from this machine. Local work uses the non-expiring development branch, which has all nineteen migrations. Production has the same nineteen and holds real accounts. Apply new migrations there before pushing code that needs them, and never migrate it without the owner’s approval.
 
-WorkOS is configured and the custom account pages in src/app/(auth) work against staging. Account emails go through Resend. The owner still needs to set RESEND_API_KEY, turn off the default WorkOS emails and verify a sending domain. See AUTHENTICATION.md. R2 is configured and upload, processing, signed reads and deletion were checked against the real bucket. Its CORS rule allows uploads from http://localhost:3000, and browser uploads were checked. Add the production origin before launch. See ENVIRONMENT.md.
+WorkOS is configured and the custom account pages in src/app/(auth) work against staging. Account emails go through Resend. The owner still needs to set RESEND_API_KEY, turn off the default WorkOS emails and verify a sending domain. See AUTHENTICATION.md. R2 is configured and upload, processing, signed reads and deletion were checked against the real bucket. Its CORS rule allows uploads from http://localhost:3000, and browser uploads were checked. That is the development bucket. Production has its own. See ENVIRONMENT.md.
 
 ## Test deployment
 
-The API is live on Railway and the web app on Cloudflare. Production has its own database and WorkOS environment, and still shares the R2 bucket with development. Not yet tried there: signing in, an upload or a voice note. See DEPLOYMENT.md.
+The API is live on Railway and the web app on Cloudflare. Production has its own database and WorkOS environment, and its own R2 bucket since 2026-12-29. The owner reports that storage works on the live site. See DEPLOYMENT.md.
 
 ## Next, in order
 
@@ -59,11 +59,12 @@ Still open: blocking a guest from all of a creator's stories, and reporting a de
 
 ## Waiting on the owner
 
+- WEB_KEY on Cloudflare, then on both Railway environments, or limits per visitor stay off. See ENVIRONMENT.md.
 - VAPID keys on both Railway environments, or notifications stay hidden. See DEPLOYMENT.md.
 - A phone test of installing and notifications, iPhones above all.
 - The country Allegedly Inc. is based in, and that the name matches its registration.
 - A qualified review of /privacy and /terms before inviting people.
-- The R2 lifecycle rule for incoming/.
+- Confirming that the production bucket has the lifecycle rule for incoming/, and that the development R2 token cannot reach that bucket.
 - One real account deletion with a spare account.
 - A phone test of the live site, drawing and voice notes above all.
 

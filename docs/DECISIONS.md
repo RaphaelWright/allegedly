@@ -191,3 +191,9 @@ Viewers get clues and strings but no chat and no names, because the squad wrote 
 The board is live, not a published copy like a gist. PIN, approval, expiry and comments were left to gists, which already have them.
 
 Openings are counted by the page, not the server, because chat apps load a link to build its preview. One tab counts once. The count starts over with a new link.
+
+## 2026-12-29 · Rate limits
+
+Limits live in the API, because anyone can call it without the web app. They are held in memory, like LiveHub, so nothing about a visitor is stored and no provider was added. The numbers are generous because phone networks put many people behind one address.
+
+Urgent reports are never refused because of what others sent. Otherwise someone could use up a story's reports to protect it.

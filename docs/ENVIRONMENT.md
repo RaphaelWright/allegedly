@@ -15,9 +15,13 @@ Use Node from .node-version and npm at the repository root. Configuration templa
 
 Set R2_ACCOUNT_ID, R2_ACCESS_KEY_ID, R2_SECRET_ACCESS_KEY and R2_BUCKET on Nest only. Use a private development bucket and a bucket-scoped read/write token. Allow PUT from the exact web origin with Content-Type in the bucket CORS settings. Add an R2 lifecycle rule to expire incoming/ objects after one day so abandoned uploads are removed. [Cloudflare presigned URLs](https://developers.cloudflare.com/r2/api/s3/presigned-urls/)
 
+## Limits per visitor
+
+Set WEB_KEY to the same random value on the web app and on Nest, one per environment. Make it with `openssl rand -base64 32`. Set it on the web app first. If only Nest has it, all visitors count as one.
+
 ## API tests
 
-Set DATABASE_URL and DATABASE_URL_UNPOOLED to a disposable, migrated PostgreSQL database, run `npm run api:build`, then `npm test -w @allegedly/api`. The tests create and remove their own users. Do not point them at shared data.
+Set DATABASE_URL and DATABASE_URL_UNPOOLED to a disposable, migrated PostgreSQL database, run `npm run api:build`, then `npm test -w @allegedly/api`. The tests create and remove their own users. Do not point them at shared data. Without DATABASE_URL in the shell, Prisma reads apps/api/.env and the tests run on the Neon development branch.
 
 ## Admin panel
 

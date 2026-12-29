@@ -19,7 +19,7 @@ import sharp from "sharp";
 import { avatarInput } from "@allegedly/contracts";
 import { AccountService } from "./account.js";
 import { Subject, WorkOSGuard } from "./auth.js";
-import { ReceiptService, sanitiseImage } from "./receipts.js";
+import { darkroom, ReceiptService, sanitiseImage } from "./receipts.js";
 import { avatarVersion, Database, WorkspaceService } from "./workspace.js";
 
 const side = 480;
@@ -45,14 +45,13 @@ export class AvatarService {
     const parsed = avatarInput.safeParse(body);
     if (!parsed.success)
       throw new BadRequestException("Choose a JPEG, PNG or WebP image.");
-    const clean = await sanitiseImage(
-      Buffer.from(parsed.data.image, "base64"),
-      parsed.data.mime,
+    const { image, mime } = parsed.data;
+    const square = await darkroom.run(async () =>
+      sharp(await sanitiseImage(Buffer.from(image, "base64"), mime))
+        .resize({ width: side, height: side, fit: "cover" })
+        .webp({ quality: 82 })
+        .toBuffer(),
     );
-    const square = await sharp(clean)
-      .resize({ width: side, height: side, fit: "cover" })
-      .webp({ quality: 82 })
-      .toBuffer();
     await this.users.user(subject);
     const key = "avatars/" + randomUUID() + ".webp";
     await this.files.store(key, square, "image/webp");

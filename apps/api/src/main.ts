@@ -1,12 +1,13 @@
 import "reflect-metadata";
 import { Controller, Get, Module } from "@nestjs/common";
-import { NestFactory } from "@nestjs/core";
+import { APP_INTERCEPTOR, NestFactory } from "@nestjs/core";
 import { WsAdapter } from "@nestjs/platform-ws";
 import type { NestExpressApplication } from "@nestjs/platform-express";
 import { DocumentBuilder, SwaggerModule } from "@nestjs/swagger";
 import { AdminController, AdminService } from "./admin.js";
 import { AccountController, AccountService } from "./account.js";
 import { AvatarController, AvatarService } from "./avatar.js";
+import { Limiter, RequestLimit } from "./limits.js";
 import { LiveController, LiveGateway, LiveHub } from "./live.js";
 import { ReceiptController, ReceiptService } from "./receipts.js";
 import { StoryController, StoryService } from "./stories.js";
@@ -69,10 +70,14 @@ class Health {
     LiveHub,
     PushService,
     LiveGateway,
+    Limiter,
+    { provide: APP_INTERCEPTOR, useClass: RequestLimit },
   ],
 })
 class App {}
 async function main() {
+  if (!process.env.WEB_KEY)
+    console.warn("WEB_KEY is not set, so limits per visitor are off.");
   const app = await NestFactory.create<NestExpressApplication>(App);
   // The default of 100 kB is too small for a long edited story.
   app.useBodyParser("json", { limit: "1mb" });

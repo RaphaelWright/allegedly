@@ -204,6 +204,8 @@ export const guestEntry = z.strictObject({
 export const guestRefusal = z.object({
   reason: z.enum(["waiting", "removed", "closed"]),
 });
+/** Sent with a 429 for going too fast. A locked PIN is a 429 without it. */
+export const slowRefusal = z.object({ reason: z.literal("slow") });
 export const guestTicket = z.object({
   session: secretToken,
   expiresAt: z.iso.datetime(),

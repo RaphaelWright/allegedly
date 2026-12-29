@@ -22,14 +22,15 @@ To deploy by hand, link the Railway CLI to the right environment and run from th
 
 Keys live only in Railway. The settings file does not read or change them.
 
-Production has migrations 1 to 7, applied with the owner's approval. Ask before running new ones there. Both environments and local work share one R2 bucket. Give production its own before launch.
+Production has migrations 1 to 7, applied with the owner's approval. Ask before running new ones there. Production has its own private R2 bucket since 2026-12-29. Development and local work share the older one. Each bucket needs its own token, limited to that bucket, so a development key cannot reach real files.
 
 ## Settings
 
 - Railway: DATABASE_URL, DATABASE_URL_UNPOOLED, WORKOS_CLIENT_ID, R2_ACCOUNT_ID, R2_ACCESS_KEY_ID, R2_SECRET_ACCESS_KEY and R2_BUCKET. WORKOS_ISSUER is optional and unset. Do not set NODE_ENV as a variable, because the install would skip the build tools.
 - Cloudflare: the names in .env.local. API_BASE_URL is the production API address. SITE_URL and NEXT_PUBLIC_WORKOS_REDIRECT_URI use the web address.
 - WorkOS production: add the web address with /callback.
-- R2 CORS: allow PUT with Content-Type from the web address, with no slash at the end.
+- R2, on the production bucket: public access off. CORS allows PUT with Content-Type from the web address, with no slash at the end. A lifecycle rule deletes incoming/ after one day. Always give that rule its prefix, or it deletes everyone’s files.
+- WEB_KEY: the same value on Cloudflare, as a secret, and on Railway. Cloudflare first. See ENVIRONMENT.md.
 
 ## Turning on push notifications
 

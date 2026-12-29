@@ -32,6 +32,7 @@ import {
   urgentReasons,
 } from "@allegedly/contracts";
 import { z } from "zod";
+import { Limiter, tooFast, Visitor } from "./limits.js";
 import { LiveHub, room } from "./live.js";
 import { notes, PushService } from "./push.js";
 import { ReceiptService } from "./receipts.js";
@@ -44,9 +45,17 @@ import { Database, enrol } from "./workspace.js";
 // browser keeps a cookie. Other links remember it until they expire.
 const sessionLife = 400 * 24 * 60 * 60 * 1000;
 const maxSessions = 500;
-const day = 24 * 60 * 60 * 1000;
+const minute = 60 * 1000;
+const day = 24 * 60 * minute;
+/**
+ * New guests on one link. Friends can share an address, at a party or on a
+ * phone network, but one address must not fill the link.
+ */
+const arrivals = { visitor: 20, visitorDay: 60, link: 100, window: 10 * minute };
 /** Per story. By then an admin has plenty to read. */
 const reportsPerDay = 20;
+/** Per story, from one account or address. */
+const reportsPerVisitor = 5;
 /** Tells a known guest why they are kept out. */
 const refuse = (reason: z.infer<typeof guestRefusal>["reason"]) =>
   new ForbiddenException({ statusCode: HttpStatus.FORBIDDEN, reason });
@@ -87,6 +96,7 @@ export class GuestService {
     private readonly social: SocialService,
     private readonly live: LiveHub = new LiveHub(),
     private readonly push: PushService = new PushService(db),
+    private readonly limiter: Limiter = new Limiter(),
   ) {}
 
   /** A kept story opens with the account that kept it, not the link. */
@@ -185,7 +195,12 @@ export class GuestService {
     };
   }
 
-  async open(token: unknown, session: unknown, body: unknown) {
+  async open(
+    token: unknown,
+    session: unknown,
+    body: unknown,
+    visitor: string | null = null,
+  ) {
     const invitation = await this.invitation(token);
     const known = await this.session(invitation.id, session);
     if (known?.removedAt) throw refuse("removed");
@@ -203,6 +218,7 @@ export class GuestService {
       throw new BadRequestException("Say who you are first.");
     if (invitation.pinHash && pin)
       await this.verifyPin(invitation.id, invitation.pinHash, pin);
+    this.welcome(invitation.id, visitor);
     await this.makeRoom(invitation.id);
     const ticket = newToken();
     const expiresAt =
@@ -223,6 +239,22 @@ export class GuestService {
         notes.waiting(invitation.gistId),
       );
     return { session: ticket, expiresAt };
+  }
+
+  /** Slow down anyone filling a link with made-up guests. */
+  private welcome(link: string, visitor: string | null) {
+    const { limiter } = this;
+    const from = "arrive " + link + " " + visitor;
+    // The visitor first, so one who is refused uses up nobody else's room.
+    if (
+      (visitor &&
+        !(
+          limiter.take(from, arrivals.visitor, arrivals.window) &&
+          limiter.take(from + " day", arrivals.visitorDay, day)
+        )) ||
+      !limiter.take("arrive " + link, arrivals.link, arrivals.window)
+    )
+      throw tooFast();
   }
 
   /** At the limit, forget the oldest guest who never left anything behind. */
@@ -329,14 +361,28 @@ export class GuestService {
   /**
    * Whoever holds the link can report, including a guest who was removed or
    * has no PIN. The creator is never told.
+   *
+   * Urgent reports are always filed, whatever others sent. Past the daily
+   * number they stop sending an email each.
    */
-  async report(token: unknown, body: unknown) {
+  async report(token: unknown, body: unknown, visitor: string | null = null) {
     const parsed = reportInput.safeParse(body);
     if (!parsed.success) throw new BadRequestException("Check the report.");
     const { gistId } =
       token instanceof Kept
         ? (await this.keptBy(token)).invitation
         : await this.invitation(token);
+    const from = token instanceof Kept ? token.subject : visitor;
+    if (
+      from &&
+      !this.limiter.take(
+        "report " + gistId + " " + from,
+        reportsPerVisitor,
+        day,
+      )
+    )
+      throw tooFast();
+    const urgent = urgentReasons.includes(parsed.data.reason);
     return this.db.$transaction(async (tx) => {
       // Reports on one story take turns, so the limit cannot be outrun.
       await tx.$queryRaw`SELECT id FROM "allegedly"."Gist" WHERE id = ${gistId}::uuid FOR UPDATE`;
@@ -346,18 +392,25 @@ export class GuestService {
       });
       if (!version) throw new NotFoundException();
       const recent = await tx.report.count({
-        where: { gistId, createdAt: { gt: new Date(Date.now() - day) } },
+        where: {
+          gistId,
+          // Counted apart, so a pile of one never hides the other.
+          urgent,
+          createdAt: { gt: new Date(Date.now() - day) },
+        },
       });
-      if (recent >= reportsPerDay) throw busy();
-      return tx.report.create({
+      const plenty = recent >= reportsPerDay;
+      if (plenty && !urgent) throw busy();
+      const { id } = await tx.report.create({
         data: {
           ...parsed.data,
-          urgent: urgentReasons.includes(parsed.data.reason),
+          urgent,
           gistId,
           version: version.number,
         },
         select: { id: true },
       });
+      return { id, email: !plenty };
     });
   }
 
@@ -415,9 +468,10 @@ export class GuestController {
   open(
     @Body() body: unknown,
     @Link() token: unknown,
-    @Headers(guest) session?: string,
+    @Headers(guest) session: string | undefined,
+    @Visitor() visitor: string | null,
   ) {
-    return this.guests.open(token, session, body);
+    return this.guests.open(token, session, body, visitor);
   }
   @Get("story")
   @Header("Cache-Control", "no-store")
@@ -465,8 +519,12 @@ export class GuestController {
   }
   @Post("report")
   @Header("Cache-Control", "no-store")
-  report(@Body() body: unknown, @Link() token: unknown) {
-    return this.guests.report(token, body);
+  report(
+    @Body() body: unknown,
+    @Link() token: unknown,
+    @Visitor() visitor: string | null,
+  ) {
+    return this.guests.report(token, body, visitor);
   }
   @Put("vote")
   vote(

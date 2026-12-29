@@ -23,7 +23,11 @@ export const reportInput = z.strictObject({
   /** Only for a reply. Erased when the report is closed. */
   email: z.email().max(254).nullable().default(null),
 });
-export const filedReport = z.object({ id: z.uuid() });
+export const filedReport = z.object({
+  id: z.uuid(),
+  /** False once a story has so many that another email says nothing new. */
+  email: z.boolean().default(true),
+});
 
 /** Sent with a 403 on every signed-in route while an account is suspended. */
 export const suspendedRefusal = z.object({ reason: z.literal("suspended") });

@@ -11,6 +11,7 @@ import { GuestStory } from "./GuestStory";
 const errors = {
   pin: "That’s not the PIN. Check with whoever sent this.",
   locked: "Too many wrong PINs. This envelope is locked for a while.",
+  slow: "Lots of people are opening this right now. Try again in ten minutes.",
   name: "They’re asking for names now. Reload the page and add yours.",
   gone: "This link has expired or been turned off. Ask for a new one.",
   closed: "That isn’t available on this link.",
