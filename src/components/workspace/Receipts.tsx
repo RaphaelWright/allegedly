@@ -1,5 +1,4 @@
 "use client";
-import { Icon } from "@/components/Icon";
 import { useState } from "react";
 import type { z } from "zod";
 import type { receipt } from "@allegedly/contracts";
@@ -7,25 +6,15 @@ import { Attachment } from "@/features/gistboard/Attachment";
 import { SubmitButton } from "./SubmitButton";
 import { removeReceipt } from "@/app/desk/receipt-actions";
 import { MarkReceipt } from "./MarkReceipt";
+import { PictureUpload } from "./PictureUpload";
 import { ReceiptThumb } from "./ReceiptThumb";
-import { uploadReceipt } from "./upload";
 import { VoiceRecorder } from "./VoiceRecorder";
 
 export function Receipts({ items }: { items: z.infer<typeof receipt>[] }) {
   const [search, setSearch] = useState("");
   const [message, setMessage] = useState("");
-  const [busy, setBusy] = useState(false);
   const [selected, setSelected] = useState<string | null>(null);
   const [marking, setMarking] = useState<string | null>(null);
-  async function upload(form: FormData) {
-    const file = form.get("file");
-    if (!(file instanceof File)) return;
-    setBusy(true);
-    setMessage("Filing your receipt…");
-    const result = await uploadReceipt(file);
-    setMessage(result.error ?? "Receipt filed.");
-    setBusy(false);
-  }
   const visible = items.filter((item) =>
     item.label.toLowerCase().includes(search.toLowerCase()),
   );
@@ -35,21 +24,18 @@ export function Receipts({ items }: { items: z.infer<typeof receipt>[] }) {
         {items.length} receipts ·{" "}
         {(items.reduce((s, i) => s + i.bytes, 0) / 1048576).toFixed(1)} MiB
       </p>
-      <form action={upload}>
-        <label>
-          Image or screenshot
-          <input
-            required
-            type="file"
-            name="file"
-            accept="image/jpeg,image/png,image/webp"
-          />
-        </label>
-        <button disabled={busy} className="button">
-          {busy ? "Filing receipt…" : "File receipt"}
-          <Icon name="out" />
-        </button>
-      </form>
+      <PictureUpload
+        label="Images or screenshots"
+        onFiled={(files, error) =>
+          setMessage(
+            error
+              ? ""
+              : files.length === 1
+                ? "Receipt filed."
+                : files.length + " receipts filed.",
+          )
+        }
+      />
       <details>
         <summary>Add a voice note</summary>
         <VoiceRecorder onFiled={() => setMessage("Voice note filed.")} />

@@ -1,0 +1,49 @@
+.picture-upload {
+  display: grid;
+  gap: 10px;
+  min-width: 0;
+}
+.picture-upload input {
+  max-width: 100%;
+}
+.picture-upload p {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+.picture-upload p:empty {
+  display: none;
+}
+.picture-progress {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.picture-progress b {
+  min-width: 4ch;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+.picture-progress progress {
+  flex: 1;
+  min-width: 0;
+  height: 22px;
+  border: 2px solid var(--color-ink);
+  background: var(--color-white);
+  box-shadow: 3px 3px 0 var(--color-ink);
+  appearance: none;
+}
+.picture-progress progress::-webkit-progress-bar {
+  background: var(--color-white);
+}
+.picture-progress progress::-webkit-progress-value {
+  background: var(--color-pink);
+  transition: width 0.2s;
+}
+.picture-progress progress::-moz-progress-bar {
+  background: var(--color-pink);
+}
+@media (prefers-reduced-motion: reduce) {
+  .picture-progress progress::-webkit-progress-value {
+    transition: none;
+  }
+}

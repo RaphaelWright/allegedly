@@ -19,6 +19,7 @@
 - Motion: src/features/editor/Motion.tsx, play in the editor store, and the entrances in story.css.
 - Drawing: src/features/editor/Draw.tsx, packages/contracts/draw.ts and src/features/story/Drawing.tsx.
 - Permanent crop and cover: edit() in apps/api/src/receipts.ts and src/components/workspace/MarkReceipt.tsx, opened from the editor, Receipts and the gistboard.
+- Choosing and uploading pictures, up to ten at once: PictureUpload.tsx and upload.ts in src/components/workspace.
 - Voice notes: recording and conversion in src/components/workspace/VoiceRecorder.tsx and voice.ts, encoding in apps/api/src/voice.ts, playback in src/features/story/VoiceNote.tsx.
 - Detective Mode: packages/contracts/cases.ts, apps/api/src/cases.ts, copy() and thumbnail() in receipts.ts, src/features/cases, src/app/desk/case-actions.ts, /desk/cases, /desk/cases/:id and /desk/join/:token. An invite is held through sign-in by src/lib/case-invite.ts. Viewing links: BoardController in cases.ts, src/lib/board.ts, /b/:token, and BoardView and ShareBoard in src/features/cases.
 - Reports and moderation: packages/contracts/moderation.ts, report in guests.ts, apps/api/src/admin.ts and evidence.ts, /g/:token/report, /suspended, and the allegedly-admin repository.

@@ -608,6 +608,18 @@ picture.case-media img {
   display: grid;
   gap: 12px;
 }
+.case-several {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(72px, 1fr));
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.case-several li {
+  min-width: 0;
+  border: 2px solid var(--color-ink);
+}
 .case-filed {
   max-height: 260px;
   padding: 2px 6px 6px 2px;

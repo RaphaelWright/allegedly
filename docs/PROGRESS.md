@@ -251,3 +251,11 @@ Both agents share ownership. The previous design and backend assignments describ
 - [x] Migration 202612290002_board_links. Tested on disposable PostgreSQL and applied to Neon development and production.
 - [ ] Report this board opens an email. The admin panel cannot look up or take down a board, only suspend the account.
 - [ ] Not tried with real sign-in, real R2, Safari or a physical phone.
+
+## 2026-12-29 · Up to ten pictures at once
+
+- [x] Receipts, the gistboard, case boards and the editor take up to ten pictures at a time, with a progress bar. Component: src/components/workspace/PictureUpload.tsx. Sending: uploadReceipts in upload.ts, two files at a time.
+- [x] One picture failing does not stop the others. The message names the ones that did not go through.
+- [x] On the gistboard each picture becomes a moment, in the order chosen. On a case board they are pinned together after a confirmation, without details. In the editor they are filed, then one is picked for the slide.
+- [x] Typecheck, lint, the production build and browser checks passed. See TESTING.md. No API or database changes.
+- [ ] Not tried with real sign-in, real R2, Safari or a physical phone.

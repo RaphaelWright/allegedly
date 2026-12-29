@@ -4,10 +4,12 @@ import { useRouter } from "next/navigation";
 import { useRef, useState } from "react";
 import {
   caseBoard,
+  caseLimits,
   happenedLabel,
   sureLabels,
   type CaseBoard,
   type Clue,
+  type ClueContent,
   type SpillBoard,
 } from "@allegedly/contracts";
 import {
@@ -106,6 +108,32 @@ export function CaseRoom({
   const saveAndClose = async (work: () => Promise<{ error?: string }>) => {
     if (await run(work)) close();
   };
+
+  /** Pin one after another, so each takes the next empty spot. */
+  async function pinAll(contents: ClueContent[]) {
+    const taken: { x: number; y: number }[] = [...board.clues];
+    let pinned = 0;
+    const ok = await run(async () => {
+      for (const clue of contents) {
+        const spot = freeSpot(taken, middle.current);
+        const result = await pinClue(board.id, { clue, ...spot }).catch(() => ({
+          error: failed,
+        }));
+        if (result.error)
+          return {
+            error: pinned
+              ? `${pinned} of ${contents.length} pictures were pinned. ${result.error} The rest are in your Receipts.`
+              : result.error,
+          };
+        taken.push(spot);
+        pinned++;
+      }
+      return {};
+    });
+    // Some are up already, so trying them all again would pin those twice.
+    if (ok) close();
+    else if (pinned) setOpen(null);
+  }
 
   function choose(clue: Pick<Clue, "id">) {
     if (!tying) return setOpen({ is: "clue", id: clue.id });
@@ -288,7 +316,9 @@ export function CaseRoom({
           <NewClue
             files={files}
             text={open.text}
+            room={caseLimits.clues - board.clues.length}
             busy={busy}
+            onPinAll={(contents) => void pinAll(contents)}
             onPin={(content) =>
               saveAndClose(() =>
                 pinClue(board.id, {

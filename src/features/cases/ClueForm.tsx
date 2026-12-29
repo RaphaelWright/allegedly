@@ -7,8 +7,8 @@ import {
   type Clue,
   type ClueContent,
 } from "@allegedly/contracts";
+import { PictureUpload } from "@/components/workspace/PictureUpload";
 import { ReceiptThumb } from "@/components/workspace/ReceiptThumb";
-import { uploadReceipt } from "@/components/workspace/upload";
 import { VoiceRecorder } from "@/components/workspace/VoiceRecorder";
 import { Attachment } from "../gistboard/Attachment";
 import { kindNames } from "./clues";
@@ -127,17 +127,24 @@ export function ClueFields({
 export function NewClue({
   files,
   text,
+  room,
   busy,
   onPin,
+  onPinAll,
 }: {
   files: CaseFileItem[];
   /** From a chat message, which is always a note. */
   text?: string;
+  /** How many more clues fit on the board. */
+  room: number;
   busy: boolean;
   onPin: (clue: ClueContent) => void;
+  /** Several pictures at once, without details. */
+  onPinAll: (clues: ClueContent[]) => void;
 }) {
   const [kind, setKind] = useState<Clue["kind"] | null>(text ? "note" : null);
   const [file, setFile] = useState<{ id: string; label: string } | null>(null);
+  const [several, setSeveral] = useState<{ id: string; label: string }[]>([]);
   const [uploading, setUploading] = useState(false);
   const [message, setMessage] = useState("");
   if (!kind)
@@ -156,36 +163,72 @@ export function NewClue({
       </div>
     );
   const media = kind === "image" || kind === "voice";
-  async function upload(chosen?: File) {
-    if (!chosen) return;
-    setUploading(true);
-    setMessage("Filing your picture…");
-    const result = await uploadReceipt(chosen);
-    setUploading(false);
-    setMessage(result.error ?? "");
-    if (!("error" in result)) setFile(result);
-  }
+  if (several.length)
+    return (
+      <div className="case-pick">
+        <p role="status">{several.length} pictures ready to pin.</p>
+        <ul className="case-several">
+          {several.map((item) => (
+            <li key={item.id}>
+              <ReceiptThumb id={item.id} label={item.label} />
+            </li>
+          ))}
+        </ul>
+        {message && <p role="alert">{message}</p>}
+        <p>
+          Names or numbers showing? They’re all in{" "}
+          <a href="/desk/receipts">Receipts</a>, so cover them there first, then
+          pin them from here. Open a pin later to add what it shows and when.
+        </p>
+        <button
+          type="button"
+          className="button"
+          disabled={busy}
+          onClick={() =>
+            onPinAll(
+              several.map(({ id }) => ({
+                kind: "image",
+                assetId: id,
+                text: "",
+                sure: "seen",
+                happened: null,
+              })),
+            )
+          }
+        >
+          {busy ? "Pinning…" : `Pin all ${several.length}`}
+        </button>
+        <button
+          type="button"
+          className="text-link"
+          disabled={busy}
+          onClick={() => {
+            setSeveral([]);
+            setMessage("");
+          }}
+        >
+          Don’t pin these
+        </button>
+      </div>
+    );
   if (media && !file) {
     const filed = files.filter((item) => item.kind === kind);
     return (
       <div className="case-pick">
         {kind === "image" ? (
-          <label>
-            Choose one picture
-            <input
-              type="file"
-              accept="image/jpeg,image/png,image/webp"
-              disabled={uploading}
-              onChange={(e) => {
-                void upload(e.target.files?.[0]);
-                e.target.value = "";
-              }}
-            />
-          </label>
+          <PictureUpload
+            label="Choose your pictures"
+            room={room}
+            onBusy={setUploading}
+            onFiled={(added, error) => {
+              setMessage(error);
+              if (added.length === 1) setFile(added[0]);
+              else setSeveral(added);
+            }}
+          />
         ) : (
           <VoiceRecorder onFiled={setFile} />
         )}
-        <p role="status">{message}</p>
         {filed.length > 0 && (
           <details>
             <summary>Use one from my Receipts ({filed.length})</summary>
@@ -222,6 +265,7 @@ export function NewClue({
       {file && media && (
         <div className="case-media">
           <Attachment id={file.id} kind={kind} label={file.label} />
+          {message && <p role="alert">{message}</p>}
           {kind === "image" && (
             <p>
               Names or numbers showing? Cover them in{" "}

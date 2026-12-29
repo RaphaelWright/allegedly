@@ -8,8 +8,8 @@ import {
   moveSlide,
   removeSlide,
 } from "@allegedly/contracts";
+import { PictureUpload } from "@/components/workspace/PictureUpload";
 import { ReceiptThumb } from "@/components/workspace/ReceiptThumb";
-import { uploadReceipt } from "@/components/workspace/upload";
 import { VoiceRecorder } from "@/components/workspace/VoiceRecorder";
 import { Swatches } from "./ElementPanel";
 import { SlideMotion } from "./Motion";
@@ -77,7 +77,6 @@ export function ReceiptPanel({
   done: () => void;
 }) {
   const [message, setMessage] = useState("");
-  const [busy, setBusy] = useState(false);
   const images = files.filter((file) => file.kind === "image");
   function add(file: { id: string }) {
     place(store, {
@@ -92,32 +91,20 @@ export function ReceiptPanel({
     });
     done();
   }
-  async function upload(file?: File) {
-    if (!file) return;
-    setBusy(true);
-    setMessage("Filing your receipt…");
-    const result = await uploadReceipt(file);
-    setBusy(false);
-    if ("error" in result) return setMessage(result.error ?? "");
-    setMessage("");
-    onFiles([{ ...result, kind: "image" }, ...files]);
-    add(result);
+  function filed(added: { id: string; label: string }[]) {
+    onFiles([
+      ...added.map((file) => ({ ...file, kind: "image" as const })),
+      ...files,
+    ]);
+    if (added.length === 1) return add(added[0]);
+    setMessage(
+      added.length + " pictures filed. Tap the one you want on this slide.",
+    );
   }
   return (
     <>
       <p>Cover names and numbers once it’s added.</p>
-      <label>
-        Add a new image
-        <input
-          type="file"
-          accept="image/jpeg,image/png,image/webp"
-          disabled={busy}
-          onChange={(e) => {
-            void upload(e.target.files?.[0]);
-            e.target.value = "";
-          }}
-        />
-      </label>
+      <PictureUpload label="Add new images" onFiled={filed} />
       <p role="status">{message}</p>
       {images.length > 0 && (
         <fieldset className="choices panel-files">

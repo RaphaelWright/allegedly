@@ -148,3 +148,7 @@ Headless Chrome ran a production build with a locally signed session: the instal
 All 126 API tests passed on disposable PostgreSQL with nineteen migrations. The three new ones cover the count of openings, who may share, what viewers are never sent, unpinned files, mixing up invites and viewing links, and links that are replaced, turned off, suspended or deleted.
 
 Headless Chrome ran a production build with stand-in storage and locally signed sessions. It covered making a link, opening it without an account, a picture, following a string, the timeline, a clue arriving live, the count of openings with a second visitor, a reload and a fetch without a browser, and the open page closing when the link is turned off. Pages fit at 320, 390, 768 and 1440px. Axe found no WCAG A/AA violations on the viewer's board and timeline. Voice notes were not played on the shared page.
+
+## Up to ten pictures at once
+
+Headless Chrome ran a production build with stand-in storage, a slowed connection and a locally signed session. Eleven pictures were refused and ten were filed, two at a time, with the bar only moving forward. It also covered a refused file and a wrong type among good ones, one picture on its own, ten clues pinned in ten places, ten moments in the order chosen, and picking one of three in the editor. Pages fit at 320, 390 and 1280px. Axe found no WCAG A/AA violations on Receipts during an upload.

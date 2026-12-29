@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
+import { PictureUpload } from "@/components/workspace/PictureUpload";
 import { ReceiptThumb } from "@/components/workspace/ReceiptThumb";
-import { uploadReceipt } from "@/components/workspace/upload";
 import { VoiceRecorder } from "@/components/workspace/VoiceRecorder";
 import { kindOrder, kinds, type BoardFile, type Kind } from "./kinds";
 
@@ -9,15 +9,19 @@ import { kindOrder, kinds, type BoardFile, type Kind } from "./kinds";
 export function AddMoment({
   first,
   files,
+  room,
   onPick,
-  onFile,
+  onFiles,
   onClose,
 }: {
   /** Skips straight to one kind, when a guide was tapped. */
   first: Kind | null;
   files: BoardFile[];
+  /** How many more moments fit. */
+  room: number;
   onPick: (kind: Exclude<Kind, "image" | "voice">) => void;
-  onFile: (file: BoardFile, isNew: boolean) => void;
+  /** One moment each, in order. The error is about any that didn’t upload. */
+  onFiles: (files: BoardFile[], isNew: boolean, error?: string) => void;
   onClose: () => void;
 }) {
   const panel = useRef<HTMLDivElement>(null);
@@ -25,21 +29,11 @@ export function AddMoment({
     first === "image" || first === "voice" ? first : null,
   );
   const [busy, setBusy] = useState(false);
-  const [message, setMessage] = useState("");
   useEffect(() => {
     panel.current?.focus({ preventScroll: true });
     panel.current?.scrollIntoView({ block: "nearest" });
   }, [kind]);
 
-  async function upload(file?: File) {
-    if (!file) return;
-    setBusy(true);
-    setMessage("Pinning your picture…");
-    const result = await uploadReceipt(file);
-    setBusy(false);
-    if ("error" in result) return setMessage(result.error ?? "");
-    onFile({ ...result, kind: "image" }, true);
-  }
   const filed = files.filter((file) => file.kind === kind);
   return (
     <div
@@ -77,25 +71,26 @@ export function AddMoment({
         </div>
       )}
       {kind === "image" && (
-        <label>
-          Choose one picture
-          <input
-            type="file"
-            accept="image/jpeg,image/png,image/webp"
-            disabled={busy}
-            onChange={(e) => {
-              void upload(e.target.files?.[0]);
-              e.target.value = "";
-            }}
-          />
-        </label>
+        <PictureUpload
+          label="Choose your pictures"
+          room={room}
+          onBusy={setBusy}
+          onFiled={(pictures, error) => {
+            // Cancelled meanwhile. They stay in Receipts.
+            if (!panel.current) return;
+            onFiles(
+              pictures.map((file) => ({ ...file, kind: "image" })),
+              true,
+              error,
+            );
+          }}
+        />
       )}
       {kind === "voice" && (
         <VoiceRecorder
-          onFiled={(note) => onFile({ ...note, kind: "voice" }, true)}
+          onFiled={(note) => onFiles([{ ...note, kind: "voice" }], true)}
         />
       )}
-      <p role="status">{message}</p>
       {kind && filed.length > 0 && (
         <details>
           <summary>Use one I already filed ({filed.length})</summary>
@@ -105,7 +100,7 @@ export function AddMoment({
                 key={file.id}
                 type="button"
                 disabled={busy}
-                onClick={() => onFile(file, false)}
+                onClick={() => onFiles([file], false)}
               >
                 {file.kind === "image" ? (
                   <ReceiptThumb id={file.id} label={file.label} />

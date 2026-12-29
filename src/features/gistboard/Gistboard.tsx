@@ -111,16 +111,16 @@ export function Gistboard({
 
   const setMoments = (change: (all: Moment[]) => Moment[]) =>
     setBoard((b) => ({ ...b, moments: change(b.moments) }));
-  function insert(moment: Moment, before: string | null) {
+  function insert(added: Moment[], before: string | null) {
     setMoments((all) => {
-      if (all.length >= maxMoments) return all;
+      const fits = added.slice(0, maxMoments - all.length);
       const at = all.findIndex((m) => m.id === before);
-      return at < 0 ? [...all, moment] : all.toSpliced(at, 0, moment);
+      return all.toSpliced(at < 0 ? all.length : at, 0, ...fits);
     });
     setSpot(null);
     setRemoved(null);
     setNote("");
-    setFocus(`[data-moment="${moment.id}"] [data-first]`);
+    setFocus(`[data-moment="${added[0].id}"] [data-first]`);
   }
   function startOutline() {
     const outline = templateBoard(board.template).moments;
@@ -130,17 +130,25 @@ export function Gistboard({
     setFocus(`[data-moment="${outline[0].id}"] [data-first]`);
   }
   function pick(kind: Exclude<Kind, "image" | "voice">, before: string | null) {
-    insert(blank(kind, newId()), before);
+    insert([blank(kind, newId())], before);
   }
-  function attach(file: BoardFile, isNew: boolean, before: string | null) {
-    if (isNew) setFiles((all) => [file, ...all]);
-    const point = { id: newId(), when: "", assetId: file.id };
+  function attach(
+    added: BoardFile[],
+    isNew: boolean,
+    before: string | null,
+    error = "",
+  ) {
+    if (isNew) setFiles((all) => [...added, ...all]);
     insert(
-      file.kind === "voice"
-        ? { ...point, type: "voice", title: "", transcript: "" }
-        : { ...point, type: "image", caption: "" },
+      added.map((file) => {
+        const point = { id: newId(), when: "", assetId: file.id };
+        return file.kind === "voice"
+          ? { ...point, type: "voice", title: "", transcript: "" }
+          : { ...point, type: "image", caption: "" };
+      }),
       before,
     );
+    setNote(error || (added.length > 1 ? added.length + " pictures added." : ""));
   }
   function move(at: number, by: 1 | -1) {
     const moment = moments[at];
@@ -182,8 +190,11 @@ export function Gistboard({
           key={(before ?? "end") + spot.kind}
           first={spot.kind}
           files={files}
+          room={maxMoments - moments.length}
           onPick={(kind) => pick(kind, before)}
-          onFile={(file, isNew) => attach(file, isNew, before)}
+          onFiles={(added, isNew, error) =>
+            attach(added, isNew, before, error)
+          }
           onClose={() => {
             setSpot(null);
             setFocus(`[data-dot="${before ?? "end"}"]`);
@@ -332,7 +343,7 @@ export function Gistboard({
               className="text-link board-undo"
               onClick={() => {
                 const { moment, at } = removed;
-                insert(moment, moments[at]?.id ?? null);
+                insert([moment], moments[at]?.id ?? null);
               }}
             >
               Undo
