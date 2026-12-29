@@ -1,4 +1,9 @@
-import { clueTitle, corkboard, type Clue } from "@allegedly/contracts";
+import {
+  clueTitle,
+  corkboard,
+  type Clue,
+  type ViewedClue,
+} from "@allegedly/contracts";
 
 export const kindNames: Record<Clue["kind"], string> = {
   note: "Note",
@@ -6,16 +11,16 @@ export const kindNames: Record<Clue["kind"], string> = {
   voice: "Voice note",
   person: "Person",
 };
-export const mediaUrl = (caseId: string, clue: Clue, small = false) =>
-  "/desk/cases/" +
-  caseId +
+/** A pinned file. base is the page's own path, for the squad or for viewers. */
+export const mediaUrl = (base: string, clue: ViewedClue, small = false) =>
+  base +
   "/media/" +
   clue.assetId +
   "?v=" +
   encodeURIComponent(clue.file ?? "") +
   (small ? "&size=small" : "");
 /** Enough of a clue to tell it apart in a list or a button name. */
-export const brief = (clue: Clue) => {
+export const brief = (clue: ViewedClue) => {
   const title = clueTitle(clue);
   return title.length > 50 ? title.slice(0, 49).trimEnd() + "…" : title;
 };

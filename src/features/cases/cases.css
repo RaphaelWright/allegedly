@@ -700,3 +700,55 @@ picture.case-media img {
     box-shadow: 8px 9px 0 var(--color-ink);
   }
 }
+
+/* Two buttons beside the title would break its words on a phone. */
+@media (max-width: 699px) {
+  .case-title {
+    flex-wrap: wrap;
+    justify-content: flex-start;
+  }
+  .case-room .case-title h1 {
+    flex: 1 0 100%;
+  }
+}
+
+/* Looking at a shared board. */
+.case-share {
+  background: var(--color-pink);
+}
+.case-viewing {
+  max-width: none;
+  margin: 0 0 14px;
+  padding: 8px 12px;
+  border: 2px dashed var(--color-ink);
+  background: var(--color-butter);
+}
+/* No handle to drag here, so a finger on a pin scrolls. */
+span.clue-pin {
+  pointer-events: none;
+}
+.workstation.case-look {
+  padding-bottom: calc(20px + env(safe-area-inset-bottom));
+}
+.case-look .case-print {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0 18px;
+  margin: 28px 0 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--color-ink);
+  font-size: 14px;
+  text-align: center;
+}
+.case-print span {
+  flex: 1 0 100%;
+}
+.case-print a {
+  min-height: 44px;
+  align-content: center;
+  text-decoration: underline;
+}

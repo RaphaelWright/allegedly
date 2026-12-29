@@ -24,9 +24,10 @@ import {
 import { useLive } from "../live";
 import { Chat } from "./Chat";
 import { ClueFields, NewClue, type CaseFileItem } from "./ClueForm";
-import { ClueVoice } from "./ClueVoice";
-import { brief, freeSpot, kindNames, mediaUrl } from "./clues";
+import { ClueMedia } from "./ClueMedia";
+import { brief, freeSpot, kindNames } from "./clues";
 import { Corkboard } from "./Corkboard";
+import { ShareBoard } from "./ShareBoard";
 import { Sheet } from "./Sheet";
 import { Squad } from "./Squad";
 import { Timeline } from "./Timeline";
@@ -37,6 +38,7 @@ type Open =
   | { is: "clue"; id: string; editing?: boolean }
   | { is: "string"; from: string; to: string }
   | { is: "squad" }
+  | { is: "share" }
   | { is: "wrap" };
 const views = ["Board", "Timeline", "Chat"] as const;
 const failed = "That didn’t go through. Check your connection and try again.";
@@ -105,12 +107,12 @@ export function CaseRoom({
     if (await run(work)) close();
   };
 
-  function choose(clue: Clue) {
+  function choose(clue: Pick<Clue, "id">) {
     if (!tying) return setOpen({ is: "clue", id: clue.id });
     setOpen({ is: "string", from: tying, to: clue.id });
     setTying(null);
   }
-  function pickPin(clue: Clue) {
+  function pickPin(clue: Pick<Clue, "id">) {
     if (tying === clue.id) setTying(null);
     else if (tying) choose(clue);
     else setTying(clue.id);
@@ -172,7 +174,22 @@ export function CaseRoom({
             ? board.members.length + " on the case"
             : "Just you"}
         </button>
+        {board.lead && (
+          <button
+            type="button"
+            className="case-people case-share"
+            onClick={() => setOpen({ is: "share" })}
+          >
+            Share
+          </button>
+        )}
       </div>
+      {board.viewing && (
+        <p className="case-small case-viewing">
+          <b>Open for viewing.</b> Anyone with the link can see every clue and
+          string. Names and the chat stay with the squad.
+        </p>
+      )}
       <div className="case-views" role="group" aria-label="View">
         {views.map((name) => (
           <button
@@ -199,6 +216,7 @@ export function CaseRoom({
       {view === "Board" && (
         <Corkboard
           board={board}
+          base={base}
           tying={tying}
           onLook={(spot) => {
             middle.current = spot;
@@ -213,7 +231,7 @@ export function CaseRoom({
         />
       )}
       {view === "Timeline" && (
-        <Timeline board={board} tying={tying} onOpen={choose} />
+        <Timeline board={board} base={base} tying={tying} onOpen={choose} />
       )}
       {view === "Chat" && (
         <Chat
@@ -288,17 +306,11 @@ export function CaseRoom({
           title={clue.kind === "person" ? clue.name : kindNames[clue.kind]}
           onClose={close}
         >
-          {clue.kind === "image" && (
-            <picture className="case-media">
-              <img
-                src={mediaUrl(board.id, clue)}
-                alt={clue.text || "Picture from " + clue.by}
-              />
-            </picture>
-          )}
-          {clue.kind === "voice" && (
-            <ClueVoice src={mediaUrl(board.id, clue)} label={brief(clue)} />
-          )}
+          <ClueMedia
+            base={base}
+            clue={clue}
+            alt={clue.text || "Picture from " + clue.by}
+          />
           {open.editing ? (
             <ClueFields
               kind={clue.kind}
@@ -447,6 +459,12 @@ export function CaseRoom({
       {open?.is === "squad" && (
         <Sheet title="The squad" onClose={close}>
           <Squad board={board} busy={busy} run={run} />
+          {problem}
+        </Sheet>
+      )}
+      {open?.is === "share" && (
+        <Sheet title="Share the board" onClose={close}>
+          <ShareBoard board={board} busy={busy} run={run} />
           {problem}
         </Sheet>
       )}

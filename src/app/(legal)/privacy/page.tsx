@@ -79,6 +79,13 @@ export default function Page() {
           those copies stay if you later cover, crop or delete yours.
         </li>
         <li>
+          Whoever opened the case can also make a viewing link. Anyone who has
+          it can see the case name and every clue and string, including pictures
+          and voice notes, without an account. It leaves out the chat and who
+          pinned what. The board tells everyone on the case while a link is on.
+          We don’t record who opens it.
+        </li>
+        <li>
           If you leave or are removed, what you pinned stays, and only whoever
           opened the case can take it down. Deleting a file from your Receipts
           still takes it off every board. The chat keeps the last 300 messages.

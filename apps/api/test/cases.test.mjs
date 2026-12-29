@@ -519,3 +519,108 @@ test("closing an account ends its cases and takes its clues off others", async (
   assert.ok(hungUp);
   assert.equal(await db.caseFile.count({ where: { id } }), 0);
 });
+
+test("anyone with the viewing link sees the board, without names or chat", async () => {
+  const { id, people } = await squad("Ama");
+  const [lead, ama] = people;
+  const pinned = await file(ama);
+  const loose = await file(ama);
+  const { id: a } = await cases.pin(lead.subject, id, note("Same jacket"));
+  const { id: b } = await cases.pin(ama.subject, id, {
+    clue: { kind: "image", assetId: pinned },
+    ...at,
+  });
+  await cases.tie(ama.subject, id, { from: a, to: b, label: "Same night" });
+  await cases.say(ama.subject, id, { text: "Between us" });
+  assert.equal((await board(ama, id)).viewing, false);
+
+  // Only the lead opens or closes it, and the whole squad is told.
+  await assert.rejects(cases.share(ama.subject, id), status(404));
+  const { token } = await cases.share(lead.subject, id);
+  await assert.rejects(cases.unshare(ama.subject, id), status(404));
+  assert.equal((await board(ama, id)).viewing, true);
+  const row = await db.caseFile.findUnique({ where: { id } });
+  assert.equal(row.viewHash, hashToken(token));
+
+  const seen = await cases.view(token);
+  assert.deepEqual(Object.keys(seen).sort(), ["clues", "strings", "title"]);
+  assert.deepEqual(
+    seen.clues.map((c) => c.id),
+    [a, b],
+  );
+  assert.equal(seen.strings[0].label, "Same night");
+  const shown = JSON.stringify(seen);
+  for (const secret of ["Ama", "Lead", "Between us", id, lead.id, ama.id])
+    assert.ok(!shown.includes(secret), secret);
+
+  const { body, bytes } = await cases.viewMedia(token, pinned, false);
+  assert.equal(bytes, picture.length);
+  body.destroy();
+  await assert.rejects(cases.viewMedia(token, loose, false), status(404));
+
+  // Looking is all it does, and a squad invite is not a viewing link.
+  const { token: invite } = await cases.invite(lead.subject, id);
+  await assert.rejects(cases.view(invite), status(404));
+  await assert.rejects(cases.join(ama.subject, { token }), status(404));
+  for (const bad of [undefined, "", "x", null, "a".repeat(43)])
+    await assert.rejects(cases.view(bad), status(404));
+});
+
+test("a viewing link stops when replaced, turned off, suspended or deleted", async () => {
+  const { id, people } = await squad();
+  const [lead] = people;
+  const heard = [];
+  const watch = async (token) => {
+    const { ticket } = await cases.watch(token);
+    const socket = {
+      send: (word) => heard.push(word),
+      close: () => heard.push("closed"),
+    };
+    live.join(socket, live.redeem(ticket));
+  };
+  const said = () => heard.splice(0);
+  const dead = async (token) => {
+    await assert.rejects(cases.view(token), status(404));
+    await assert.rejects(cases.watch(token), status(404));
+  };
+
+  const { token: first } = await cases.share(lead.subject, id);
+  await watch(first);
+  await cases.pin(lead.subject, id, note("New"));
+  assert.deepEqual(said(), ["changed"]);
+  await cases.say(lead.subject, id, { text: "Hi" });
+  const [message] = (await board(lead, id)).messages;
+  await cases.unsay(lead.subject, id, message.id);
+  assert.deepEqual(said(), []);
+
+  const { token: second } = await cases.share(lead.subject, id);
+  assert.equal(said().at(-1), "closed");
+  await dead(first);
+  await cases.view(second);
+
+  await db.user.update({
+    where: { id: lead.id },
+    data: { suspendedAt: new Date() },
+  });
+  await dead(second);
+  await db.user.update({ where: { id: lead.id }, data: { suspendedAt: null } });
+
+  await watch(second);
+  await cases.unshare(lead.subject, id);
+  assert.equal(said().at(-1), "closed");
+  await dead(second);
+  assert.equal((await board(lead, id)).viewing, false);
+
+  const { token: third } = await cases.share(lead.subject, id);
+  await watch(third);
+  await cases.remove(lead.subject, id);
+  assert.equal(said().at(-1), "closed");
+  await dead(third);
+
+  const { id: other } = await cases.open(lead.subject, { title: "Other" });
+  const { token: last } = await cases.share(lead.subject, other);
+  await watch(last);
+  await accounts.close(lead.subject, { username: lead.username });
+  assert.equal(said().at(-1), "closed");
+  await dead(last);
+});

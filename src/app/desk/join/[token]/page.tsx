@@ -42,7 +42,8 @@ export default async function Page({
           <p>
             Everyone on the case sees your display name, your messages and what
             you pin. {invite.lead} can turn the board into a gist, with copies
-            of your pictures and voice notes.
+            of your pictures and voice notes, or share a link that lets anyone
+            see the clues without names or the chat.
           </p>
           <HouseRules />
           <JoinCase token={token} />

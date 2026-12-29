@@ -6,6 +6,7 @@ import {
   Delete,
   Get,
   Header,
+  Headers,
   HttpCode,
   HttpException,
   Injectable,
@@ -36,6 +37,7 @@ import {
   stringInput,
   tooLongForGist,
   type Clue,
+  viewedBoard,
 } from "@allegedly/contracts";
 import { z } from "zod";
 import { Subject, WorkOSGuard } from "./auth.js";
@@ -143,6 +145,7 @@ export class CaseService {
     subject: string,
     caseId: string,
     work: (tx: Tx, member: Member) => Promise<T>,
+    chat = false,
   ) {
     try {
       const result = await this.db.$transaction(async (tx) => {
@@ -157,6 +160,8 @@ export class CaseService {
         return done;
       });
       this.live.ping(room.case(caseId));
+      // Viewers have no chat, so it is no news to them.
+      if (!chat) this.live.ping(room.viewers(caseId));
       return result;
     } catch (error) {
       // A file was deleted between the check and the write.
@@ -257,6 +262,7 @@ export class CaseService {
         title: true,
         ownerId: true,
         inviteUntil: true,
+        viewHash: true,
         members: {
           orderBy: [{ joinedAt: "asc" }, { id: "asc" }],
           select: {
@@ -290,6 +296,7 @@ export class CaseService {
         lead && file.inviteUntil && file.inviteUntil > seenAt
           ? file.inviteUntil
           : null,
+      viewing: file.viewHash !== null,
       members: file.members.map((m) => ({
         id: m.id,
         name: m.user.displayName ?? nobody,
@@ -321,6 +328,7 @@ export class CaseService {
     });
     if (!count) throw new NotFoundException();
     this.live.end(room.case(id));
+    this.live.end(room.viewers(id));
   }
 
   /** The only time the token is readable. Any earlier invite stops working. */
@@ -347,6 +355,69 @@ export class CaseService {
       });
     });
   }
+
+  /**
+   * A link for looking, without an account or a place on the squad. The only
+   * time its token is readable. Any earlier one stops working.
+   */
+  async share(subject: string, id: string) {
+    const token = newToken();
+    await this.setView(subject, id, hashToken(token));
+    return { token };
+  }
+  async unshare(subject: string, id: string) {
+    await this.setView(subject, id, null);
+  }
+  private async setView(subject: string, id: string, viewHash: string | null) {
+    await this.change(subject, id, async (tx, { lead }) => {
+      if (!lead) throw new NotFoundException();
+      await tx.caseFile.update({ where: { id }, data: { viewHash } });
+    });
+    this.live.end(room.viewers(id));
+  }
+  /** The case a view-only link opens. Checked again on every request. */
+  private async viewed(token: unknown) {
+    const parsed = secretToken.safeParse(token);
+    const file =
+      parsed.success &&
+      (await this.db.caseFile.findFirst({
+        where: {
+          viewHash: hashToken(parsed.data),
+          owner: { suspendedAt: null },
+        },
+        select: { id: true },
+      }));
+    if (!file) throw new NotFoundException();
+    return file.id;
+  }
+  /** What a viewer gets. The chat and everyone's names stay with the squad. */
+  async view(token: unknown) {
+    const file = await this.db.caseFile.findUnique({
+      where: { id: await this.viewed(token) },
+      select: {
+        title: true,
+        clues: {
+          orderBy: [{ createdAt: "asc" }, { id: "asc" }],
+          select: clueFields,
+        },
+        strings: { orderBy: { id: "asc" } },
+      },
+    });
+    if (!file) throw new NotFoundException();
+    // Parsing drops who pinned what.
+    return viewedBoard.parse({
+      title: file.title,
+      clues: file.clues.map((row) => readClue(row, "")),
+      strings: file.strings.map(readString),
+    });
+  }
+  async viewMedia(token: unknown, assetId: string, small: boolean) {
+    return this.pinnedFile(await this.viewed(token), assetId, small);
+  }
+  async watch(token: unknown) {
+    return this.live.issue([room.viewers(await this.viewed(token))]);
+  }
+
   private async invited(tx: Tx, body: unknown) {
     const parsed = z.strictObject({ token: secretToken }).safeParse(body);
     const file =
@@ -536,46 +607,59 @@ export class CaseService {
 
   async say(subject: string, id: string, body: unknown) {
     const { text } = parse(messageInput, body, "Write something first.");
-    await this.change(subject, id, async (tx, { userId }) => {
-      const recent = await tx.caseMessage.count({
-        where: {
-          caseId: id,
-          authorId: userId,
-          createdAt: { gt: new Date(Date.now() - 60_000) },
-        },
-      });
-      if (recent >= perMinute) throw new HttpException("Slow down.", 429);
-      await tx.caseMessage.create({
-        data: { caseId: id, authorId: userId, text },
-      });
-      const old = await tx.caseMessage.findMany({
-        where: { caseId: id },
-        orderBy: [{ createdAt: "desc" }, { id: "asc" }],
-        skip: caseLimits.messages,
-        select: { id: true },
-      });
-      if (old.length)
-        await tx.caseMessage.deleteMany({
-          where: { id: { in: old.map((m) => m.id) } },
+    await this.change(
+      subject,
+      id,
+      async (tx, { userId }) => {
+        const recent = await tx.caseMessage.count({
+          where: {
+            caseId: id,
+            authorId: userId,
+            createdAt: { gt: new Date(Date.now() - 60_000) },
+          },
         });
-    });
+        if (recent >= perMinute) throw new HttpException("Slow down.", 429);
+        await tx.caseMessage.create({
+          data: { caseId: id, authorId: userId, text },
+        });
+        const old = await tx.caseMessage.findMany({
+          where: { caseId: id },
+          orderBy: [{ createdAt: "desc" }, { id: "asc" }],
+          skip: caseLimits.messages,
+          select: { id: true },
+        });
+        if (old.length)
+          await tx.caseMessage.deleteMany({
+            where: { id: { in: old.map((m) => m.id) } },
+          });
+      },
+      true,
+    );
     void this.alert(subject, id, notes.message(id));
   }
   async unsay(subject: string, id: string, messageId: string) {
-    await this.change(subject, id, async (tx, { userId, lead }) => {
-      const { count } = await tx.caseMessage.deleteMany({
-        where: {
-          id: messageId,
-          caseId: id,
-          ...(!lead && { authorId: userId }),
-        },
-      });
-      if (!count) throw new NotFoundException();
-    });
+    await this.change(
+      subject,
+      id,
+      async (tx, { userId, lead }) => {
+        const { count } = await tx.caseMessage.deleteMany({
+          where: {
+            id: messageId,
+            caseId: id,
+            ...(!lead && { authorId: userId }),
+          },
+        });
+        if (!count) throw new NotFoundException();
+      },
+      true,
+    );
   }
 
   async media(subject: string, id: string, assetId: string, small: boolean) {
     await this.member(this.db, subject, id);
+    return this.pinnedFile(id, assetId, small);
+  }
+  private async pinnedFile(id: string, assetId: string, small: boolean) {
     const pinned = await this.db.clue.findFirst({
       where: { caseId: id, assetId },
       select: { id: true },
@@ -710,6 +794,18 @@ export class CaseController {
   ) {
     return this.cases.stopInvite(subject, id);
   }
+  @Post(":id/view") share(
+    @Subject() subject: string,
+    @Param("id", ParseUUIDPipe) id: string,
+  ) {
+    return this.cases.share(subject, id);
+  }
+  @Delete(":id/view") unshare(
+    @Subject() subject: string,
+    @Param("id", ParseUUIDPipe) id: string,
+  ) {
+    return this.cases.unshare(subject, id);
+  }
   @Delete(":id/members/:member") dismiss(
     @Subject() subject: string,
     @Param("id", ParseUUIDPipe) id: string,
@@ -802,5 +898,38 @@ export class CaseController {
     @Body() body: unknown,
   ) {
     return this.cases.story(subject, id, body);
+  }
+}
+
+// The token arrives in a header because request paths end up in access logs.
+const viewLink = "x-board";
+
+/** Looking at a board through its view-only link. Nothing here can change it. */
+@Controller("boards")
+export class BoardController {
+  constructor(private readonly cases: CaseService) {}
+  @Get()
+  @Header("Cache-Control", "no-store")
+  view(@Headers(viewLink) token?: string) {
+    return this.cases.view(token);
+  }
+  @Get("media/:asset")
+  @Header("Cache-Control", "no-store")
+  async media(
+    @Param("asset", ParseUUIDPipe) asset: string,
+    @Headers(viewLink) token?: string,
+    @Query("size") size?: string,
+  ) {
+    const { body, bytes, type } = await this.cases.viewMedia(
+      token,
+      asset,
+      size === "small",
+    );
+    return new StreamableFile(body, { type, length: bytes });
+  }
+  @Post("live")
+  @Header("Cache-Control", "no-store")
+  watch(@Headers(viewLink) token?: string) {
+    return this.cases.watch(token);
   }
 }

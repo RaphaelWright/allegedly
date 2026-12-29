@@ -181,3 +181,11 @@ Stickers do not notify, and changing a vote is not news. The first note about a 
 The API posts to an address the browser supplies, so it only accepts the hosts of known push services. A new browser with its own service must be added in push.ts.
 
 The service worker caches nothing. Stories are private and links can be turned off, so no copy may stay behind on a device.
+
+## 2026-12-29 · Viewing links for case boards
+
+The owner asked for boards people can see without being invited as collaborators. A viewing link is separate from the squad invite, so neither can be used as the other. Only the lead makes one, and it works until it is turned off or replaced.
+
+Viewers get clues and strings but no chat and no names, because the squad wrote those for each other. Everyone on the case sees a notice while a link is on, since their clues are being shown too.
+
+The board is live, not a published copy like a gist. PIN, approval, expiry and comments were left to gists, which already have them.

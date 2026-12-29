@@ -3,8 +3,8 @@ import { useEffect, useEffectEvent, useRef, useState } from "react";
 import {
   corkboard,
   happenedLabel,
-  type CaseBoard,
-  type Clue,
+  type ViewedBoard,
+  type ViewedClue,
 } from "@allegedly/contracts";
 import { CluePlay } from "./ClueVoice";
 import { brief, keepOn, kindNames, mediaUrl } from "./clues";
@@ -25,27 +25,30 @@ const pin = ({ x, y }: Point) => ({
 /**
  * Clues and the strings between them. Tapping one pin, then another, ties them.
  * A finger scrolls the board and moves a clue by dragging its pin. A mouse can
- * drag the whole card.
+ * drag the whole card. Without the handlers for changes it is only for looking.
  */
 export function Corkboard({
   board,
-  tying,
+  base,
+  tying = null,
   onLook,
   onOpen,
   onPin,
   onString,
   onPlace,
 }: {
-  board: CaseBoard;
+  board: Pick<ViewedBoard, "clues" | "strings">;
+  /** Where the page and its files live. */
+  base: string;
   /** The clue a new string starts from. */
-  tying: string | null;
+  tying?: string | null;
   /** Told where the middle of the screen is, so new clues land there. */
-  onLook: (middle: Point) => void;
-  onOpen: (clue: Clue) => void;
+  onLook?: (middle: Point) => void;
+  onOpen: (clue: ViewedClue) => void;
   /** A pin was tapped, to start a string or to end one. */
-  onPin: (clue: Clue) => void;
-  onString: (id: string) => void;
-  onPlace: (id: string, place: Point) => void;
+  onPin?: (clue: ViewedClue) => void;
+  onString?: (id: string) => void;
+  onPlace?: (id: string, place: Point) => void;
 }) {
   const frame = useRef<HTMLDivElement>(null);
   const [zoom, setZoom] = useState(2);
@@ -61,7 +64,7 @@ export function Corkboard({
   const nudge = useRef<ReturnType<typeof setTimeout>>(undefined);
   useEffect(() => () => clearTimeout(nudge.current), []);
 
-  const placed = (c: Clue): Point => (held?.id === c.id ? held : c);
+  const placed = (c: ViewedClue): Point => (held?.id === c.id ? held : c);
   const height = Math.min(
     corkboard.height,
     Math.max(760, ...board.clues.map((c) => placed(c).y + 420)),
@@ -71,7 +74,7 @@ export function Corkboard({
     y: (node.scrollTop + node.clientHeight / 2) / at,
   });
   const look = useEffectEvent(() => {
-    if (frame.current) onLook(middleOf(frame.current, scale));
+    if (frame.current) onLook?.(middleOf(frame.current, scale));
   });
   useEffect(() => look(), []);
 
@@ -86,13 +89,13 @@ export function Corkboard({
         x * zooms[next] - node.clientWidth / 2,
         y * zooms[next] - node.clientHeight / 2,
       );
-      onLook(middleOf(node, zooms[next]));
+      onLook?.(middleOf(node, zooms[next]));
     });
   }
-  const drag = (clue: Clue) => ({
+  const drag = (clue: ViewedClue) => ({
     onPointerDown: (e: React.PointerEvent<HTMLElement>) => {
       wasDrag.current = false;
-      if (e.button || tying) return;
+      if (e.button || tying || !onPlace) return;
       const handle = (e.target as Element).closest(".clue-pin");
       if (e.pointerType !== "mouse" && !handle) return;
       grab.current = {
@@ -124,7 +127,7 @@ export function Corkboard({
       grab.current = null;
       if (!g?.moved || !held) return;
       wasDrag.current = true;
-      onPlace(clue.id, { x: held.x, y: held.y });
+      onPlace?.(clue.id, { x: held.x, y: held.y });
       setHeld(null);
     },
     onPointerCancel: () => {
@@ -132,14 +135,14 @@ export function Corkboard({
       setHeld(null);
     },
   });
-  function press(clue: Clue, then: (clue: Clue) => void) {
+  function press(clue: ViewedClue, then: (clue: ViewedClue) => void) {
     // Capturing the pointer sends the click that ends a drag here as well.
     if (wasDrag.current) return void (wasDrag.current = false);
     then(clue);
   }
-  function keys(e: React.KeyboardEvent, clue: Clue) {
+  function keys(e: React.KeyboardEvent, clue: ViewedClue) {
     const by = arrows[e.key];
-    if (!by) return;
+    if (!by || !onPlace) return;
     e.preventDefault();
     const at = placed(clue);
     const next = keepOn({ x: at.x + by.x, y: at.y + by.y });
@@ -188,7 +191,7 @@ export function Corkboard({
         role="region"
         aria-label="Corkboard"
         tabIndex={0}
-        onScroll={(e) => onLook(middleOf(e.currentTarget, scale))}
+        onScroll={(e) => onLook?.(middleOf(e.currentTarget, scale))}
       >
         <div
           className="cork-size"
@@ -228,7 +231,7 @@ export function Corkboard({
                     {clue.kind === "image" && (
                       <picture>
                         <img
-                          src={mediaUrl(board.id, clue, true)}
+                          src={mediaUrl(base, clue, true)}
                           alt=""
                           loading="lazy"
                           draggable={false}
@@ -257,7 +260,7 @@ export function Corkboard({
                   </button>
                   {clue.kind === "voice" && !tying && (
                     <CluePlay
-                      src={mediaUrl(board.id, clue)}
+                      src={mediaUrl(base, clue)}
                       label={brief(clue)}
                       allow={() => {
                         const tapped = !wasDrag.current;
@@ -266,21 +269,25 @@ export function Corkboard({
                       }}
                     />
                   )}
-                  <button
-                    type="button"
-                    className="clue-pin"
-                    aria-label={
-                      tying === clue.id
-                        ? "Stop connecting " + brief(clue)
-                        : tying
-                          ? "Tie to " + brief(clue)
-                          : "Connect " +
-                            brief(clue) +
-                            ". To move it, use the arrow keys or drag."
-                    }
-                    onClick={() => press(clue, onPin)}
-                    onKeyDown={(e) => keys(e, clue)}
-                  />
+                  {onPin ? (
+                    <button
+                      type="button"
+                      className="clue-pin"
+                      aria-label={
+                        tying === clue.id
+                          ? "Stop connecting " + brief(clue)
+                          : tying
+                            ? "Tie to " + brief(clue)
+                            : "Connect " +
+                              brief(clue) +
+                              ". To move it, use the arrow keys or drag."
+                      }
+                      onClick={() => press(clue, onPin)}
+                      onKeyDown={(e) => keys(e, clue)}
+                    />
+                  ) : (
+                    <span className="clue-pin" aria-hidden="true" />
+                  )}
                 </div>
               );
             })}
@@ -300,31 +307,38 @@ export function Corkboard({
                 />
               ))}
             </svg>
-            {strings.map(({ id, from, to, label, middle }) => (
-              <button
-                key={id}
-                type="button"
-                className="string-tag"
-                data-bare={!label || undefined}
-                style={{ left: middle.x, top: middle.y }}
-                aria-label={
+            {strings.map(({ id, from, to, label, middle }) => {
+              const tag = {
+                className: "string-tag",
+                "data-bare": !label || undefined,
+                style: { left: middle.x, top: middle.y },
+                "aria-label":
                   "String between " +
                   names.get(from) +
                   " and " +
                   names.get(to) +
-                  (label ? ": " + label : "")
-                }
-                onClick={() => onString(id)}
-              >
-                {label && <span>{label}</span>}
-              </button>
-            ))}
+                  (label ? ": " + label : ""),
+                children: label && <span>{label}</span>,
+              };
+              return onString ? (
+                <button
+                  key={id}
+                  type="button"
+                  {...tag}
+                  onClick={() => onString(id)}
+                />
+              ) : (
+                <div key={id} role="img" {...tag} />
+              );
+            })}
           </div>
         </div>
       </div>
       {!board.clues.length && (
         <p className="cork-empty">
-          Nothing here yet. What’s the first thing that felt off?
+          {onPin
+            ? "Nothing here yet. What’s the first thing that felt off?"
+            : "Nothing pinned yet. Check back later."}
         </p>
       )}
     </div>

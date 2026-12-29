@@ -107,13 +107,18 @@ export class AccountService
           over: [
             ...gists.map(({ id }) => room.gist(id)),
             ...links.map(({ id }) => room.door(id)),
-            ...cases.map(({ id, caseId, case: file }) =>
-              file.ownerId === user.id ? room.case(caseId) : room.detective(id),
+            ...cases.flatMap(({ id, caseId, case: file }) =>
+              file.ownerId === user.id
+                ? [room.case(caseId), room.viewers(caseId)]
+                : [room.detective(id)],
             ),
             room.owner(user.id),
           ],
           // Boards of others, which just lost this person's clues.
-          changed: cases.map(({ caseId }) => room.case(caseId)),
+          changed: cases.flatMap(({ caseId }) => [
+            room.case(caseId),
+            room.viewers(caseId),
+          ]),
         };
       },
       { timeout: 20000 },

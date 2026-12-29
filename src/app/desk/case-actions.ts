@@ -87,6 +87,20 @@ export async function inviteSquad(
 export async function stopInvite(id: string) {
   return send(path(id, "invite"), "DELETE");
 }
+/** A link for looking only. The lead can hand it to anyone. */
+export async function shareBoard(
+  id: string,
+): Promise<{ error: string } | { token: string }> {
+  return attempt(async () => {
+    const response = await workspace(path(id, "view"), "POST");
+    return {
+      token: newLink.pick({ token: true }).parse(await response.json()).token,
+    };
+  });
+}
+export async function unshareBoard(id: string) {
+  return send(path(id, "view"), "DELETE");
+}
 export async function dismissMember(id: string, member: string) {
   return send(path(id, "members", part(member)), "DELETE");
 }

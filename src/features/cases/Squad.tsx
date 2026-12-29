@@ -42,6 +42,8 @@ export function Squad({
                 <p>
                   They lose the board right away. What they pinned stays, and
                   the current invite stops working.
+                  {board.viewing &&
+                    " The viewing link still works for anyone who has it. Replace it under Share."}
                 </p>
                 <button
                   type="button"

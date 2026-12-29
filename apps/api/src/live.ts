@@ -29,6 +29,8 @@ export const room = {
   owner: (id: string) => "owner:" + id,
   /** The squad on a detective board. */
   case: (id: string) => "case:" + id,
+  /** Anyone looking at a board through its view-only link. */
+  viewers: (id: string) => "viewers:" + id,
   /** One person's place on one board. */
   detective: (id: string) => "detective:" + id,
 };

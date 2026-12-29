@@ -233,6 +233,8 @@ model CaseFile {
   // One invite at a time, stored as a hash. A new one replaces it.
   inviteHash String? @unique
   inviteUntil DateTime?
+  // Lets anyone look without joining. A hash too, until it is turned off.
+  viewHash String? @unique
   members CaseMember[]
   clues Clue[]
   strings ClueString[]

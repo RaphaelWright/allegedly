@@ -2,26 +2,36 @@ import {
   byTime,
   happenedLabel,
   sureLabels,
-  type CaseBoard,
-  type Clue,
+  type ViewedBoard,
+  type ViewedClue,
 } from "@allegedly/contracts";
 import { brief, kindNames, mediaUrl } from "./clues";
 
 /** The same clues as a list, oldest first. Easier to read than a busy board. */
 export function Timeline({
   board,
-  tying,
+  base,
+  tying = null,
+  viewer = false,
   onOpen,
 }: {
-  board: CaseBoard;
-  tying: string | null;
-  onOpen: (clue: Clue) => void;
+  board: Pick<ViewedBoard, "strings"> & {
+    clues: (ViewedClue & { by?: string })[];
+  };
+  /** Where the page and its files live. */
+  base: string;
+  tying?: string | null;
+  /** Only looking, so not told how to pin. */
+  viewer?: boolean;
+  onOpen: (clue: ViewedClue) => void;
 }) {
   const known = new Map(board.clues.map((c) => [c.id, c]));
   if (!board.clues.length)
     return (
       <p>
-        Pin a clue and it shows up here. Give it a date and it lands in order.
+        {viewer
+          ? "Nothing pinned yet. Check back later."
+          : "Pin a clue and it shows up here. Give it a date and it lands in order."}
       </p>
     );
   return (
@@ -40,11 +50,7 @@ export function Timeline({
             )}
             {clue.kind === "image" && (
               <picture>
-                <img
-                  src={mediaUrl(board.id, clue, true)}
-                  alt=""
-                  loading="lazy"
-                />
+                <img src={mediaUrl(base, clue, true)} alt="" loading="lazy" />
               </picture>
             )}
             <strong>
@@ -54,8 +60,9 @@ export function Timeline({
                 : clue.text || kindNames[clue.kind]}
             </strong>
             <small>
-              {clue.kind !== "person" && sureLabels[clue.sure] + " · "}
-              {clue.by}
+              {[clue.kind !== "person" && sureLabels[clue.sure], clue.by]
+                .filter(Boolean)
+                .join(" · ")}
             </small>
           </button>
           {board.strings

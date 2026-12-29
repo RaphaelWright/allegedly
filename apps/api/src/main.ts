@@ -13,7 +13,7 @@ import { StoryController, StoryService } from "./stories.js";
 import { GuestController, GuestGuard, GuestService } from "./guests.js";
 import { PushController, PushService } from "./push.js";
 import { ResponseController, SocialService } from "./social.js";
-import { CaseController, CaseService } from "./cases.js";
+import { BoardController, CaseController, CaseService } from "./cases.js";
 import { InboxController, InboxService } from "./inbox.js";
 import { SharedController, SharedService } from "./shared.js";
 import { SharingController, SharingService } from "./sharing.js";
@@ -44,6 +44,7 @@ class Health {
     InboxController,
     SharedController,
     CaseController,
+    BoardController,
     LiveController,
     PushController,
     AdminController,

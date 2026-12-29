@@ -142,3 +142,9 @@ Headless Chrome drove production builds of both apps against the real API, with 
 All 120 API tests passed on disposable PostgreSQL with sixteen migrations. The 11 new ones cover refused hosts, ownership, what notifications say, who gets them, the one-minute limit, unsubscribed browsers, suspension, deletion and missing keys.
 
 Headless Chrome ran a production build with a locally signed session: the install requirements, turning on, a real notification delivered through Google's service, reload, the offline page, turning off during a slow request, and signing out. Profile fits at 320, 390 and 1280px and axe found no WCAG A/AA violations. Real deliveries usually took one to three seconds. At least two early ones never showed up within 20 to 40 seconds, with no error logged. The last 12 in a row all arrived, so the cause is unknown. Watch for it on real phones. Not tested: physical phones, Safari, Firefox and the Cloudflare build.
+
+## Viewing links for case boards
+
+All 125 API tests passed on disposable PostgreSQL with eighteen migrations. The two new ones cover who may share, what viewers are never sent, unpinned files, mixing up invites and viewing links, and links that are replaced, turned off, suspended or deleted.
+
+Headless Chrome ran a production build with stand-in storage and locally signed sessions. It covered making a link, opening it without an account, a picture, following a string, the timeline, a clue arriving live and the open page closing when the link is turned off. Pages fit at 320, 390, 768 and 1440px. Axe found no WCAG A/AA violations on the viewer's board and timeline. Voice notes were not played on the shared page.

@@ -121,6 +121,9 @@ export const clue = z.object({
   mine: z.boolean(),
 });
 export type Clue = z.infer<typeof clue>;
+/** A clue as someone with a view-only link gets it, without who pinned it. */
+export const viewedClue = clue.omit({ by: true, mine: true });
+export type ViewedClue = z.infer<typeof viewedClue>;
 export const caseString = z.object({
   id: z.uuid(),
   from: z.uuid(),
@@ -128,6 +131,13 @@ export const caseString = z.object({
   label: z.string(),
 });
 export type CaseString = z.infer<typeof caseString>;
+/** The board for anyone with a view-only link. No names and no chat. */
+export const viewedBoard = z.object({
+  title: z.string(),
+  clues: z.array(viewedClue),
+  strings: z.array(caseString),
+});
+export type ViewedBoard = z.infer<typeof viewedBoard>;
 export const caseBoard = z.object({
   id: z.uuid(),
   title: z.string(),
@@ -135,6 +145,8 @@ export const caseBoard = z.object({
   lead: z.boolean(),
   /** Until when the current invite works, for the lead only. */
   inviteUntil: z.iso.datetime().nullable(),
+  /** A view-only link is on. The whole squad is told. */
+  viewing: z.boolean().default(false),
   members: z.array(
     z.object({
       id: z.uuid(),

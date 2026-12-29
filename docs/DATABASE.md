@@ -17,3 +17,5 @@ Migration 202612270014_cases adds CaseFile, CaseMember, Clue, ClueString and Cas
 Migration 202612270015_moderation adds Report, AdminAction, User.suspendedAt and suspendedReason, and Gist.removedAt and removedReason. It only adds, so the previous API keeps working after it runs. Deleting a story keeps its reports without the tie. AdminAction holds plain IDs and is only ever added to.
 
 Migration 202612280001_push adds PushDevice, one row per browser that asked for notifications. It goes with the account. It only adds, so the previous API keeps working after it runs.
+
+Migration 202612290002_board_links adds CaseFile.viewHash, the hash of the current viewing link. It only adds, so the previous API keeps working after it runs.

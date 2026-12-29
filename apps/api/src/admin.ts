@@ -518,13 +518,18 @@ export class AdminService {
         data: { admin, kind: "suspend", userId: id, reportId, note: message },
       });
     });
-    const [gists, places] = await Promise.all([
+    const [gists, places, boards] = await Promise.all([
       this.db.gist.findMany({ where: { ownerId: id }, select: { id: true } }),
       this.db.caseMember.findMany({
         where: { userId: id },
         select: { id: true },
       }),
+      this.db.caseFile.findMany({
+        where: { ownerId: id },
+        select: { id: true },
+      }),
     ]);
+    for (const board of boards) this.live.end(room.viewers(board.id));
     await this.hangUp(...gists.map((gist) => gist.id));
     for (const place of places) this.live.end(room.detective(place.id));
     this.live.end(room.owner(id));

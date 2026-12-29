@@ -43,6 +43,7 @@ Detective boards. Every route needs a member of the case, and the ones marked le
 | PATCH, DELETE /v1/cases/:id | Rename or delete. Lead |
 | POST, DELETE /v1/cases/:id/invite | Replace the invite, returning its token once, or turn it off. Lead |
 | POST /v1/cases/invite/peek, /join | Read or accept an invite. The token goes in the body |
+| POST, DELETE /v1/cases/:id/view | Replace the viewing link, returning its token once, or turn it off. Lead |
 | DELETE /v1/cases/:id/members/:memberId | Remove someone (lead), or leave |
 | POST /v1/cases/:id/clues | Pin a clue |
 | PATCH, DELETE /v1/cases/:id/clues/:clueId | Edit (author) or take down (author or lead) |
@@ -54,6 +55,14 @@ Detective boards. Every route needs a member of the case, and the ones marked le
 | GET /v1/cases/:id/media/:assetId | Stream a pinned file. size=small gives a thumbnail |
 | POST /v1/cases/:id/live | A single-use ticket for the live connection |
 | POST /v1/cases/:id/story | Start a gist from chosen clues. Lead |
+
+Viewing links need no account. The token goes in X-Board, never in the path. Unknown, replaced and turned-off links all get 404.
+
+| Method and path | Result |
+| --- | --- |
+| GET /v1/boards | Title, clues and strings, without names or chat |
+| GET /v1/boards/media/:assetId | Stream a pinned file. size=small gives a thumbnail |
+| POST /v1/boards/live | A single-use ticket for the live connection |
 
 Guest routes need no account. The link token goes in X-Invitation and the guest session in X-Guest-Session, never in the path. A known guest who is refused gets 403 with a reason: waiting, removed or closed. For a kept story, X-Invitation holds its ID and a bearer token replaces the guest session.
 

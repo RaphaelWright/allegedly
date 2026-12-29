@@ -2,5 +2,5 @@
 export const legal = {
   company: "Allegedly Inc.",
   contact: "0xt00thlesss@gmail.com",
-  updated: "28 December 2026",
+  updated: "29 December 2026",
 } as const;

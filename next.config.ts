@@ -5,7 +5,7 @@ const nextConfig: NextConfig = {
     // Server action arguments include story text and email addresses.
     serverFunctions: false,
     // Invitation paths carry the link token.
-    incomingRequests: { ignore: [/^\/g\//, /^\/desk\/join\//] },
+    incomingRequests: { ignore: [/^\/g\//, /^\/b\//, /^\/desk\/join\//] },
   },
   async headers() {
     return [
@@ -21,6 +21,13 @@ const nextConfig: NextConfig = {
       },
       {
         source: "/g/:path*",
+        headers: [
+          { key: "X-Robots-Tag", value: "noindex, nofollow, noarchive" },
+          { key: "Referrer-Policy", value: "no-referrer" },
+        ],
+      },
+      {
+        source: "/b/:path*",
         headers: [
           { key: "X-Robots-Tag", value: "noindex, nofollow, noarchive" },
           { key: "Referrer-Policy", value: "no-referrer" },
