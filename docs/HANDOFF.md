@@ -73,7 +73,7 @@ Still open: blocking a guest from all of a creator's stories, and reporting a de
 
 ## Editorial photography
 
-The cover, social card and email header use the updated smartphone portrait. The 13-chapter Poker Night demo in src/features/Story.tsx uses public/assets/demo for its two fictional chats, birthday recording and photo. The recording plays on demand and includes a written description.
+The cover, social card and email header use the updated smartphone portrait. The 13-chapter Uno Night demo in src/features/Story.tsx uses public/assets/demo for its two fictional chats, birthday recording and photo. The recording plays on demand and includes a written description.
 
 The opener lists the names and roles of Ama, Esi, Kwame and Kojo.
 

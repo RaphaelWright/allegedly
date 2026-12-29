@@ -21,7 +21,7 @@ const cast = [
 
 const chapters: Chapter[] = [
   {
-    title: "Nobody was playing poker.",
+    title: "Nobody was playing Uno.",
     text: "My best friend found my dad’s front tooth in her dad’s bedroom the morning of my twenty-fifth birthday. By lunch, the tooth was the least interesting thing on the table.",
   },
   {
@@ -36,7 +36,7 @@ const chapters: Chapter[] = [
     title: "The alibi.",
     text: "The night before my birthday I’d asked Dad to collect the cake first thing. This was his excuse for making me go myself.",
     receipt: {
-      file: "poker-night",
+      file: "Uno-night",
       alt: "Friday, 10:46 pm. Dad: Staying at Uncle Kojo’s. Long game. Ama: You lost the car again. Dad: That was ONE TIME. And it was a model car.",
     },
   },
@@ -105,7 +105,7 @@ export default function Story() {
           <i key={title} className={i <= step ? "filled" : ""} />
         ))}
       </div>
-      <small>POKER NIGHT　/　{String(step + 1).padStart(2, "0")} OF {chapters.length}</small>
+      <small>Uno NIGHT　/　{String(step + 1).padStart(2, "0")} OF {chapters.length}</small>
       <motion.div
         key={chapter.title}
         className="story-body"

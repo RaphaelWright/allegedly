@@ -246,13 +246,13 @@ export default function Home() {
               </Launch>
             </div>
             <Launch kind="demo" className="demo-cover">
-              <small>POKER NIGHT　/　01</small>
+              <small>Uno NIGHT　/　01</small>
               <strong>
                 Nobody
                 <br />
                 was playing
                 <br />
-                <i>poker.</i>
+                <i>Uno.</i>
               </strong>
               <span>
                 Open the story
