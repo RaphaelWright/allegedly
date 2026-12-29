@@ -83,6 +83,51 @@ function How() {
     </section>
   );
 }
+function Office() {
+  return (
+    <section id="office" tabIndex={-1} className="office">
+      <div className="section split">
+        <div>
+          <small>DEVELOPING STORY</small>
+          <h2>
+            Got office
+            <br />
+            gist?
+          </h2>
+          <p>
+            If it’s still developing, develop it on Allegedly. Start with what
+            you know, add each update as it lands, and publish again. Your
+            friends keep the same link.
+          </p>
+          <Launch kind="launch" className="button">
+            Start the file
+            <Icon name="out" />
+          </Launch>
+          <p className="fine">
+            Change the names, and leave confidential work out of it.
+          </p>
+        </div>
+        <div className="memo">
+          <small>INTERNAL MEMO</small>
+          <h3>Re: the fourth-floor situation</h3>
+          <ol>
+            {[
+              ["MON 09:10", "Two people. One “dentist appointment”."],
+              ["WED 13:45", "Matching lunch boxes. Matching."],
+              ["FRI 16:55", "HR has booked the big meeting room."],
+            ].map(([when, what]) => (
+              <li key={when}>
+                <small>{when}</small>
+                {what}
+              </li>
+            ))}
+          </ol>
+          <em>Unfortunately, there’s more.</em>
+        </div>
+      </div>
+    </section>
+  );
+}
 function Detective() {
   return (
     <section id="detective" tabIndex={-1} className="detective">
@@ -225,6 +270,7 @@ export default function Home() {
           <p>Every situation deserves the right presentation.</p>
           <StoryDeck />
         </section>
+        <Office />
         <section className="desk-section">
           <div className="section">
             <h2>Bring the receipts.</h2>

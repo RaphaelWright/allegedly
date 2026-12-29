@@ -849,6 +849,56 @@ em {
   border: 1px solid;
   border-radius: 50%;
 }
+.office {
+  background: var(--color-acid) url("/assets/textures/grain.png");
+  border-top: 1px solid;
+}
+.office h2 {
+  margin-top: 10px;
+}
+.office .button {
+  margin-top: 26px;
+}
+.office .fine {
+  margin-top: 22px;
+  font-size: 14px;
+}
+.memo {
+  position: relative;
+  width: 100%;
+  max-width: 460px;
+  padding: 26px 24px 20px;
+  background: var(--color-paper);
+  border: 1px solid;
+  box-shadow: 6px 6px;
+  transform: rotate(2deg);
+}
+.memo h3 {
+  margin-top: 8px;
+  padding-bottom: 14px;
+  border-bottom: 2px solid;
+  font: 400 28px/1.1 var(--display);
+  text-transform: uppercase;
+}
+.memo ol {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.memo li {
+  padding: 12px 0;
+  border-bottom: 1px dashed;
+}
+.memo li small {
+  display: block;
+}
+.memo em {
+  display: block;
+  margin-top: 16px;
+  text-align: right;
+  color: #a3123c;
+  transform: rotate(-4deg);
+}
 .desk-section {
   background: var(--color-butter) url("/assets/textures/grain.png");
   border-block: 1px solid;

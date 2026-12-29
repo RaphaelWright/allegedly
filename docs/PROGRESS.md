@@ -288,3 +288,7 @@ Both agents share ownership. The previous design and backend assignments describ
 - [ ] Tell people with an account about the new rule before it takes effect, as /terms promises.
 - [ ] Pictures saved on their own carry no mark.
 - [ ] Not tried with real sign-in, Safari or a physical phone.
+
+## 2026-12-29 · Office gist on the landing page
+
+- [x] A section after the templates invites people to develop an ongoing office story on Allegedly, with a fictional memo. It promises only what works today: editing, publishing again and keeping the same link. Code: Office in src/app/page.tsx.
