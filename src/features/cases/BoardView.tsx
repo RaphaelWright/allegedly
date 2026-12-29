@@ -1,6 +1,6 @@
 "use client";
 import Link from "next/link";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import {
   happenedLabel,
   sureLabels,
@@ -39,6 +39,20 @@ export function BoardView({
       // Offline. The next change or check catches up.
     }
   }
+  useEffect(() => {
+    // Once a tab, so a reload is not another opening.
+    const key = "allegedly-opened:" + token;
+    try {
+      if (sessionStorage.getItem(key)) return;
+      sessionStorage.setItem(key, "1");
+    } catch {
+      // Storage is off. Count it anyway.
+    }
+    void fetch("/b/" + token + "/open", {
+      method: "POST",
+      keepalive: true,
+    }).catch(() => {});
+  }, [token]);
   useLive(gone ? null : base + "/live", refresh);
 
   if (gone)

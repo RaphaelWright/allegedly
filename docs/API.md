@@ -61,6 +61,7 @@ Viewing links need no account. The token goes in X-Board, never in the path. Unk
 | Method and path | Result |
 | --- | --- |
 | GET /v1/boards | Title, clues and strings, without names or chat |
+| POST /v1/boards/open | Count one opening. The lead reads the count as views on the board |
 | GET /v1/boards/media/:assetId | Stream a pinned file. size=small gives a thumbnail |
 | POST /v1/boards/live | A single-use ticket for the live connection |
 

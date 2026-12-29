@@ -624,3 +624,36 @@ test("a viewing link stops when replaced, turned off, suspended or deleted", asy
   assert.equal(said().at(-1), "closed");
   await dead(last);
 });
+
+test("openings are counted for the lead only, and start over with a new link", async () => {
+  const { id, people } = await squad("Ama");
+  const [lead, ama] = people;
+  assert.equal((await board(lead, id)).views, null);
+  const { token } = await cases.share(lead.subject, id);
+  assert.equal((await board(lead, id)).views, 0);
+  const row = () => db.caseFile.findUnique({ where: { id } });
+  const { updatedAt } = await row();
+  const heard = [];
+  for (const who of [lead, ama]) {
+    const { ticket } = await cases.listen(who.subject, id);
+    const socket = { send: () => heard.push(who), close: () => {} };
+    live.join(socket, live.redeem(ticket));
+  }
+  await Promise.all(Array.from({ length: 5 }, () => cases.opened(token)));
+  assert.equal((await board(lead, id)).views, 5);
+  assert.equal((await board(ama, id)).views, null);
+  assert.ok(heard.length === 5 && heard.every((who) => who === lead));
+  assert.ok(!("views" in (await cases.view(token))));
+  // Loading the board is not an opening, and an opening is not a change.
+  assert.equal((await board(lead, id)).views, 5);
+  assert.deepEqual((await row()).updatedAt, updatedAt);
+
+  const { token: next } = await cases.share(lead.subject, id);
+  await assert.rejects(cases.opened(token), status(404));
+  assert.equal((await board(lead, id)).views, 0);
+  await cases.opened(next);
+  assert.equal((await board(lead, id)).views, 1);
+  await cases.unshare(lead.subject, id);
+  await assert.rejects(cases.opened(next), status(404));
+  assert.equal((await board(lead, id)).views, null);
+});

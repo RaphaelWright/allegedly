@@ -145,6 +145,6 @@ Headless Chrome ran a production build with a locally signed session: the instal
 
 ## Viewing links for case boards
 
-All 125 API tests passed on disposable PostgreSQL with eighteen migrations. The two new ones cover who may share, what viewers are never sent, unpinned files, mixing up invites and viewing links, and links that are replaced, turned off, suspended or deleted.
+All 126 API tests passed on disposable PostgreSQL with nineteen migrations. The three new ones cover the count of openings, who may share, what viewers are never sent, unpinned files, mixing up invites and viewing links, and links that are replaced, turned off, suspended or deleted.
 
-Headless Chrome ran a production build with stand-in storage and locally signed sessions. It covered making a link, opening it without an account, a picture, following a string, the timeline, a clue arriving live and the open page closing when the link is turned off. Pages fit at 320, 390, 768 and 1440px. Axe found no WCAG A/AA violations on the viewer's board and timeline. Voice notes were not played on the shared page.
+Headless Chrome ran a production build with stand-in storage and locally signed sessions. It covered making a link, opening it without an account, a picture, following a string, the timeline, a clue arriving live, the count of openings with a second visitor, a reload and a fetch without a browser, and the open page closing when the link is turned off. Pages fit at 320, 390, 768 and 1440px. Axe found no WCAG A/AA violations on the viewer's board and timeline. Voice notes were not played on the shared page.

@@ -189,3 +189,5 @@ The owner asked for boards people can see without being invited as collaborators
 Viewers get clues and strings but no chat and no names, because the squad wrote those for each other. Everyone on the case sees a notice while a link is on, since their clues are being shown too.
 
 The board is live, not a published copy like a gist. PIN, approval, expiry and comments were left to gists, which already have them.
+
+Openings are counted by the page, not the server, because chat apps load a link to build its preview. One tab counts once. The count starts over with a new link.

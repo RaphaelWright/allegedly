@@ -263,6 +263,7 @@ export class CaseService {
         ownerId: true,
         inviteUntil: true,
         viewHash: true,
+        viewCount: true,
         members: {
           orderBy: [{ joinedAt: "asc" }, { id: "asc" }],
           select: {
@@ -297,6 +298,7 @@ export class CaseService {
           ? file.inviteUntil
           : null,
       viewing: file.viewHash !== null,
+      views: lead && file.viewHash !== null ? file.viewCount : null,
       members: file.members.map((m) => ({
         id: m.id,
         name: m.user.displayName ?? nobody,
@@ -371,7 +373,10 @@ export class CaseService {
   private async setView(subject: string, id: string, viewHash: string | null) {
     await this.change(subject, id, async (tx, { lead }) => {
       if (!lead) throw new NotFoundException();
-      await tx.caseFile.update({ where: { id }, data: { viewHash } });
+      await tx.caseFile.update({
+        where: { id },
+        data: { viewHash, viewCount: 0 },
+      });
     });
     this.live.end(room.viewers(id));
   }
@@ -410,6 +415,20 @@ export class CaseService {
       clues: file.clues.map((row) => readClue(row, "")),
       strings: file.strings.map(readString),
     });
+  }
+  /**
+   * Count one opening, and nothing about who it was. Raw, because Prisma would
+   * also move updatedAt, and a look is not a change to the case.
+   */
+  async opened(token: unknown) {
+    const id = await this.viewed(token);
+    await this.db
+      .$executeRaw`UPDATE "allegedly"."CaseFile" SET "viewCount" = "viewCount" + 1 WHERE id = ${id}::uuid AND "viewHash" = ${hashToken(String(token))}`;
+    const lead = await this.db.caseMember.findFirst({
+      where: { caseId: id, user: { openedCases: { some: { id } } } },
+      select: { id: true },
+    });
+    if (lead) this.live.ping(room.detective(lead.id));
   }
   async viewMedia(token: unknown, assetId: string, small: boolean) {
     return this.pinnedFile(await this.viewed(token), assetId, small);
@@ -912,6 +931,9 @@ export class BoardController {
   @Header("Cache-Control", "no-store")
   view(@Headers(viewLink) token?: string) {
     return this.cases.view(token);
+  }
+  @Post("open") @HttpCode(204) opened(@Headers(viewLink) token?: string) {
+    return this.cases.opened(token);
   }
   @Get("media/:asset")
   @Header("Cache-Control", "no-store")

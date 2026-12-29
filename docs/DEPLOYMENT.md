@@ -35,7 +35,7 @@ Production has migrations 1 to 7, applied with the owner's approval. Ask before 
 
 Migration 202612280001_push is on both Neon branches since 2026-12-28. Make a key pair for each Railway environment and set VAPID_PUBLIC_KEY, VAPID_PRIVATE_KEY and VAPID_SUBJECT there. See ENVIRONMENT.md.
 
-Migrations 202612290001_avatar and 202612290002_board_links are on both Neon branches since 2026-12-29.
+Migrations 202612290001_avatar, 202612290002_board_links and 202612290003_board_views are on both Neon branches since 2026-12-29.
 
 ## Web app on Cloudflare
 

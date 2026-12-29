@@ -25,7 +25,7 @@ import { useLive } from "../live";
 import { Chat } from "./Chat";
 import { ClueFields, NewClue, type CaseFileItem } from "./ClueForm";
 import { ClueMedia } from "./ClueMedia";
-import { brief, freeSpot, kindNames } from "./clues";
+import { brief, freeSpot, kindNames, openedLabel } from "./clues";
 import { Corkboard } from "./Corkboard";
 import { ShareBoard } from "./ShareBoard";
 import { Sheet } from "./Sheet";
@@ -188,6 +188,7 @@ export function CaseRoom({
         <p className="case-small case-viewing">
           <b>Open for viewing.</b> Anyone with the link can see every clue and
           string. Names and the chat stay with the squad.
+          {board.views !== null && <> {openedLabel(board.views)}</>}
         </p>
       )}
       <div className="case-views" role="group" aria-label="View">

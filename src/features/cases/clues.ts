@@ -19,6 +19,10 @@ export const mediaUrl = (base: string, clue: ViewedClue, small = false) =>
   "?v=" +
   encodeURIComponent(clue.file ?? "") +
   (small ? "&size=small" : "");
+export const openedLabel = (views: number) =>
+  views === 0
+    ? "Nobody has opened it yet."
+    : "Opened " + (views === 1 ? "once." : views + " times.");
 /** Enough of a clue to tell it apart in a list or a button name. */
 export const brief = (clue: ViewedClue) => {
   const title = clueTitle(clue);

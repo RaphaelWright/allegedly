@@ -19,3 +19,5 @@ Migration 202612270015_moderation adds Report, AdminAction, User.suspendedAt and
 Migration 202612280001_push adds PushDevice, one row per browser that asked for notifications. It goes with the account. It only adds, so the previous API keeps working after it runs.
 
 Migration 202612290002_board_links adds CaseFile.viewHash, the hash of the current viewing link. It only adds, so the previous API keeps working after it runs.
+
+Migration 202612290003_board_views adds CaseFile.viewCount, how often the current viewing link was opened. It only adds, so the previous API keeps working after it runs.

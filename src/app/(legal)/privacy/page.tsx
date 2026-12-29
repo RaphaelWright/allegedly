@@ -83,7 +83,8 @@ export default function Page() {
           it can see the case name and every clue and string, including pictures
           and voice notes, without an account. It leaves out the chat and who
           pinned what. The board tells everyone on the case while a link is on.
-          We don’t record who opens it.
+          We count how many times it’s opened and show that number to whoever
+          opened the case. We don’t record who opened it.
         </li>
         <li>
           If you leave or are removed, what you pinned stays, and only whoever
@@ -171,7 +172,8 @@ export default function Page() {
         case invite for up to half an hour while you sign in, and one remembers
         each private link you’ve opened, for as long as the link works and up to
         400 days. This browser remembers your last selection in the public template
-        gallery. This tab keeps unsent gistboard edits until they save or you
+        gallery. This tab remembers which shared boards it has
+        opened, so a reload isn’t counted twice. It also keeps unsent gistboard edits until they save or you
         sign out here. The slide editor also keeps unsent edits in this browser.
         Signing out doesn’t remove those slide edits, so be careful on a shared
         computer.

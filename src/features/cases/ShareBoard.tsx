@@ -2,6 +2,7 @@
 import { useState } from "react";
 import type { CaseBoard } from "@allegedly/contracts";
 import { shareBoard, unshareBoard } from "@/app/desk/case-actions";
+import { openedLabel } from "./clues";
 import { FreshLink } from "@/components/workspace/FreshLink";
 
 /** The lead's link for people who should see the board but not work on it. */
@@ -36,9 +37,20 @@ export function ShareBoard({
       )}
       {board.viewing ? (
         <>
+          {board.views !== null && (
+            <p>
+              <b className="case-name" role="status">
+                {openedLabel(board.views)}
+              </b>
+              Reloading doesn’t count again, but your own visits do. We don’t
+              track who it was.
+            </p>
+          )}
           <details>
             <summary>Replace the link</summary>
-            <p>The old link stops working right away.</p>
+            <p>
+              The old link stops working right away, and the count starts over.
+            </p>
             <button
               type="button"
               className="text-link"

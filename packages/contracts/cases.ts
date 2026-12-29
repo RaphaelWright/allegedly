@@ -147,6 +147,8 @@ export const caseBoard = z.object({
   inviteUntil: z.iso.datetime().nullable(),
   /** A view-only link is on. The whole squad is told. */
   viewing: z.boolean().default(false),
+  /** Times that link was opened, for the lead only. */
+  views: z.number().int().nullable().default(null),
   members: z.array(
     z.object({
       id: z.uuid(),

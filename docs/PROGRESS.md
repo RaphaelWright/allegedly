@@ -245,7 +245,9 @@ Both agents share ownership. The previous design and backend assignments describ
 - [x] The lead can share a case board with a link that only lets people look. No account needed. Viewers see the board and timeline, live, with pictures and voice notes. Route: /b/:token. Component: src/features/cases/BoardView.tsx.
 - [x] The chat and names are never sent. The whole squad sees when a link is on, and the lead can replace it or turn it off at once.
 - [x] The privacy page, the join page and the front page questions describe it.
-- [x] All 125 API tests, typecheck, lint and the production build passed. See TESTING.md for the browser checks.
+- [x] The lead sees how many times the link was opened, live. Previews and reloads are not counted, and nobody is identified.
+- [x] All 126 API tests, typecheck, lint and the production build passed. See TESTING.md for the browser checks.
+- [x] Migration 202612290003_board_views. Tested on disposable PostgreSQL and applied to Neon development and production.
 - [x] Migration 202612290002_board_links. Tested on disposable PostgreSQL and applied to Neon development and production.
 - [ ] Report this board opens an email. The admin panel cannot look up or take down a board, only suspend the account.
 - [ ] Not tried with real sign-in, real R2, Safari or a physical phone.

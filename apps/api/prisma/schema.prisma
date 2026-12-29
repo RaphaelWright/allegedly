@@ -235,6 +235,8 @@ model CaseFile {
   inviteUntil DateTime?
   // Lets anyone look without joining. A hash too, until it is turned off.
   viewHash String? @unique
+  // Times the current link was opened. Never by whom.
+  viewCount Int @default(0)
   members CaseMember[]
   clues Clue[]
   strings ClueString[]
