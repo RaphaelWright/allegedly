@@ -33,11 +33,11 @@ Run `npm run build -w @allegedly/contracts`, `npm run generate -w @allegedly/api
 
 ## Blocked on the owner
 
-Neon project lucky-smoke-97599233 is linked and both connections were checked from this machine. Local work uses the non-expiring development branch, which has all nineteen migrations. Production has the same nineteen and holds real accounts. Apply new migrations there before pushing code that needs them, and never migrate it without the owner’s approval.
+Neon project lucky-smoke-97599233 is linked and both connections were checked from this machine. Local work uses the non-expiring development branch, which has all twenty migrations. Production has the same twenty and holds real accounts. Apply new migrations there before pushing code that needs them, and never migrate it without the owner’s approval.
 
 WorkOS is configured and the custom account pages in src/app/(auth) work against staging. Account emails go through Resend. The owner still needs to set RESEND_API_KEY, turn off the default WorkOS emails and verify a sending domain. See AUTHENTICATION.md. R2 is configured and upload, processing, signed reads and deletion were checked against the real bucket. Its CORS rule allows uploads from http://localhost:3000, and browser uploads were checked. That is the development bucket. Production has its own. See ENVIRONMENT.md.
 
-Migration 202612290004_leaks is on neither branch yet. It must reach production before the code that needs it is pushed.
+Migration 202612290004_leaks is on both branches since 2026-12-30. The code that needs it was pushed the evening before.
 
 ## Test deployment
 
